@@ -1,6 +1,6 @@
 /* =====================================================================
-   Cymbal Store — ストアフロント（フレームワーク不使用）
-   セキュリティ方針: DOM の構築は createElement / createElementNS / textContent のみ。
+   CYMBAL — Cymbal Store ストアフロント（フレームワーク不使用）
+   セキュリティ方針: DOM の構築は createElement / textContent のみ。
    HTML 文字列の組み立て・インライン属性ハンドラ・動的コード評価は一切行わない。
    ===================================================================== */
 (() => {
@@ -10,8 +10,16 @@
   // 定数
   // ---------------------------------------------------------------------
   const CUSTOMER_IDS = ["cust-tanaka-vip", "cust-suzuki-gold", "cust-sato-silver", "cust-ito-regular"];
-  const TIER_LABELS = { regular: "レギュラー", silver: "シルバー", gold: "ゴールド", vip: "VIP" };
-  const CATEGORY_TITLES = { all: "All Items", outerwear: "Outerwear", tops: "Tops", bottoms: "Bottoms", accessories: "Accessories" };
+  const TIER_LABELS = { regular: "REGULAR", silver: "SILVER", gold: "GOLD", vip: "VIP" };
+  const CATEGORY_TITLES = {
+    all: "ALL ITEMS",
+    outerwear: "OUTERWEAR",
+    jackets: "JACKETS & TAILORING",
+    knitwear: "KNITWEAR",
+    tops: "SHIRTS & TOPS",
+    bottoms: "TROUSERS & DENIM",
+    accessories: "BAGS & FOOTWEAR",
+  };
   const STATUS_LABELS = {
     pending: "決済処理中",
     processing: "決済処理中",
@@ -26,8 +34,7 @@
   const ORDER_POLL_INTERVAL_MS = 1500;
   const ORDER_POLL_MAX_MS = 60000;
   const JOB_POLL_INTERVAL_MS = 1500;
-  const STORAGE_KEY = "cymbal-store.v1";
-  const SVG_NS = "http://www.w3.org/2000/svg";
+  const STORAGE_KEY = "cymbal-store.v2";
 
   const numberFormat = new Intl.NumberFormat("ja-JP");
   const dateFormat = new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium", timeStyle: "short" });
@@ -76,17 +83,6 @@
       if (child === null || child === undefined) continue;
       node.append(typeof child === "string" ? document.createTextNode(child) : child);
     }
-    return node;
-  }
-
-  /** SVG 要素を生成する。 */
-  function svg(tag, attrs = {}, children = []) {
-    const node = document.createElementNS(SVG_NS, tag);
-    for (const [key, value] of Object.entries(attrs)) {
-      if (value === null || value === undefined) continue;
-      node.setAttribute(key, String(value));
-    }
-    for (const child of [].concat(children)) if (child) node.append(child);
     return node;
   }
 
@@ -145,14 +141,14 @@
   // ---------------------------------------------------------------------
   // トースト
   // ---------------------------------------------------------------------
-  function toast(message, kind = "info", ttl = 2800) {
+  function toast(message, kind = "info", ttl = 2600) {
     const host = $("toasts");
     const node = el("div", { class: `toast toast--${kind}`, role: "status" }, message);
     host.append(node);
     requestAnimationFrame(() => node.classList.add("is-visible"));
     setTimeout(() => {
       node.classList.remove("is-visible");
-      setTimeout(() => node.remove(), 400);
+      setTimeout(() => node.remove(), 350);
     }, ttl);
   }
 
@@ -182,156 +178,9 @@
     if (!keepOverlay) {
       const overlay = $("overlay");
       overlay.classList.remove("is-visible");
-      setTimeout(() => { if (!state.activeDialog) overlay.hidden = true; }, 300);
+      setTimeout(() => { if (!state.activeDialog) overlay.hidden = true; }, 280);
       document.body.classList.remove("is-locked");
     }
-  }
-
-  // ---------------------------------------------------------------------
-  // ルックブック風 SVG イラスト
-  // ---------------------------------------------------------------------
-  const MOTIFS = {
-    coat(color) {
-      return [
-        svg("path", { class: "motif-fill", fill: color, d: "M60 62 L40 72 L24 196 L52 202 L62 124 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M140 62 L160 72 L176 196 L148 202 L138 124 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M62 62 L82 52 L100 82 L118 52 L138 62 L146 238 L54 238 Z" }),
-        svg("path", { class: "motif-shade", d: "M82 52 L100 82 L90 112 L70 70 Z" }),
-        svg("path", { class: "motif-shade", d: "M118 52 L100 82 L110 112 L130 70 Z" }),
-        svg("path", { class: "motif-light", d: "M62 62 L82 52 L74 170 L58 238 L54 238 Z" }),
-        svg("path", { class: "motif-line", d: "M60 62 L40 72 L24 196 L52 202 L62 124 M140 62 L160 72 L176 196 L148 202 L138 124" }),
-        svg("path", { class: "motif-line", d: "M62 62 L82 52 L100 82 L118 52 L138 62 L146 238 L54 238 Z" }),
-        svg("path", { class: "motif-line", d: "M82 52 L90 112 M118 52 L110 112 M100 82 L100 238" }),
-        svg("circle", { class: "motif-line", cx: 106, cy: 128, r: 2.2 }),
-        svg("circle", { class: "motif-line", cx: 106, cy: 158, r: 2.2 }),
-        svg("circle", { class: "motif-line", cx: 106, cy: 188, r: 2.2 }),
-      ];
-    },
-    knit(color) {
-      return [
-        svg("path", { class: "motif-fill", fill: color, d: "M52 72 L22 102 L32 188 L54 184 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M148 72 L178 102 L168 188 L146 184 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M52 72 L76 56 Q100 70 124 56 L148 72 L148 214 L52 214 Z" }),
-        svg("path", { class: "motif-shade", d: "M76 56 Q100 84 124 56 Q100 70 76 56 Z" }),
-        svg("path", { class: "motif-light", d: "M52 72 L76 56 L70 214 L52 214 Z" }),
-        svg("path", { class: "motif-line", d: "M52 72 L22 102 L32 188 L54 184 M148 72 L178 102 L168 188 L146 184" }),
-        svg("path", { class: "motif-line", d: "M52 72 L76 56 Q100 70 124 56 L148 72 L148 214 L52 214 Z" }),
-        svg("path", { class: "motif-line", d: "M76 56 Q100 84 124 56" }),
-        svg("path", { class: "motif-line", d: "M52 200 L148 200 M34 176 L54 172 M166 176 L146 172" }),
-        svg("path", { class: "motif-line", "stroke-dasharray": "1.5 5", d: "M60 207 L140 207" }),
-      ];
-    },
-    jacket(color) {
-      return [
-        svg("path", { class: "motif-fill", fill: color, d: "M58 60 L34 72 L24 200 L50 204 L60 118 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M142 60 L166 72 L176 200 L150 204 L140 118 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M58 60 L84 48 L100 112 L98 238 L52 238 L46 122 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M142 60 L116 48 L100 112 L102 238 L148 238 L154 122 Z" }),
-        svg("path", { class: "motif-shade", d: "M84 48 L100 112 L92 124 L72 92 L82 86 L70 66 Z" }),
-        svg("path", { class: "motif-shade", d: "M116 48 L100 112 L108 124 L128 92 L118 86 L130 66 Z" }),
-        svg("path", { class: "motif-light", d: "M58 60 L84 48 L72 92 L60 238 L52 238 L46 122 Z" }),
-        svg("path", { class: "motif-line", d: "M58 60 L34 72 L24 200 L50 204 L60 118 M142 60 L166 72 L176 200 L150 204 L140 118" }),
-        svg("path", { class: "motif-line", d: "M58 60 L84 48 L100 112 L98 238 L52 238 L46 122 Z M142 60 L116 48 L100 112 L102 238 L148 238 L154 122 Z" }),
-        svg("path", { class: "motif-line", d: "M84 48 L70 66 L82 86 L72 92 L92 124 M116 48 L130 66 L118 86 L128 92 L108 124" }),
-        svg("path", { class: "motif-line", d: "M62 116 L84 118 M60 176 L84 178 M116 178 L140 176" }),
-        svg("circle", { class: "motif-line", cx: 106, cy: 152, r: 2.4 }),
-      ];
-    },
-    trousers(color) {
-      return [
-        svg("path", { class: "motif-fill", fill: color, d: "M56 40 L144 40 L150 62 L134 238 L106 238 L100 128 L94 238 L66 238 L50 62 Z" }),
-        svg("path", { class: "motif-shade", d: "M56 40 L144 40 L145 54 L55 54 Z" }),
-        svg("path", { class: "motif-light", d: "M56 40 L78 40 L84 238 L66 238 L50 62 Z" }),
-        svg("path", { class: "motif-line", d: "M56 40 L144 40 L150 62 L134 238 L106 238 L100 128 L94 238 L66 238 L50 62 Z" }),
-        svg("path", { class: "motif-line", d: "M55 54 L145 54 M80 54 L78 116 M90 54 L88 100 M120 54 L122 116 M110 54 L112 100" }),
-        svg("path", { class: "motif-line", d: "M78 116 L82 238 M122 116 L118 238" }),
-        svg("path", { class: "motif-line", d: "M56 60 Q66 70 68 84 M144 60 Q134 70 132 84" }),
-      ];
-    },
-    shirt(color) {
-      return [
-        svg("path", { class: "motif-fill", fill: color, d: "M56 64 L28 80 L34 194 L58 190 L60 118 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M144 64 L172 80 L166 194 L142 190 L140 118 Z" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M56 64 L82 50 L100 72 L118 50 L144 64 L144 226 L56 226 Z" }),
-        svg("path", { class: "motif-shade", d: "M82 50 L100 72 L92 86 L72 64 Z M118 50 L100 72 L108 86 L128 64 Z" }),
-        svg("path", { class: "motif-light", d: "M56 64 L82 50 L74 226 L56 226 Z" }),
-        svg("path", { class: "motif-line", d: "M56 64 L28 80 L34 194 L58 190 L60 118 M144 64 L172 80 L166 194 L142 190 L140 118" }),
-        svg("path", { class: "motif-line", d: "M56 64 L82 50 L100 72 L118 50 L144 64 L144 226 L56 226 Z" }),
-        svg("path", { class: "motif-line", d: "M82 50 L72 64 L92 86 L100 72 L108 86 L128 64 L118 50" }),
-        svg("path", { class: "motif-line", d: "M100 86 L100 226 M108 86 L108 226 M66 100 L84 100 L84 120 L66 120 Z" }),
-        svg("circle", { class: "motif-line", cx: 104, cy: 104, r: 1.6 }),
-        svg("circle", { class: "motif-line", cx: 104, cy: 136, r: 1.6 }),
-        svg("circle", { class: "motif-line", cx: 104, cy: 168, r: 1.6 }),
-        svg("circle", { class: "motif-line", cx: 104, cy: 200, r: 1.6 }),
-      ];
-    },
-    bag(color) {
-      return [
-        svg("path", { class: "motif-line", "stroke-width": 5, d: "M68 104 Q68 50 100 50 Q132 50 132 104" }),
-        svg("path", { class: "motif-fill", fill: color, d: "M38 100 L162 100 L152 226 L48 226 Z" }),
-        svg("path", { class: "motif-shade", d: "M38 100 L162 100 L160 120 L40 120 Z" }),
-        svg("path", { class: "motif-light", d: "M38 100 L62 100 L66 226 L48 226 Z" }),
-        svg("path", { class: "motif-line", d: "M38 100 L162 100 L152 226 L48 226 Z M40 120 L160 120" }),
-        svg("path", { class: "motif-line", d: "M80 100 Q80 62 100 62 Q120 62 120 100" }),
-        svg("path", { class: "motif-line", d: "M64 120 L66 226 M136 120 L134 226" }),
-        svg("rect", { class: "motif-line", x: 92, y: 150, width: 16, height: 10, rx: 1 }),
-      ];
-    },
-    scarf(color) {
-      return [
-        svg("path", { class: "motif-fill", fill: color, d: "M58 38 L142 38 L152 172 Q152 204 128 206 L72 206 Q48 204 48 172 Z" }),
-        svg("path", { class: "motif-shade", d: "M58 38 Q100 128 142 38 L146 94 Q100 150 54 94 Z" }),
-        svg("path", { class: "motif-light", d: "M58 38 L78 38 L70 206 Q48 204 48 172 Z" }),
-        svg("path", { class: "motif-line", d: "M58 38 L142 38 L152 172 Q152 204 128 206 L72 206 Q48 204 48 172 Z" }),
-        svg("path", { class: "motif-line", d: "M58 38 Q100 128 142 38 M54 94 Q100 150 146 94" }),
-        svg("path", { class: "motif-line", d: "M56 206 L54 228 M66 206 L64 230 M76 206 L75 228 M86 206 L85 230 M96 206 L96 228 M106 206 L106 230 M116 206 L117 228 M126 206 L127 230 M136 206 L137 228 M146 206 L147 230" }),
-      ];
-    },
-    denim(color) {
-      return [
-        svg("path", { class: "motif-fill", fill: color, d: "M58 40 L142 40 L148 64 L136 238 L108 238 L100 136 L92 238 L64 238 L52 64 Z" }),
-        svg("path", { class: "motif-shade", d: "M58 40 L142 40 L143 54 L57 54 Z" }),
-        svg("path", { class: "motif-light", d: "M58 40 L76 40 L80 238 L64 238 L52 64 Z" }),
-        svg("path", { class: "motif-line", d: "M58 40 L142 40 L148 64 L136 238 L108 238 L100 136 L92 238 L64 238 L52 64 Z" }),
-        svg("path", { class: "motif-line", d: "M57 54 L143 54 M100 54 L100 136" }),
-        svg("path", { class: "motif-line", "stroke-dasharray": "2 3", d: "M60 60 Q84 74 86 98 M140 60 Q116 74 114 98 M100 60 Q110 90 100 120" }),
-        svg("path", { class: "motif-line", d: "M66 40 L66 54 M98 40 L98 54 M102 40 L102 54 M134 40 L134 54" }),
-        svg("path", { class: "motif-line", "stroke-dasharray": "2 3", d: "M60 230 L94 230 M106 230 L138 230" }),
-      ];
-    },
-  };
-
-  function renderMotif(motif, color) {
-    const root = svg("svg", { viewBox: "0 0 200 250", role: "img", "aria-hidden": "true", focusable: "false" });
-    const group = svg("g", {}, (MOTIFS[motif] || MOTIFS.knit)(color || "#d8d2c8"));
-    root.append(group);
-    return root;
-  }
-
-  /** 商品の SVG 内の色面だけを差し替える（再描画せずにトランジションさせる）。 */
-  function recolorMotif(svgRoot, color) {
-    for (const node of svgRoot.querySelectorAll(".motif-fill")) node.setAttribute("fill", color);
-  }
-
-  function renderStars(rating) {
-    const wrap = el("span", { class: "stars", "aria-hidden": "true" });
-    for (let index = 1; index <= 5; index += 1) {
-      const star = svg("svg", { viewBox: "0 0 24 24" });
-      const points = "12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.6 12 17.3 6.1 20.6 7.4 14 2.5 9.4 9.1 8.6";
-      if (rating >= index) {
-        star.append(svg("polygon", { class: "star-on", points }));
-      } else if (rating >= index - 0.5) {
-        const clipId = `half-${index}-${Math.random().toString(36).slice(2, 8)}`;
-        const clip = svg("clipPath", { id: clipId }, svg("rect", { x: 0, y: 0, width: 12, height: 24 }));
-        star.append(svg("defs", {}, clip));
-        star.append(svg("polygon", { class: "star-half-bg", points }));
-        star.append(svg("polygon", { class: "star-half-fg", points, "clip-path": `url(#${clipId})` }));
-      } else {
-        star.append(svg("polygon", { class: "star-off", points }));
-      }
-      wrap.append(star);
-    }
-    return wrap;
   }
 
   // ---------------------------------------------------------------------
@@ -364,7 +213,7 @@
     select.replaceChildren(
       ...CUSTOMER_IDS.map((id) => {
         const profile = state.customers.get(id);
-        const label = profile ? `${profile.name}（${TIER_LABELS[profile.tier] || profile.tier}）` : id;
+        const label = profile ? `${profile.name} (${TIER_LABELS[profile.tier] || profile.tier})` : id;
         return el("option", { value: id, text: label, selected: id === state.customerId });
       }),
     );
@@ -420,7 +269,6 @@
     state.points = 0;
     $("points-range").value = "0";
     $("points-input").value = "0";
-    // VIP 限定クーポンは別会員で無効になるため、試算を取り直す
     renderMemberMeta();
     persist();
     loadCustomer(id);
@@ -428,7 +276,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // 商品グリッド
+  // 商品グリッド（実写スタジオ写真 + モードタイポグラフィ）
   // ---------------------------------------------------------------------
   function variantsByColor(product) {
     const groups = new Map();
@@ -451,7 +299,7 @@
     if (state.category !== "all" && product.category !== state.category) return false;
     const needle = state.search.trim().toLowerCase();
     if (!needle) return true;
-    const haystack = [product.name, product.subtitle, product.material, product.description, product.badge].join(" ").toLowerCase();
+    const haystack = [product.name, product.subtitle, product.material, product.description, product.badge, product.category].join(" ").toLowerCase();
     return haystack.includes(needle);
   }
 
@@ -460,20 +308,30 @@
     const groups = variantsByColor(product);
     const activeGroup = groups.get(card.color) || groups.values().next().value;
 
-    const visual = el("div", { class: "product__visual" }, renderMotif(product.svg_motif, activeGroup.hex));
-    if (product.badge) visual.append(el("span", { class: "product__badge", text: product.badge }));
+    const img = el("img", {
+      class: "product__img",
+      src: product.image_url || `/static/images/products/${product.id}.png`,
+      alt: `${product.name} — ${product.subtitle}`,
+      loading: "lazy",
+    });
+
+    const visual = el("div", { class: "product__visual" }, [img]);
+    if (product.badge) {
+      visual.append(el("span", { class: "product__badge", text: product.badge }));
+    }
 
     const colorValue = el("span", { class: "option__value", text: activeGroup.color });
-    const swatches = el("div", { class: "pills", role: "group", "aria-label": "カラー" });
-    const sizes = el("div", { class: "pills", role: "group", "aria-label": "サイズ" });
-    const stockNote = el("p", { class: "stock-note" });
-    const addButton = el("button", { type: "button", class: "button button--primary button--block", text: "カートに追加" });
+    const swatches = el("div", { class: "swatches", role: "group", "aria-label": "カラー" });
+    const sizes = el("div", { class: "sizes", role: "group", "aria-label": "サイズ" });
+    const stockNote = el("span", { class: "stock-note" });
+    const addButton = el("button", { type: "button", class: "button button--primary button--block product__add", text: "+ ADD TO BAG" });
 
     const sync = () => {
       const group = groups.get(card.color);
       colorValue.textContent = group.color;
-      recolorMotif(visual.querySelector("svg"), group.hex);
-      for (const swatch of swatches.children) swatch.classList.toggle("is-active", swatch.dataset.color === card.color);
+      for (const swatch of swatches.children) {
+        swatch.classList.toggle("is-active", swatch.dataset.color === card.color);
+      }
       sizes.replaceChildren(
         ...group.variants.map((variant) => {
           const pill = el("button", {
@@ -481,12 +339,15 @@
             class: "size-pill",
             text: variant.size,
             disabled: variant.stock <= 0,
-            title: variant.stock <= 0 ? "在庫切れ" : `在庫 ${variant.stock}`,
+            title: variant.stock <= 0 ? "SOLD OUT" : `STOCK: ${variant.stock}`,
             "aria-pressed": variant.sku === card.sku ? "true" : "false",
           });
           pill.classList.toggle("is-active", variant.sku === card.sku);
           pill.classList.toggle("is-low", variant.stock > 0 && variant.stock <= LOW_STOCK_THRESHOLD);
-          pill.addEventListener("click", () => { card.sku = variant.sku; sync(); });
+          pill.addEventListener("click", () => {
+            card.sku = variant.sku;
+            sync();
+          });
           return pill;
         }),
       );
@@ -497,9 +358,16 @@
         sync();
         return;
       }
-      if (selected.stock <= 0) stockNote.textContent = "在庫切れ";
-      else if (selected.stock <= LOW_STOCK_THRESHOLD) stockNote.textContent = `残りわずか（${selected.stock} 点）`;
-      else stockNote.textContent = "";
+      if (selected.stock <= 0) {
+        stockNote.textContent = "SOLD OUT";
+        stockNote.className = "stock-note is-out";
+      } else if (selected.stock <= LOW_STOCK_THRESHOLD) {
+        stockNote.textContent = `LOW STOCK (${selected.stock})`;
+        stockNote.className = "stock-note is-low";
+      } else {
+        stockNote.textContent = `IN STOCK (${selected.stock})`;
+        stockNote.className = "stock-note";
+      }
       addButton.disabled = selected.stock <= 0;
     };
 
@@ -514,7 +382,8 @@
       swatch.style.backgroundColor = group.hex;
       swatch.addEventListener("click", () => {
         card.color = group.color;
-        const sameSize = group.variants.find((variant) => variant.size === (product.variants.find((v) => v.sku === card.sku) || {}).size && variant.stock > 0);
+        const currentSize = (product.variants.find((v) => v.sku === card.sku) || {}).size;
+        const sameSize = group.variants.find((variant) => variant.size === currentSize && variant.stock > 0);
         card.sku = (sameSize || group.variants.find((variant) => variant.stock > 0) || group.variants[0]).sku;
         sync();
       });
@@ -524,8 +393,11 @@
     addButton.addEventListener("click", () => {
       addToCart(product.id, card.sku);
       addButton.classList.add("is-added");
-      addButton.textContent = "追加しました";
-      setTimeout(() => { addButton.classList.remove("is-added"); addButton.textContent = "カートに追加"; }, 1100);
+      addButton.textContent = "ADDED TO BAG ✓";
+      setTimeout(() => {
+        addButton.classList.remove("is-added");
+        addButton.textContent = "+ ADD TO BAG";
+      }, 1000);
     });
 
     sync();
@@ -533,24 +405,23 @@
     return el("article", { class: "product", dataset: { productId: product.id } }, [
       visual,
       el("div", { class: "product__body" }, [
+        el("div", { class: "product__meta-top" }, [
+          el("p", { class: "product__subtitle", text: product.subtitle }),
+          el("p", { class: "product__price", text: yen(product.price_jpy) }),
+        ]),
         el("h3", { class: "product__name", text: product.name }),
-        el("p", { class: "product__subtitle", text: product.subtitle }),
-        el("p", { class: "product__price" }, [yen(product.price_jpy), el("small", { text: "税抜" })]),
-        el("div", { class: "product__rating" }, [
-          renderStars(product.rating),
-          el("span", { text: `${product.rating.toFixed(1)}（${num(product.review_count)} 件）` }),
-        ]),
         el("p", { class: "product__material", text: product.material }),
-        el("div", { class: "option" }, [
-          el("div", { class: "option__label" }, [el("span", { text: "Color" }), colorValue]),
-          swatches,
+        el("div", { class: "product__controls" }, [
+          el("div", { class: "option-row" }, [
+            swatches,
+            colorValue,
+          ]),
+          el("div", { class: "option-row option-row--sizes" }, [
+            sizes,
+            stockNote,
+          ]),
+          addButton,
         ]),
-        el("div", { class: "option" }, [
-          el("div", { class: "option__label" }, [el("span", { text: "Size" })]),
-          sizes,
-          stockNote,
-        ]),
-        el("div", { class: "product__actions" }, addButton),
       ]),
     ]);
   }
@@ -558,13 +429,9 @@
   function renderProducts() {
     const grid = $("product-grid");
     const visible = state.products.filter(matchesFilter);
-    grid.replaceChildren(...visible.map((product, index) => {
-      const card = renderProductCard(product);
-      card.style.animationDelay = `${Math.min(index, 8) * 50}ms`;
-      return card;
-    }));
-    $("catalog-title").textContent = CATEGORY_TITLES[state.category] || "All Items";
-    $("catalog-count").textContent = `${visible.length} items`;
+    grid.replaceChildren(...visible.map((product) => renderProductCard(product)));
+    $("catalog-title").textContent = CATEGORY_TITLES[state.category] || "ALL ITEMS";
+    $("catalog-count").textContent = `${visible.length} ITEMS`;
     $("catalog-empty").hidden = visible.length > 0;
   }
 
@@ -572,7 +439,6 @@
     try {
       state.products = await api("GET", "/api/products");
       state.productsById = new Map(state.products.map((product) => [product.id, product]));
-      // 削除された SKU がカートに残っていれば落とす
       state.cart = state.cart.filter((line) => findVariant(line.productId, line.sku));
       renderProducts();
       renderCart();
@@ -615,7 +481,7 @@
     toast(`${found.product.name} をバッグに追加しました`, "ok");
     const badge = $("cart-badge");
     badge.classList.remove("is-bounce");
-    void badge.offsetWidth; // アニメーションを再トリガー
+    void badge.offsetWidth;
     badge.classList.add("is-bounce");
   }
 
@@ -651,10 +517,18 @@
       const { product, variant } = found;
       const max = Math.min(20, variant.stock);
       return el("li", { class: "cart-line" }, [
-        el("div", { class: "cart-line__visual" }, renderMotif(product.svg_motif, variant.color_hex)),
+        el("div", { class: "cart-line__visual" }, [
+          el("img", {
+            class: "cart-line__img",
+            src: product.image_url || `/static/images/products/${product.id}.png`,
+            alt: product.name,
+            loading: "lazy",
+          }),
+        ]),
         el("div", { class: "cart-line__info" }, [
+          el("p", { class: "cart-line__sub", text: product.subtitle }),
           el("p", { class: "cart-line__name", text: product.name }),
-          el("p", { class: "cart-line__variant", text: `${variant.color} / ${variant.size}` }),
+          el("p", { class: "cart-line__variant", text: `${variant.color} / SIZE ${variant.size}` }),
           el("p", { class: "cart-line__price", text: yen(product.price_jpy * line.quantity) }),
         ]),
         el("div", { class: "cart-line__side" }, [
@@ -663,13 +537,12 @@
             el("span", { text: String(line.quantity) }),
             el("button", { type: "button", "aria-label": "数量を増やす", text: "+", disabled: line.quantity >= max, onclick: () => changeQuantity(line.sku, 1) }),
           ]),
-          el("button", { type: "button", class: "remove-link", text: "削除", onclick: () => removeLine(line.sku) }),
+          el("button", { type: "button", class: "remove-link", text: "REMOVE", onclick: () => removeLine(line.sku) }),
         ]),
       ]);
     }).filter(Boolean));
 
     const hasItems = state.cart.length > 0;
-    // 注文完了パネル表示中は「空」メッセージを出さない（再描画で消えないよう state で管理する）
     $("cart-empty").hidden = hasItems || state.orderPanelOpen;
     $("checkout").hidden = !hasItems;
     $("order-done").hidden = !state.orderPanelOpen;
@@ -712,7 +585,7 @@
     const seq = ++state.quoteSeq;
     try {
       const quote = await api("POST", "/api/cart/quote", quotePayload());
-      if (seq !== state.quoteSeq) return; // 古い応答は捨てる
+      if (seq !== state.quoteSeq) return;
       state.quote = quote;
       state.quoteError = null;
     } catch (error) {
@@ -741,7 +614,7 @@
       set("sum-coupon", `−${yen(quote.coupon_discount_jpy)}`);
       $("row-points").hidden = !quote.points_used;
       set("sum-points", `−${yen(quote.points_used)}`);
-      set("sum-shipping", quote.shipping_jpy ? yen(quote.shipping_jpy) : "無料");
+      set("sum-shipping", quote.shipping_jpy ? yen(quote.shipping_jpy) : "FREE");
       set("sum-tax", yen(quote.tax_jpy));
       set("sum-total", yen(quote.total_jpy));
       set("sum-earn", num(quote.earned_points));
@@ -810,7 +683,7 @@
     const button = $("place-order");
     if (button.disabled || !state.quote) return;
     button.disabled = true;
-    button.textContent = "送信しています…";
+    button.textContent = "PROCESSING…";
     const payload = { ...quotePayload(), payment_method: state.payment, shipping_address_label: SHIPPING_ADDRESS };
     try {
       const accepted = await api("POST", "/api/orders", payload);
@@ -837,8 +710,8 @@
   function showOrderAccepted(accepted) {
     $("done-order-id").textContent = accepted.order_id;
     $("done-total").textContent = yen(accepted.quote.total_jpy);
-    $("done-earn").textContent = `${num(accepted.quote.earned_points)} pt`;
-    $("order-done-note").textContent = `お支払い方法: ${PAYMENT_LABELS[state.payment] || state.payment} ／ お届け先: ${SHIPPING_ADDRESS}`;
+    $("done-earn").textContent = `${num(accepted.quote.earned_points)} PT`;
+    $("order-done-note").textContent = `PAYMENT: ${PAYMENT_LABELS[state.payment] || state.payment} ／ SHIPPING: ${SHIPPING_ADDRESS}`;
     setOrderStatus("", "決済を処理しています…", { spinner: true });
   }
 
@@ -855,7 +728,7 @@
       const status = order ? order.status : null;
       if (status === "completed") {
         setOrderStatus("ok", "決済が完了しました。ありがとうございます。", { check: true });
-        if (expectedPoints > 0) $("order-done-note").textContent = `${num(expectedPoints)} pt を付与しました。ご注文の詳細は注文履歴からご確認いただけます。`;
+        if (expectedPoints > 0) $("order-done-note").textContent = `${num(expectedPoints)} PT を付与しました。ご注文の詳細は ORDERS からご確認いただけます。`;
         loadCustomer(state.customerId, { bump: true, requote: false });
         return;
       }
@@ -866,7 +739,7 @@
         return;
       }
       if (status === "fallback_queued") {
-        setOrderStatus("warn", "決済の確認に時間がかかっています。完了次第メールでお知らせします。");
+        setOrderStatus("warn", "決済の確認に時間がかかっています。完了次第お知らせします。");
         return;
       }
       if (Date.now() - startedAt >= ORDER_POLL_MAX_MS) {
@@ -910,10 +783,10 @@
         el("div", { class: "order-card__badges" }, badges),
       ]),
       el("dl", { class: "order-card__grid" }, [
-        el("div", {}, [el("dt", { text: "合計" }), el("dd", { text: yen(quote.total_jpy) })]),
-        el("div", {}, [el("dt", { text: "決済回数" }), chargeCell]),
-        el("div", {}, [el("dt", { text: order.status === "completed" ? "獲得ポイント" : "獲得予定ポイント" }), el("dd", { text: `${num(quote.earned_points)} pt` })]),
-        el("div", {}, [el("dt", { text: "お支払い" }), el("dd", { text: order.masked_payment_ref || PAYMENT_LABELS[order.payment_method] || "—" })]),
+        el("div", {}, [el("dt", { text: "TOTAL" }), el("dd", { text: yen(quote.total_jpy) })]),
+        el("div", {}, [el("dt", { text: "CHARGES" }), chargeCell]),
+        el("div", {}, [el("dt", { text: order.status === "completed" ? "EARNED PT" : "EST. PT" }), el("dd", { text: `${num(quote.earned_points)} PT` })]),
+        el("div", {}, [el("dt", { text: "PAYMENT" }), el("dd", { text: order.masked_payment_ref || PAYMENT_LABELS[order.payment_method] || "—" })]),
       ]),
       el("ul", { class: "order-card__lines" }, (quote.line_items || []).map((line) =>
         el("li", {}, [
@@ -934,7 +807,7 @@
     try {
       scenarios = await api("GET", "/api/demo/scenarios");
     } catch (error) {
-      return; // 404（無効化）や接続失敗時は FAB ごと非表示のまま
+      return;
     }
     state.demoEnabled = true;
     $("demo-fab").hidden = false;
@@ -945,11 +818,11 @@
     const faults = Object.entries(scenario.faults || {}).map(([key, value]) =>
       el("span", { class: "fault-tag", text: value === true ? key : `${key}=${value}` }),
     );
-    const button = el("button", { type: "button", class: "button button--small", text: "このシナリオを実行" });
+    const button = el("button", { type: "button", class: "button button--small button--light", text: "RUN SCENARIO" });
     button.addEventListener("click", () => startBurst(scenario.id, button));
     return el("div", { class: "scenario-card" }, [
       el("div", { class: "scenario-card__head" }, [
-        el("span", { class: "scenario-card__num", text: String(scenario.id) }),
+        el("span", { class: "scenario-card__num", text: `0${scenario.id}` }),
         el("p", { class: "scenario-card__title", text: scenario.title }),
       ]),
       el("div", { class: "scenario-card__faults" }, faults),
@@ -1001,10 +874,10 @@
 
   function renderJob(job) {
     const host = $("demo-job");
-    const stateLabel = { running: "実行中…", done: "完了", failed: "失敗" }[job.state] || job.state;
+    const stateLabel = { running: "RUNNING…", done: "COMPLETED", failed: "FAILED" }[job.state] || job.state;
     const stateRow = el("div", { class: `demo-job__state is-${job.state}` }, [
       job.state === "running" ? el("span", { class: "spinner", "aria-hidden": "true" }) : null,
-      el("span", { text: `Scenario ${job.scenario || (job.summary && job.summary.scenario) || "—"} — ${stateLabel}` }),
+      el("span", { text: `SCENARIO ${job.scenario || (job.summary && job.summary.scenario) || "—"} — ${stateLabel}` }),
     ]);
     const children = [stateRow];
     const summary = job.summary;

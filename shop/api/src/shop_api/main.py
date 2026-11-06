@@ -66,6 +66,7 @@ class ProductView(BaseModel):
     badge: str
     rating: float
     review_count: int
+    image_url: str
     svg_motif: str
     variants: list[dict[str, Any]]
 

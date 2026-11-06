@@ -104,7 +104,8 @@ def test_catalog_has_unique_ids_and_skus() -> None:
     assert len(ids) == len(set(ids))
     skus = [v.sku for p in CATALOG for v in p.variants]
     assert len(skus) == len(set(skus))
-    assert len(CATALOG) == 8
+    assert len(CATALOG) == 16
+    assert all(p.image_url.startswith("/static/images/products/") for p in CATALOG)
 
 
 def test_lookup_helpers() -> None:

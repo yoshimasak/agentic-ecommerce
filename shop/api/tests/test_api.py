@@ -46,7 +46,8 @@ def test_products_include_stock(env: dict[str, Any]) -> None:
     res = env["client"].get("/v1/products")
     assert res.status_code == 200
     products = res.json()
-    assert len(products) == 8
+    assert len(products) == 16
+    assert products[0]["image_url"].startswith("/static/images/products/")
     assert products[0]["variants"][0]["stock"] > 0
 
 

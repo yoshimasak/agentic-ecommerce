@@ -1,5 +1,5 @@
 /* =====================================================================
-   CYMBAL — Cymbal Store ストアフロント（フレームワーク不使用）
+   Cymbal Store — ストアフロント（フレームワーク不使用）
    セキュリティ方針: DOM の構築は createElement / textContent のみ。
    HTML 文字列の組み立て・インライン属性ハンドラ・動的コード評価は一切行わない。
    ===================================================================== */
@@ -10,15 +10,22 @@
   // 定数
   // ---------------------------------------------------------------------
   const CUSTOMER_IDS = ["cust-tanaka-vip", "cust-suzuki-gold", "cust-sato-silver", "cust-ito-regular"];
-  const TIER_LABELS = { regular: "REGULAR", silver: "SILVER", gold: "GOLD", vip: "VIP" };
+  const TIER_LABELS = { regular: "レギュラー", silver: "シルバー", gold: "ゴールド", vip: "VIP" };
+  const GENDER_BADGES = { women: "WOMEN", men: "MEN", unisex: "UNISEX" };
+  const GENDER_TITLES = {
+    all: "すべての商品",
+    women: "WOMEN（レディース）コレクション",
+    men: "MEN（メンズ）コレクション",
+    knit: "おすすめニットコレクション",
+  };
   const CATEGORY_TITLES = {
-    all: "ALL ITEMS",
-    outerwear: "OUTERWEAR",
-    jackets: "JACKETS & TAILORING",
-    knitwear: "KNITWEAR",
-    tops: "SHIRTS & TOPS",
-    bottoms: "TROUSERS & DENIM",
-    accessories: "BAGS & FOOTWEAR",
+    all: "すべてのカテゴリ",
+    knitwear: "ニットウェア",
+    outerwear: "コート・アウター",
+    jackets: "ジャケット・ブルゾン",
+    tops: "シャツ・ブラウス",
+    bottoms: "パンツ・ボトムス",
+    accessories: "バッグ・シューズ・小物",
   };
   const STATUS_LABELS = {
     pending: "決済処理中",
@@ -34,7 +41,7 @@
   const ORDER_POLL_INTERVAL_MS = 1500;
   const ORDER_POLL_MAX_MS = 60000;
   const JOB_POLL_INTERVAL_MS = 1500;
-  const STORAGE_KEY = "cymbal-store.v2";
+  const STORAGE_KEY = "cymbal-store.v3";
 
   const numberFormat = new Intl.NumberFormat("ja-JP");
   const dateFormat = new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium", timeStyle: "short" });
@@ -52,6 +59,7 @@
     coupon: "",
     points: 0,
     payment: "credit_card",
+    gender: "all",
     category: "all",
     search: "",
     quote: null,
@@ -213,7 +221,7 @@
     select.replaceChildren(
       ...CUSTOMER_IDS.map((id) => {
         const profile = state.customers.get(id);
-        const label = profile ? `${profile.name} (${TIER_LABELS[profile.tier] || profile.tier})` : id;
+        const label = profile ? `${profile.name}（${TIER_LABELS[profile.tier] || profile.tier}）` : id;
         return el("option", { value: id, text: label, selected: id === state.customerId });
       }),
     );
@@ -276,7 +284,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // 商品グリッド（実写スタジオ写真 + モードタイポグラフィ）
+  // 商品カード & おすすめニット & カタログ描画
   // ---------------------------------------------------------------------
   function variantsByColor(product) {
     const groups = new Map();
@@ -295,11 +303,20 @@
     return state.cardState.get(product.id);
   }
 
+  function matchesGender(product) {
+    if (state.gender === "all") return true;
+    if (state.gender === "knit") return Boolean(product.is_featured_knit || product.category === "knitwear");
+    if (state.gender === "women") return product.gender === "women" || product.gender === "unisex";
+    if (state.gender === "men") return product.gender === "men" || product.gender === "unisex";
+    return true;
+  }
+
   function matchesFilter(product) {
+    if (!matchesGender(product)) return false;
     if (state.category !== "all" && product.category !== state.category) return false;
     const needle = state.search.trim().toLowerCase();
     if (!needle) return true;
-    const haystack = [product.name, product.subtitle, product.material, product.description, product.badge, product.category].join(" ").toLowerCase();
+    const haystack = [product.name, product.subtitle, product.material, product.description, product.badge, product.category, product.gender].join(" ").toLowerCase();
     return haystack.includes(needle);
   }
 
@@ -311,20 +328,29 @@
     const img = el("img", {
       class: "product__img",
       src: product.image_url || `/static/images/products/${product.id}.png`,
-      alt: `${product.name} — ${product.subtitle}`,
+      alt: product.name,
       loading: "lazy",
     });
 
     const visual = el("div", { class: "product__visual" }, [img]);
     if (product.badge) {
-      visual.append(el("span", { class: "product__badge", text: product.badge }));
+      const isKnitBadge = product.badge.includes("ニット") || product.is_featured_knit;
+      visual.append(el("span", {
+        class: `product__badge${isKnitBadge ? " product__badge--knit" : ""}`,
+        text: product.badge,
+      }));
     }
+    const genderKey = product.gender || "unisex";
+    visual.append(el("span", {
+      class: `product__gender product__gender--${genderKey}`,
+      text: GENDER_BADGES[genderKey] || "UNISEX",
+    }));
 
     const colorValue = el("span", { class: "option__value", text: activeGroup.color });
     const swatches = el("div", { class: "swatches", role: "group", "aria-label": "カラー" });
     const sizes = el("div", { class: "sizes", role: "group", "aria-label": "サイズ" });
     const stockNote = el("span", { class: "stock-note" });
-    const addButton = el("button", { type: "button", class: "button button--primary button--block product__add", text: "+ ADD TO BAG" });
+    const addButton = el("button", { type: "button", class: "button button--primary button--block product__add", text: "カートに追加" });
 
     const sync = () => {
       const group = groups.get(card.color);
@@ -339,7 +365,7 @@
             class: "size-pill",
             text: variant.size,
             disabled: variant.stock <= 0,
-            title: variant.stock <= 0 ? "SOLD OUT" : `STOCK: ${variant.stock}`,
+            title: variant.stock <= 0 ? "在庫切れ" : `在庫 ${variant.stock}`,
             "aria-pressed": variant.sku === card.sku ? "true" : "false",
           });
           pill.classList.toggle("is-active", variant.sku === card.sku);
@@ -359,13 +385,13 @@
         return;
       }
       if (selected.stock <= 0) {
-        stockNote.textContent = "SOLD OUT";
+        stockNote.textContent = "在庫切れ";
         stockNote.className = "stock-note is-out";
       } else if (selected.stock <= LOW_STOCK_THRESHOLD) {
-        stockNote.textContent = `LOW STOCK (${selected.stock})`;
+        stockNote.textContent = `残り ${selected.stock} 点`;
         stockNote.className = "stock-note is-low";
       } else {
-        stockNote.textContent = `IN STOCK (${selected.stock})`;
+        stockNote.textContent = "在庫あり";
         stockNote.className = "stock-note";
       }
       addButton.disabled = selected.stock <= 0;
@@ -393,10 +419,10 @@
     addButton.addEventListener("click", () => {
       addToCart(product.id, card.sku);
       addButton.classList.add("is-added");
-      addButton.textContent = "ADDED TO BAG ✓";
+      addButton.textContent = "追加しました ✓";
       setTimeout(() => {
         addButton.classList.remove("is-added");
-        addButton.textContent = "+ ADD TO BAG";
+        addButton.textContent = "カートに追加";
       }, 1000);
     });
 
@@ -406,11 +432,11 @@
       visual,
       el("div", { class: "product__body" }, [
         el("div", { class: "product__meta-top" }, [
-          el("p", { class: "product__subtitle", text: product.subtitle }),
+          el("h3", { class: "product__name", text: product.name }),
           el("p", { class: "product__price", text: yen(product.price_jpy) }),
         ]),
-        el("h3", { class: "product__name", text: product.name }),
         el("p", { class: "product__material", text: product.material }),
+        el("p", { class: "product__desc", text: product.description }),
         el("div", { class: "product__controls" }, [
           el("div", { class: "option-row" }, [
             swatches,
@@ -426,12 +452,53 @@
     ]);
   }
 
+  const FEATURED_KNIT_ORDER = [
+    "prd-mohair-cardigan", // WOMEN
+    "prd-cable-knit",      // MEN
+    "prd-cashmere-turtle", // WOMEN
+    "prd-alpaca-polo",     // MEN
+  ];
+
+  function renderFeaturedKnits() {
+    const section = $("knit-feature");
+    const grid = $("knit-grid");
+    if (!section || !grid) return;
+
+    // 検索中や特定カテゴリ絞り込み中はメイン一覧に集中できるよう非表示にする
+    const showFeature = state.category === "all" && state.gender !== "knit" && !state.search.trim();
+    section.hidden = !showFeature;
+    if (!showFeature) return;
+
+    const ordered = FEATURED_KNIT_ORDER
+      .map((id) => state.productsById.get(id))
+      .filter((p) => p && matchesGender(p));
+    const extras = state.products.filter(
+      (p) => (p.is_featured_knit || p.category === "knitwear") && matchesGender(p) && !FEATURED_KNIT_ORDER.includes(p.id),
+    );
+    const knits = [...ordered, ...extras].slice(0, 4);
+    grid.replaceChildren(...knits.map((product) => renderProductCard(product)));
+  }
+
+  function buildCatalogTitle() {
+    if (state.gender === "knit") return "おすすめニット一覧（WOMEN / MEN）";
+    const genderPart = state.gender === "all" ? "" : `${GENDER_TITLES[state.gender]} — `;
+    const catPart = state.category === "all" ? (state.gender === "all" ? "すべての商品" : "すべて") : (CATEGORY_TITLES[state.category] || "商品一覧");
+    return `${genderPart}${catPart}`;
+  }
+
   function renderProducts() {
+    renderFeaturedKnits();
     const grid = $("product-grid");
-    const visible = state.products.filter(matchesFilter);
+    let visible = state.products.filter(matchesFilter);
+    // おすすめニット特集セクションが直上に表示されている場合は、同じ4商品が連続しないようメイン一覧側の並び順を調整する
+    if (state.category === "all" && state.gender === "all" && !state.search.trim()) {
+      const rest = visible.filter((p) => !FEATURED_KNIT_ORDER.includes(p.id));
+      const picked = visible.filter((p) => FEATURED_KNIT_ORDER.includes(p.id));
+      visible = [...rest, ...picked];
+    }
     grid.replaceChildren(...visible.map((product) => renderProductCard(product)));
-    $("catalog-title").textContent = CATEGORY_TITLES[state.category] || "ALL ITEMS";
-    $("catalog-count").textContent = `${visible.length} ITEMS`;
+    $("catalog-title").textContent = buildCatalogTitle();
+    $("catalog-count").textContent = `${visible.length} 点`;
     $("catalog-empty").hidden = visible.length > 0;
   }
 
@@ -445,6 +512,24 @@
       scheduleQuote();
     } catch (error) {
       toast(`商品を読み込めませんでした: ${error.message}`, "error", 5000);
+    }
+  }
+
+  function setGenderFilter(gender, scroll = false) {
+    state.gender = gender || "all";
+    if (state.gender === "knit") {
+      state.category = "all";
+      for (const item of $("category-nav").querySelectorAll(".category-nav__item")) {
+        item.classList.toggle("is-active", item.dataset.category === "all");
+      }
+    }
+    for (const tab of $("gender-nav").querySelectorAll(".gender-tab")) {
+      tab.classList.toggle("is-active", tab.dataset.gender === state.gender);
+    }
+    renderProducts();
+    if (scroll) {
+      const target = $("products");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
@@ -478,7 +563,7 @@
     persist();
     renderCart();
     scheduleQuote();
-    toast(`${found.product.name} をバッグに追加しました`, "ok");
+    toast(`${found.product.name} をカートに追加しました`, "ok");
     const badge = $("cart-badge");
     badge.classList.remove("is-bounce");
     void badge.offsetWidth;
@@ -526,9 +611,8 @@
           }),
         ]),
         el("div", { class: "cart-line__info" }, [
-          el("p", { class: "cart-line__sub", text: product.subtitle }),
           el("p", { class: "cart-line__name", text: product.name }),
-          el("p", { class: "cart-line__variant", text: `${variant.color} / SIZE ${variant.size}` }),
+          el("p", { class: "cart-line__variant", text: `${variant.color} / サイズ ${variant.size}` }),
           el("p", { class: "cart-line__price", text: yen(product.price_jpy * line.quantity) }),
         ]),
         el("div", { class: "cart-line__side" }, [
@@ -537,7 +621,7 @@
             el("span", { text: String(line.quantity) }),
             el("button", { type: "button", "aria-label": "数量を増やす", text: "+", disabled: line.quantity >= max, onclick: () => changeQuantity(line.sku, 1) }),
           ]),
-          el("button", { type: "button", class: "remove-link", text: "REMOVE", onclick: () => removeLine(line.sku) }),
+          el("button", { type: "button", class: "remove-link", text: "削除", onclick: () => removeLine(line.sku) }),
         ]),
       ]);
     }).filter(Boolean));
@@ -614,7 +698,7 @@
       set("sum-coupon", `−${yen(quote.coupon_discount_jpy)}`);
       $("row-points").hidden = !quote.points_used;
       set("sum-points", `−${yen(quote.points_used)}`);
-      set("sum-shipping", quote.shipping_jpy ? yen(quote.shipping_jpy) : "FREE");
+      set("sum-shipping", quote.shipping_jpy ? yen(quote.shipping_jpy) : "無料");
       set("sum-tax", yen(quote.tax_jpy));
       set("sum-total", yen(quote.total_jpy));
       set("sum-earn", num(quote.earned_points));
@@ -683,7 +767,7 @@
     const button = $("place-order");
     if (button.disabled || !state.quote) return;
     button.disabled = true;
-    button.textContent = "PROCESSING…";
+    button.textContent = "送信しています…";
     const payload = { ...quotePayload(), payment_method: state.payment, shipping_address_label: SHIPPING_ADDRESS };
     try {
       const accepted = await api("POST", "/api/orders", payload);
@@ -710,8 +794,8 @@
   function showOrderAccepted(accepted) {
     $("done-order-id").textContent = accepted.order_id;
     $("done-total").textContent = yen(accepted.quote.total_jpy);
-    $("done-earn").textContent = `${num(accepted.quote.earned_points)} PT`;
-    $("order-done-note").textContent = `PAYMENT: ${PAYMENT_LABELS[state.payment] || state.payment} ／ SHIPPING: ${SHIPPING_ADDRESS}`;
+    $("done-earn").textContent = `${num(accepted.quote.earned_points)} pt`;
+    $("order-done-note").textContent = `お支払い: ${PAYMENT_LABELS[state.payment] || state.payment} ／ お届け先: ${SHIPPING_ADDRESS}`;
     setOrderStatus("", "決済を処理しています…", { spinner: true });
   }
 
@@ -728,7 +812,7 @@
       const status = order ? order.status : null;
       if (status === "completed") {
         setOrderStatus("ok", "決済が完了しました。ありがとうございます。", { check: true });
-        if (expectedPoints > 0) $("order-done-note").textContent = `${num(expectedPoints)} PT を付与しました。ご注文の詳細は ORDERS からご確認いただけます。`;
+        if (expectedPoints > 0) $("order-done-note").textContent = `${num(expectedPoints)} pt を付与しました。ご注文の詳細は注文履歴からご確認いただけます。`;
         loadCustomer(state.customerId, { bump: true, requote: false });
         return;
       }
@@ -783,10 +867,10 @@
         el("div", { class: "order-card__badges" }, badges),
       ]),
       el("dl", { class: "order-card__grid" }, [
-        el("div", {}, [el("dt", { text: "TOTAL" }), el("dd", { text: yen(quote.total_jpy) })]),
-        el("div", {}, [el("dt", { text: "CHARGES" }), chargeCell]),
-        el("div", {}, [el("dt", { text: order.status === "completed" ? "EARNED PT" : "EST. PT" }), el("dd", { text: `${num(quote.earned_points)} PT` })]),
-        el("div", {}, [el("dt", { text: "PAYMENT" }), el("dd", { text: order.masked_payment_ref || PAYMENT_LABELS[order.payment_method] || "—" })]),
+        el("div", {}, [el("dt", { text: "合計" }), el("dd", { text: yen(quote.total_jpy) })]),
+        el("div", {}, [el("dt", { text: "決済回数" }), chargeCell]),
+        el("div", {}, [el("dt", { text: order.status === "completed" ? "獲得ポイント" : "獲得予定ポイント" }), el("dd", { text: `${num(quote.earned_points)} pt` })]),
+        el("div", {}, [el("dt", { text: "お支払い" }), el("dd", { text: order.masked_payment_ref || PAYMENT_LABELS[order.payment_method] || "—" })]),
       ]),
       el("ul", { class: "order-card__lines" }, (quote.line_items || []).map((line) =>
         el("li", {}, [
@@ -818,7 +902,7 @@
     const faults = Object.entries(scenario.faults || {}).map(([key, value]) =>
       el("span", { class: "fault-tag", text: value === true ? key : `${key}=${value}` }),
     );
-    const button = el("button", { type: "button", class: "button button--small button--light", text: "RUN SCENARIO" });
+    const button = el("button", { type: "button", class: "button button--small button--light", text: "このシナリオを実行" });
     button.addEventListener("click", () => startBurst(scenario.id, button));
     return el("div", { class: "scenario-card" }, [
       el("div", { class: "scenario-card__head" }, [
@@ -874,10 +958,10 @@
 
   function renderJob(job) {
     const host = $("demo-job");
-    const stateLabel = { running: "RUNNING…", done: "COMPLETED", failed: "FAILED" }[job.state] || job.state;
+    const stateLabel = { running: "実行中…", done: "完了", failed: "失敗" }[job.state] || job.state;
     const stateRow = el("div", { class: `demo-job__state is-${job.state}` }, [
       job.state === "running" ? el("span", { class: "spinner", "aria-hidden": "true" }) : null,
-      el("span", { text: `SCENARIO ${job.scenario || (job.summary && job.summary.scenario) || "—"} — ${stateLabel}` }),
+      el("span", { text: `Scenario ${job.scenario || (job.summary && job.summary.scenario) || "—"} — ${stateLabel}` }),
     ]);
     const children = [stateRow];
     const summary = job.summary;
@@ -960,10 +1044,31 @@
     $("member-select").addEventListener("change", (event) => switchCustomer(event.target.value));
     $("search-input").addEventListener("input", (event) => { state.search = event.target.value; renderProducts(); });
 
+    $("gender-nav").addEventListener("click", (event) => {
+      const button = event.target.closest(".gender-tab");
+      if (!button) return;
+      setGenderFilter(button.dataset.gender || "all", false);
+    });
+
+    for (const jump of document.querySelectorAll("[data-jump-gender]")) {
+      jump.addEventListener("click", () => setGenderFilter(jump.dataset.jumpGender || "all", true));
+    }
+
+    const knitViewAll = $("knit-view-all");
+    if (knitViewAll) {
+      knitViewAll.addEventListener("click", () => setGenderFilter("knit", true));
+    }
+
     $("category-nav").addEventListener("click", (event) => {
       const button = event.target.closest(".category-nav__item");
       if (!button) return;
       state.category = button.dataset.category || "all";
+      if (state.gender === "knit" && state.category !== "all" && state.category !== "knitwear") {
+        state.gender = "all";
+        for (const tab of $("gender-nav").querySelectorAll(".gender-tab")) {
+          tab.classList.toggle("is-active", tab.dataset.gender === "all");
+        }
+      }
       for (const item of $("category-nav").querySelectorAll(".category-nav__item")) item.classList.toggle("is-active", item === button);
       renderProducts();
     });

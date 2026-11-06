@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CYMBAL — Cymbal Store | Autumn / Winter 2026</title>
-  <meta name="description" content="Cymbal Store | AW26 Architectural Tailoring &amp; Ready-to-Wear Collection.">
+  <title>Cymbal Store — レディース・メンズ ニット &amp; アパレル</title>
+  <meta name="description" content="Cymbal Store 公式オンラインストア。レディース・メンズのニットウェア、アウター、デイリーウェア。">
   <link rel="stylesheet" href="/static/styles.css">
   <link rel="icon" href="data:,">
   <script src="/static/app.js" defer></script>
@@ -12,38 +12,34 @@
 <body>
   <a class="skip-link" href="#products">商品一覧へ移動</a>
 
-  <div class="announcement-bar" role="region" aria-label="プロモーション情報">
+  <div class="announcement-bar" role="region" aria-label="お知らせ">
     <div class="announcement-bar__inner">
-      <span>AW26 COLLECTION — FREE SHIPPING ON ORDERS OVER ¥30,000</span>
-      <span class="announcement-bar__sep">/</span>
-      <span>CODES: <strong>AUTUMN10</strong> (10% OFF) · <strong>VIP20</strong> (VIP 20% OFF) · <strong>BUNDLE30</strong> (2+ ITEMS 30% OFF)</span>
+      <span>¥30,000（税抜）以上のご注文で送料無料</span>
+      <span class="announcement-bar__sep">｜</span>
+      <span>クーポンコード: <strong>AUTUMN10</strong>（10% OFF）・<strong>VIP20</strong>（VIP会員 20% OFF）・<strong>BUNDLE30</strong>（2点以上 30% OFF）</span>
     </div>
   </div>
 
   <header class="site-header" id="site-header">
     <div class="header-row">
-      <nav class="category-nav" aria-label="カテゴリ">
-        <ul id="category-nav">
-          <li><button type="button" class="category-nav__item is-active" data-category="all">ALL</button></li>
-          <li><button type="button" class="category-nav__item" data-category="outerwear">OUTERWEAR</button></li>
-          <li><button type="button" class="category-nav__item" data-category="jackets">JACKETS</button></li>
-          <li><button type="button" class="category-nav__item" data-category="knitwear">KNITWEAR</button></li>
-          <li><button type="button" class="category-nav__item" data-category="tops">TOPS</button></li>
-          <li><button type="button" class="category-nav__item" data-category="bottoms">BOTTOMS</button></li>
-          <li><button type="button" class="category-nav__item" data-category="accessories">BAGS &amp; SHOES</button></li>
-        </ul>
-      </nav>
+      <div class="header-left">
+        <a class="brand" href="/" aria-label="Cymbal Store トップ">
+          <span class="brand__name">Cymbal Store</span>
+        </a>
 
-      <a class="brand" href="/" aria-label="Cymbal Store トップ">
-        <span class="brand__name">CYMBAL</span>
-        <span class="brand__tagline">Cymbal Store · Tokyo / Paris</span>
-      </a>
+        <div class="gender-tabs" id="gender-nav" role="tablist" aria-label="コレクション切り替え">
+          <button type="button" class="gender-tab is-active" data-gender="all">すべて</button>
+          <button type="button" class="gender-tab" data-gender="women">WOMEN（レディース）</button>
+          <button type="button" class="gender-tab" data-gender="men">MEN（メンズ）</button>
+          <button type="button" class="gender-tab gender-tab--accent" data-gender="knit">おすすめニット</button>
+        </div>
+      </div>
 
       <div class="header-tools">
         <label class="search">
           <span class="visually-hidden">商品名・素材で検索</span>
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-          <input type="search" id="search-input" placeholder="SEARCH" autocomplete="off">
+          <input type="search" id="search-input" placeholder="商品名・素材で検索" autocomplete="off">
         </label>
 
         <div class="member" id="member">
@@ -53,48 +49,78 @@
           </label>
           <div class="member__meta">
             <span class="tier-badge" id="member-tier">—</span>
-            <span class="member__points"><strong id="member-points">0</strong> PT</span>
+            <span class="member__points"><strong id="member-points">0</strong> pt</span>
           </div>
         </div>
 
         <button type="button" class="icon-button" id="orders-button" aria-haspopup="dialog">
-          <span class="icon-button__label">ORDERS</span>
+          <span class="icon-button__label">注文履歴</span>
         </button>
 
         <button type="button" class="icon-button icon-button--cart" id="cart-button" aria-haspopup="dialog" aria-label="カートを開く">
-          <span class="icon-button__label">BAG</span>
+          <span class="icon-button__label">カート</span>
           <span class="cart-badge" id="cart-badge" hidden>0</span>
         </button>
       </div>
     </div>
+
+    <nav class="category-bar" aria-label="カテゴリ">
+      <div class="category-bar__inner">
+        <ul id="category-nav">
+          <li><button type="button" class="category-nav__item is-active" data-category="all">すべてのカテゴリ</button></li>
+          <li><button type="button" class="category-nav__item" data-category="knitwear">ニットウェア</button></li>
+          <li><button type="button" class="category-nav__item" data-category="outerwear">コート・アウター</button></li>
+          <li><button type="button" class="category-nav__item" data-category="jackets">ジャケット・ブルゾン</button></li>
+          <li><button type="button" class="category-nav__item" data-category="tops">シャツ・ブラウス</button></li>
+          <li><button type="button" class="category-nav__item" data-category="bottoms">パンツ・ボトムス</button></li>
+          <li><button type="button" class="category-nav__item" data-category="accessories">バッグ・シューズ・小物</button></li>
+        </ul>
+      </div>
+    </nav>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__media">
-        <img class="hero__img" src="/static/images/hero-aw26.png" alt="CYMBAL Autumn / Winter 2026 Campaign">
+        <img class="hero__img" src="/static/images/hero-aw26.png" alt="Cymbal Store 秋冬ニット＆アウターコレクション">
       </div>
       <div class="hero__panel">
         <div class="hero__panel-top">
-          <p class="hero__eyebrow">COLLECTION 01 — AUTUMN / WINTER 2026</p>
-          <h1 class="hero__title" id="hero-title">ARCHITECTURAL SILHOUETTES &amp; MONOLITHIC TAILORING</h1>
-          <p class="hero__lead">尾州産ダブルフェイスメルトン、イタリアンフルグレインレザー、18ゲージ・エクストラファインメリノ。構造美と素材のコントラストを追求した 2026 秋冬コレクション 全 16 ルック。</p>
+          <p class="hero__eyebrow">2026 AUTUMN / WINTER</p>
+          <h1 class="hero__title" id="hero-title">秋冬の新作ニット &amp; アウター</h1>
+          <p class="hero__lead">レディース・メンズの秋冬アイテムが入荷しました。メリノウール、キッドモヘア、カシミヤ、ベビーアルパカなど、暖かく肌触りの良いニットを中心に揃えています。</p>
+          <div class="hero__actions">
+            <button type="button" class="button button--accent" data-jump-gender="knit">おすすめニットを見る</button>
+            <button type="button" class="button button--ghost" data-jump-gender="women">WOMEN 一覧</button>
+            <button type="button" class="button button--ghost" data-jump-gender="men">MEN 一覧</button>
+          </div>
         </div>
         <dl class="hero__meta">
-          <div><dt>SEASON</dt><dd>AW26 ARCHIVE</dd></div>
-          <div><dt>LOOKS</dt><dd>16 ITEMS</dd></div>
-          <div><dt>PRIVILEGE</dt><dd>AUTUMN10 / VIP20 / BUNDLE30</dd></div>
+          <div><dt>WOMEN</dt><dd>ニット・リバーコート・ブラウス・ワイドパンツ</dd></div>
+          <div><dt>MEN</dt><dd>アランニット・アルパカポロ・トレンチ・チノ</dd></div>
+          <div><dt>UNISEX</dt><dd>カシミヤストール・レザートート・ブーツ</dd></div>
         </dl>
       </div>
+    </section>
+
+    <section class="knit-feature" id="knit-feature" aria-labelledby="knit-feature-title">
+      <div class="section-head">
+        <div>
+          <p class="section-head__eyebrow">RECOMMENDED KNITWEAR</p>
+          <h2 class="section-head__title" id="knit-feature-title">今季のおすすめニット（WOMEN / MEN）</h2>
+        </div>
+        <button type="button" class="link-button" id="knit-view-all">ニット一覧をすべて見る →</button>
+      </div>
+      <div class="knit-grid" id="knit-grid" aria-live="polite"></div>
     </section>
 
     <section class="catalog" id="products" aria-labelledby="catalog-title">
       <div class="catalog__head">
         <div class="catalog__head-left">
-          <h2 class="catalog__title" id="catalog-title">ALL ITEMS</h2>
+          <h2 class="catalog__title" id="catalog-title">すべての商品</h2>
           <p class="catalog__count" id="catalog-count"></p>
         </div>
-        <p class="catalog__hint">SELECT SIZE &amp; COLOR TO ADD TO BAG</p>
+        <p class="catalog__hint">カラーとサイズを選んでカートに追加できます</p>
       </div>
       <div class="product-grid" id="product-grid" aria-live="polite"></div>
       <p class="catalog__empty" id="catalog-empty" hidden>該当する商品が見つかりませんでした。</p>
@@ -103,8 +129,8 @@
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <p class="site-footer__brand">CYMBAL — Cymbal Store</p>
-      <p class="site-footer__copy">© CYMBAL STORE TOKYO / PARIS. DEMO ENVIRONMENT FOR AGENTIC SRE.</p>
+      <p class="site-footer__brand">Cymbal Store</p>
+      <p class="site-footer__copy">© Cymbal Store. Demo environment for Agentic SRE.</p>
     </div>
     <button type="button" class="demo-fab" id="demo-fab" hidden aria-label="デモ操作パネルを開く" title="デモ操作パネル">⚡</button>
   </footer>
@@ -115,20 +141,20 @@
   <!-- カート＆チェックアウト ドロワー -->
   <aside class="drawer drawer--right" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true">
     <div class="drawer__head">
-      <h2 class="drawer__title" id="cart-title">SHOPPING BAG</h2>
+      <h2 class="drawer__title" id="cart-title">ショッピングカート</h2>
       <button type="button" class="close-button" data-close="cart-drawer" aria-label="閉じる">×</button>
     </div>
 
     <div class="drawer__body" id="cart-body">
-      <p class="cart-empty" id="cart-empty">バッグに商品はありません。</p>
+      <p class="cart-empty" id="cart-empty">カートに商品はありません。</p>
       <ul class="cart-lines" id="cart-lines"></ul>
 
       <section class="checkout" id="checkout" hidden>
         <div class="field">
-          <label class="field__label" for="coupon-input">PROMO CODE / クーポン</label>
+          <label class="field__label" for="coupon-input">クーポンコード</label>
           <div class="field__row">
             <input type="text" id="coupon-input" placeholder="AUTUMN10 / VIP20 / BUNDLE30" autocomplete="off" maxlength="32" spellcheck="false">
-            <button type="button" class="button button--ghost" id="coupon-apply">APPLY</button>
+            <button type="button" class="button button--ghost" id="coupon-apply">適用</button>
           </div>
           <div class="chips" id="coupon-chips">
             <button type="button" class="chip" data-coupon="AUTUMN10">AUTUMN10</button>
@@ -139,16 +165,16 @@
         </div>
 
         <div class="field">
-          <label class="field__label" for="points-input">LOYALTY POINTS <span class="field__sub">（AVAILABLE <span id="points-available">0</span> PT）</span></label>
+          <label class="field__label" for="points-input">ポイント利用 <span class="field__sub">（利用可能 <span id="points-available">0</span> pt）</span></label>
           <div class="field__row field__row--points">
             <input type="range" id="points-range" min="0" max="0" step="100" value="0">
             <input type="number" id="points-input" min="0" max="0" step="100" value="0" inputmode="numeric">
-            <span class="field__unit">PT</span>
+            <span class="field__unit">pt</span>
           </div>
         </div>
 
         <fieldset class="field">
-          <legend class="field__label">PAYMENT METHOD</legend>
+          <legend class="field__label">お支払い方法</legend>
           <div class="pay-options" id="pay-options">
             <label class="pay-option"><input type="radio" name="payment" value="credit_card" checked><span>クレジットカード</span><small>VISA •••• 4242</small></label>
             <label class="pay-option"><input type="radio" name="payment" value="apple_pay"><span>Apple Pay</span><small>•••• 4242</small></label>
@@ -157,14 +183,14 @@
         </fieldset>
 
         <div class="field field--address">
-          <span class="field__label">SHIPPING ADDRESS</span>
+          <span class="field__label">お届け先</span>
           <p class="address" id="shipping-address">東京都渋谷区神宮前 X-X-X（自宅）</p>
         </div>
 
         <div class="summary" id="summary" aria-live="polite">
           <div class="summary__head">
-            <span class="summary__title">ORDER SUMMARY</span>
-            <span class="summary__pending" id="quote-pending" hidden>CALCULATING…</span>
+            <span class="summary__title">ご注文内容</span>
+            <span class="summary__pending" id="quote-pending" hidden>計算中…</span>
           </div>
           <dl class="summary__rows">
             <div><dt>小計（税抜）</dt><dd id="sum-subtotal">—</dd></div>
@@ -173,7 +199,7 @@
             <div><dt>配送料</dt><dd id="sum-shipping">—</dd></div>
             <div><dt>消費税（10%）</dt><dd id="sum-tax">—</dd></div>
             <div class="summary__total"><dt>合計（税込）</dt><dd id="sum-total">—</dd></div>
-            <div class="summary__earn"><dt>獲得予定ポイント</dt><dd><strong id="sum-earn">—</strong> PT</dd></div>
+            <div class="summary__earn"><dt>獲得予定ポイント</dt><dd><strong id="sum-earn">—</strong> pt</dd></div>
           </dl>
           <p class="summary__error" id="quote-error" role="alert" hidden></p>
         </div>
@@ -186,9 +212,9 @@
         <h3 class="order-done__title">ご注文を受け付けました</h3>
         <div class="order-done__status" id="order-done-status"></div>
         <dl class="order-done__meta">
-          <div><dt>ORDER ID</dt><dd id="done-order-id">—</dd></div>
-          <div><dt>TOTAL</dt><dd id="done-total">—</dd></div>
-          <div><dt>EARNED POINTS</dt><dd id="done-earn">—</dd></div>
+          <div><dt>注文番号</dt><dd id="done-order-id">—</dd></div>
+          <div><dt>お支払い合計</dt><dd id="done-total">—</dd></div>
+          <div><dt>獲得ポイント</dt><dd id="done-earn">—</dd></div>
         </dl>
         <p class="order-done__note" id="order-done-note"></p>
         <button type="button" class="button button--ghost button--block" id="order-done-close">買い物を続ける</button>
@@ -200,7 +226,7 @@
   <section class="modal" id="orders-modal" role="dialog" aria-modal="true" aria-labelledby="orders-title" aria-hidden="true">
     <div class="modal__panel">
       <div class="drawer__head">
-        <h2 class="drawer__title" id="orders-title">ORDER HISTORY / 注文履歴</h2>
+        <h2 class="drawer__title" id="orders-title">注文履歴</h2>
         <button type="button" class="close-button" data-close="orders-modal" aria-label="閉じる">×</button>
       </div>
       <div class="modal__body">

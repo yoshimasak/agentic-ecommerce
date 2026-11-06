@@ -106,6 +106,8 @@ def test_catalog_has_unique_ids_and_skus() -> None:
     assert len(skus) == len(set(skus))
     assert len(CATALOG) == 16
     assert all(p.image_url.startswith("/static/images/products/") for p in CATALOG)
+    assert {p.gender for p in CATALOG} == {"women", "men", "unisex"}
+    assert sum(1 for p in CATALOG if p.is_featured_knit) == 6
 
 
 def test_lookup_helpers() -> None:

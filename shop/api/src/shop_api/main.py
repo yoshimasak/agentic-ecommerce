@@ -59,7 +59,9 @@ class ProductView(BaseModel):
     id: str
     name: str
     subtitle: str
+    gender: str
     category: str
+    is_featured_knit: bool
     price_jpy: int
     material: str
     description: str

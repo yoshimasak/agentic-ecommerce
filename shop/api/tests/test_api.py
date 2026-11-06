@@ -48,6 +48,8 @@ def test_products_include_stock(env: dict[str, Any]) -> None:
     products = res.json()
     assert len(products) == 16
     assert products[0]["image_url"].startswith("/static/images/products/")
+    assert products[0]["gender"] in ("women", "men", "unisex")
+    assert products[0]["is_featured_knit"] is True
     assert products[0]["variants"][0]["stock"] > 0
 
 

@@ -13,7 +13,7 @@ resource "google_logging_metric" "duplicate_charge_detected" {
 
   filter = <<-EOT
     resource.type="cloud_run_revision" AND
-    resource.labels.service_name=one_of("shop-api","shop-worker") AND
+    (resource.labels.service_name="shop-api" OR resource.labels.service_name="shop-worker") AND
     jsonPayload.message="duplicate_charge_detected"
   EOT
 

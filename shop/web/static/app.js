@@ -10,22 +10,36 @@
   // 定数
   // ---------------------------------------------------------------------
   const CUSTOMER_IDS = ["cust-tanaka-vip", "cust-suzuki-gold", "cust-sato-silver", "cust-ito-regular"];
-  const TIER_LABELS = { regular: "レギュラー", silver: "シルバー", gold: "ゴールド", vip: "VIP" };
-  const GENDER_BADGES = { women: "WOMEN", men: "MEN", unisex: "UNISEX" };
+  const TIER_LABELS = { regular: "REGULAR", silver: "SILVER", gold: "GOLD", vip: "VIP" };
+  const GENDER_LABELS = { women: "WOMEN", men: "MEN", unisex: "UNISEX" };
   const GENDER_TITLES = {
     all: "すべての商品",
-    women: "WOMEN（レディース）コレクション",
-    men: "MEN（メンズ）コレクション",
-    knit: "おすすめニットコレクション",
+    women: "WOMEN",
+    men: "MEN",
+    unisex: "UNISEX",
+    knit: "おすすめニット",
+  };
+  const CATEGORY_SHORT = {
+    knitwear: "ニット",
+    outerwear: "コート",
+    jackets: "ジャケット",
+    tops: "シャツ・カットソー",
+    bottoms: "パンツ・スカート",
+    accessories: "バッグ・シューズ・小物",
   };
   const CATEGORY_TITLES = {
     all: "すべてのカテゴリ",
     knitwear: "ニットウェア",
     outerwear: "コート・アウター",
     jackets: "ジャケット・ブルゾン",
-    tops: "シャツ・ブラウス",
-    bottoms: "パンツ・ボトムス",
+    tops: "シャツ・カットソー",
+    bottoms: "パンツ・スカート",
     accessories: "バッグ・シューズ・小物",
+  };
+  const PRICE_LABELS = {
+    under25: "〜¥25,000",
+    "25to50": "¥25,000〜¥50,000",
+    over50: "¥50,000〜",
   };
   const STATUS_LABELS = {
     pending: "決済処理中",
@@ -36,12 +50,11 @@
   };
   const PAYMENT_LABELS = { credit_card: "クレジットカード", apple_pay: "Apple Pay", paypay: "PayPay" };
   const SHIPPING_ADDRESS = "東京都渋谷区神宮前 X-X-X（自宅）";
-  const LOW_STOCK_THRESHOLD = 5;
   const QUOTE_DEBOUNCE_MS = 250;
   const ORDER_POLL_INTERVAL_MS = 1500;
   const ORDER_POLL_MAX_MS = 60000;
   const JOB_POLL_INTERVAL_MS = 1500;
-  const STORAGE_KEY = "cymbal-store.v3";
+  const STORAGE_KEY = "cymbal-store.v4";
 
   const numberFormat = new Intl.NumberFormat("ja-JP");
   const dateFormat = new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium", timeStyle: "short" });
@@ -61,6 +74,10 @@
     payment: "credit_card",
     gender: "all",
     category: "all",
+    size: "all",
+    priceRange: "all",
+    inStockOnly: false,
+    sort: "featured",
     search: "",
     quote: null,
     quoteError: null,
@@ -112,7 +129,6 @@
     }
   }
 
-  /** detail が FastAPI のバリデーション配列でも読める文字列へ正規化する。 */
   function detailToText(payload, fallback) {
     if (!payload) return fallback;
     const detail = payload.detail;
@@ -192,12 +208,12 @@
   }
 
   // ---------------------------------------------------------------------
-  // 永続化（リロードしてもカートと選択会員を保持）
+  // 永続化
   // ---------------------------------------------------------------------
   function persist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ customerId: state.customerId, cart: state.cart }));
-    } catch (error) { /* プライベートモード等で保存できない場合は無視 */ }
+    } catch (error) { /* ignore */ }
   }
 
   function restore() {
@@ -210,7 +226,7 @@
           .filter((line) => line && typeof line.productId === "string" && typeof line.sku === "string")
           .map((line) => ({ productId: line.productId, sku: line.sku, quantity: Math.min(20, Math.max(1, Number(line.quantity) || 1)) }));
       }
-    } catch (error) { /* 壊れた保存データは無視 */ }
+    } catch (error) { /* ignore */ }
   }
 
   // ---------------------------------------------------------------------
@@ -221,7 +237,7 @@
     select.replaceChildren(
       ...CUSTOMER_IDS.map((id) => {
         const profile = state.customers.get(id);
-        const label = profile ? `${profile.name}（${TIER_LABELS[profile.tier] || profile.tier}）` : id;
+        const label = profile ? profile.name : id;
         return el("option", { value: id, text: label, selected: id === state.customerId });
       }),
     );
@@ -231,7 +247,6 @@
     const profile = state.customer;
     const tier = $("member-tier");
     const pointsHost = $("member-points");
-    tier.className = `tier-badge tier-badge--${profile ? profile.tier : "regular"}`;
     tier.textContent = profile ? (TIER_LABELS[profile.tier] || profile.tier) : "—";
     pointsHost.textContent = num(profile ? profile.available_points : 0);
     if (bump) {
@@ -284,7 +299,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // 商品カード & おすすめニット & カタログ描画
+  // フィルター・ソート・商品カード描画（フラット・ボーダーレス）
   // ---------------------------------------------------------------------
   function variantsByColor(product) {
     const groups = new Map();
@@ -303,27 +318,128 @@
     return state.cardState.get(product.id);
   }
 
-  function matchesGender(product) {
-    if (state.gender === "all") return true;
-    if (state.gender === "knit") return Boolean(product.is_featured_knit || product.category === "knitwear");
-    if (state.gender === "women") return product.gender === "women" || product.gender === "unisex";
-    if (state.gender === "men") return product.gender === "men" || product.gender === "unisex";
+  function matchesGenderValue(product, genderFilter) {
+    if (genderFilter === "all") return true;
+    if (genderFilter === "knit") return Boolean(product.is_featured_knit || product.category === "knitwear");
+    if (genderFilter === "unisex") return product.gender === "unisex";
+    if (genderFilter === "women") return product.gender === "women" || product.gender === "unisex";
+    if (genderFilter === "men") return product.gender === "men" || product.gender === "unisex";
     return true;
   }
 
+  function matchesPrice(product) {
+    if (state.priceRange === "under25") return product.price_jpy <= 25000;
+    if (state.priceRange === "25to50") return product.price_jpy > 25000 && product.price_jpy <= 50000;
+    if (state.priceRange === "over50") return product.price_jpy > 50000;
+    return true;
+  }
+
+  function matchesSize(product) {
+    if (state.size === "all") return true;
+    return product.variants.some((v) => v.size === state.size && (!state.inStockOnly || v.stock > 0));
+  }
+
+  function matchesStock(product) {
+    if (!state.inStockOnly) return true;
+    return product.variants.some((v) => v.stock > 0);
+  }
+
   function matchesFilter(product) {
-    if (!matchesGender(product)) return false;
+    if (!matchesGenderValue(product, state.gender)) return false;
     if (state.category !== "all" && product.category !== state.category) return false;
+    if (!matchesPrice(product)) return false;
+    if (!matchesSize(product)) return false;
+    if (!matchesStock(product)) return false;
     const needle = state.search.trim().toLowerCase();
     if (!needle) return true;
-    const haystack = [product.name, product.subtitle, product.material, product.description, product.badge, product.category, product.gender].join(" ").toLowerCase();
+    const haystack = [product.name, product.subtitle, product.material, product.description, product.category, product.gender].join(" ").toLowerCase();
     return haystack.includes(needle);
+  }
+
+  function updateSidebarCounts() {
+    for (const node of document.querySelectorAll("[data-gender-count]")) {
+      const g = node.dataset.genderCount;
+      const count = state.products.filter((p) => matchesGenderValue(p, g)).length;
+      node.textContent = String(count);
+    }
+    for (const node of document.querySelectorAll("[data-cat-count]")) {
+      const c = node.dataset.catCount;
+      const count = state.products.filter((p) => matchesGenderValue(p, state.gender) && (c === "all" || p.category === c)).length;
+      node.textContent = String(count);
+    }
+  }
+
+  function syncNavHighlights() {
+    for (const btn of $("gender-nav").querySelectorAll(".global-nav__link")) {
+      btn.classList.toggle("is-active", btn.dataset.gender === state.gender);
+    }
+    const sideGender = $("sidebar-gender-nav");
+    if (sideGender) {
+      for (const btn of sideGender.querySelectorAll(".filter-item")) {
+        btn.classList.toggle("is-active", btn.dataset.gender === state.gender);
+      }
+    }
+    for (const btn of $("category-nav").querySelectorAll(".category-nav__item")) {
+      btn.classList.toggle("is-active", btn.dataset.category === state.category);
+    }
+    const sizeHost = $("size-filter");
+    if (sizeHost) {
+      for (const btn of sizeHost.querySelectorAll(".size-filter-btn")) {
+        btn.classList.toggle("is-active", btn.dataset.size === state.size);
+      }
+    }
+    const priceHost = $("price-filter");
+    if (priceHost) {
+      for (const btn of priceHost.querySelectorAll(".filter-item")) {
+        btn.classList.toggle("is-active", btn.dataset.price === state.priceRange);
+      }
+    }
+    const instockCheck = $("instock-filter");
+    if (instockCheck) instockCheck.checked = state.inStockOnly;
+  }
+
+  function renderActiveFilterTags() {
+    const host = $("active-filters");
+    if (!host) return;
+    const tags = [];
+    if (state.gender !== "all") {
+      tags.push({ label: GENDER_TITLES[state.gender] || state.gender, clear: () => { state.gender = "all"; } });
+    }
+    if (state.category !== "all") {
+      tags.push({ label: CATEGORY_TITLES[state.category] || state.category, clear: () => { state.category = "all"; } });
+    }
+    if (state.size !== "all") {
+      tags.push({ label: `サイズ: ${state.size}`, clear: () => { state.size = "all"; } });
+    }
+    if (state.priceRange !== "all") {
+      tags.push({ label: PRICE_LABELS[state.priceRange] || state.priceRange, clear: () => { state.priceRange = "all"; } });
+    }
+    if (state.inStockOnly) {
+      tags.push({ label: "在庫ありのみ", clear: () => { state.inStockOnly = false; } });
+    }
+    if (state.search.trim()) {
+      tags.push({ label: `検索: "${state.search.trim()}"`, clear: () => { state.search = ""; $("search-input").value = ""; } });
+    }
+
+    host.hidden = tags.length === 0;
+    host.replaceChildren(
+      ...tags.map((t) =>
+        el("button", {
+          type: "button",
+          class: "filter-tag",
+          text: `${t.label} ×`,
+          onclick: () => {
+            t.clear();
+            renderProducts();
+          },
+        }),
+      ),
+    );
   }
 
   function renderProductCard(product) {
     const card = getCardState(product);
     const groups = variantsByColor(product);
-    const activeGroup = groups.get(card.color) || groups.values().next().value;
 
     const img = el("img", {
       class: "product__img",
@@ -333,28 +449,13 @@
     });
 
     const visual = el("div", { class: "product__visual" }, [img]);
-    if (product.badge) {
-      const isKnitBadge = product.badge.includes("ニット") || product.is_featured_knit;
-      visual.append(el("span", {
-        class: `product__badge${isKnitBadge ? " product__badge--knit" : ""}`,
-        text: product.badge,
-      }));
-    }
-    const genderKey = product.gender || "unisex";
-    visual.append(el("span", {
-      class: `product__gender product__gender--${genderKey}`,
-      text: GENDER_BADGES[genderKey] || "UNISEX",
-    }));
 
-    const colorValue = el("span", { class: "option__value", text: activeGroup.color });
     const swatches = el("div", { class: "swatches", role: "group", "aria-label": "カラー" });
     const sizes = el("div", { class: "sizes", role: "group", "aria-label": "サイズ" });
-    const stockNote = el("span", { class: "stock-note" });
-    const addButton = el("button", { type: "button", class: "button button--primary button--block product__add", text: "カートに追加" });
+    const addButton = el("button", { type: "button", class: "product__add", text: "+ カート" });
 
     const sync = () => {
-      const group = groups.get(card.color);
-      colorValue.textContent = group.color;
+      const group = groups.get(card.color) || groups.values().next().value;
       for (const swatch of swatches.children) {
         swatch.classList.toggle("is-active", swatch.dataset.color === card.color);
       }
@@ -365,11 +466,10 @@
             class: "size-pill",
             text: variant.size,
             disabled: variant.stock <= 0,
-            title: variant.stock <= 0 ? "在庫切れ" : `在庫 ${variant.stock}`,
+            title: variant.stock <= 0 ? "在庫切れ" : `${variant.color} / ${variant.size}（在庫 ${variant.stock}）`,
             "aria-pressed": variant.sku === card.sku ? "true" : "false",
           });
           pill.classList.toggle("is-active", variant.sku === card.sku);
-          pill.classList.toggle("is-low", variant.stock > 0 && variant.stock <= LOW_STOCK_THRESHOLD);
           pill.addEventListener("click", () => {
             card.sku = variant.sku;
             sync();
@@ -383,16 +483,6 @@
         card.sku = fallback.sku;
         sync();
         return;
-      }
-      if (selected.stock <= 0) {
-        stockNote.textContent = "在庫切れ";
-        stockNote.className = "stock-note is-out";
-      } else if (selected.stock <= LOW_STOCK_THRESHOLD) {
-        stockNote.textContent = `残り ${selected.stock} 点`;
-        stockNote.className = "stock-note is-low";
-      } else {
-        stockNote.textContent = "在庫あり";
-        stockNote.className = "stock-note";
       }
       addButton.disabled = selected.stock <= 0;
     };
@@ -419,33 +509,32 @@
     addButton.addEventListener("click", () => {
       addToCart(product.id, card.sku);
       addButton.classList.add("is-added");
-      addButton.textContent = "追加しました ✓";
+      addButton.textContent = "追加済 ✓";
       setTimeout(() => {
         addButton.classList.remove("is-added");
-        addButton.textContent = "カートに追加";
-      }, 1000);
+        addButton.textContent = "+ カート";
+      }, 900);
     });
 
     sync();
 
+    const genderLabel = GENDER_LABELS[product.gender] || "UNISEX";
+    const catLabel = CATEGORY_SHORT[product.category] || product.category;
+
     return el("article", { class: "product", dataset: { productId: product.id } }, [
       visual,
       el("div", { class: "product__body" }, [
-        el("div", { class: "product__meta-top" }, [
-          el("h3", { class: "product__name", text: product.name }),
-          el("p", { class: "product__price", text: yen(product.price_jpy) }),
+        el("div", { class: "product__meta-line" }, [
+          el("span", { text: `${genderLabel} · ${catLabel}` }),
+          product.is_featured_knit ? el("span", { class: "product__knit-tag", text: "KNIT PICK" }) : null,
         ]),
-        el("p", { class: "product__material", text: product.material }),
-        el("p", { class: "product__desc", text: product.description }),
-        el("div", { class: "product__controls" }, [
-          el("div", { class: "option-row" }, [
-            swatches,
-            colorValue,
-          ]),
-          el("div", { class: "option-row option-row--sizes" }, [
-            sizes,
-            stockNote,
-          ]),
+        el("h3", { class: "product__name", title: `${product.name}（${product.material}）`, text: product.name }),
+        el("div", { class: "product__price-row" }, [
+          el("p", { class: "product__price", text: yen(product.price_jpy) }),
+          swatches,
+        ]),
+        el("div", { class: "product__actions" }, [
+          sizes,
           addButton,
         ]),
       ]),
@@ -464,41 +553,75 @@
     const grid = $("knit-grid");
     if (!section || !grid) return;
 
-    // 検索中や特定カテゴリ絞り込み中はメイン一覧に集中できるよう非表示にする
-    const showFeature = state.category === "all" && state.gender !== "knit" && !state.search.trim();
-    section.hidden = !showFeature;
-    if (!showFeature) return;
+    const noSubFilters =
+      state.category === "all" &&
+      state.gender !== "knit" &&
+      state.size === "all" &&
+      state.priceRange === "all" &&
+      !state.inStockOnly &&
+      !state.search.trim();
+    section.hidden = !noSubFilters;
+    if (!noSubFilters) return;
 
     const ordered = FEATURED_KNIT_ORDER
       .map((id) => state.productsById.get(id))
-      .filter((p) => p && matchesGender(p));
+      .filter((p) => p && matchesGenderValue(p, state.gender));
     const extras = state.products.filter(
-      (p) => (p.is_featured_knit || p.category === "knitwear") && matchesGender(p) && !FEATURED_KNIT_ORDER.includes(p.id),
+      (p) => (p.is_featured_knit || p.category === "knitwear") && matchesGenderValue(p, state.gender) && !FEATURED_KNIT_ORDER.includes(p.id),
     );
     const knits = [...ordered, ...extras].slice(0, 4);
     grid.replaceChildren(...knits.map((product) => renderProductCard(product)));
   }
 
   function buildCatalogTitle() {
-    if (state.gender === "knit") return "おすすめニット一覧（WOMEN / MEN）";
-    const genderPart = state.gender === "all" ? "" : `${GENDER_TITLES[state.gender]} — `;
+    if (state.gender === "knit") return "おすすめニット";
+    const genderPart = state.gender === "all" ? "" : `${GENDER_TITLES[state.gender]} / `;
     const catPart = state.category === "all" ? (state.gender === "all" ? "すべての商品" : "すべて") : (CATEGORY_TITLES[state.category] || "商品一覧");
     return `${genderPart}${catPart}`;
   }
 
+  function sortProducts(list) {
+    const copy = [...list];
+    if (state.sort === "price-asc") {
+      copy.sort((a, b) => a.price_jpy - b.price_jpy);
+    } else if (state.sort === "price-desc") {
+      copy.sort((a, b) => b.price_jpy - a.price_jpy);
+    } else if (state.sort === "reviews") {
+      copy.sort((a, b) => b.review_count - a.review_count);
+    }
+    return copy;
+  }
+
   function renderProducts() {
+    syncNavHighlights();
+    updateSidebarCounts();
+    renderActiveFilterTags();
     renderFeaturedKnits();
+
     const grid = $("product-grid");
     let visible = state.products.filter(matchesFilter);
-    // おすすめニット特集セクションが直上に表示されている場合は、同じ4商品が連続しないようメイン一覧側の並び順を調整する
-    if (state.category === "all" && state.gender === "all" && !state.search.trim()) {
+
+    // 初期表示（おすすめ順）のときは、直上の「おすすめニット 4点」と先頭行が重複しないよう並び順を調整
+    if (
+      state.sort === "featured" &&
+      state.category === "all" &&
+      state.gender === "all" &&
+      state.size === "all" &&
+      state.priceRange === "all" &&
+      !state.inStockOnly &&
+      !state.search.trim()
+    ) {
       const rest = visible.filter((p) => !FEATURED_KNIT_ORDER.includes(p.id));
       const picked = visible.filter((p) => FEATURED_KNIT_ORDER.includes(p.id));
       visible = [...rest, ...picked];
+    } else {
+      visible = sortProducts(visible);
     }
+
     grid.replaceChildren(...visible.map((product) => renderProductCard(product)));
     $("catalog-title").textContent = buildCatalogTitle();
-    $("catalog-count").textContent = `${visible.length} 点`;
+    const total = state.products.length;
+    $("catalog-count").textContent = visible.length === total ? `全 ${total} 件` : `${total} 件中 ${visible.length} 件表示`;
     $("catalog-empty").hidden = visible.length > 0;
   }
 
@@ -519,18 +642,26 @@
     state.gender = gender || "all";
     if (state.gender === "knit") {
       state.category = "all";
-      for (const item of $("category-nav").querySelectorAll(".category-nav__item")) {
-        item.classList.toggle("is-active", item.dataset.category === "all");
-      }
-    }
-    for (const tab of $("gender-nav").querySelectorAll(".gender-tab")) {
-      tab.classList.toggle("is-active", tab.dataset.gender === state.gender);
     }
     renderProducts();
     if (scroll) {
       const target = $("products");
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  }
+
+  function resetAllFilters() {
+    state.gender = "all";
+    state.category = "all";
+    state.size = "all";
+    state.priceRange = "all";
+    state.inStockOnly = false;
+    state.sort = "featured";
+    state.search = "";
+    $("search-input").value = "";
+    const sortSelect = $("sort-select");
+    if (sortSelect) sortSelect.value = "featured";
+    renderProducts();
   }
 
   // ---------------------------------------------------------------------
@@ -602,9 +733,8 @@
       const { product, variant } = found;
       const max = Math.min(20, variant.stock);
       return el("li", { class: "cart-line" }, [
-        el("div", { class: "cart-line__visual" }, [
+        el("div", { class: "cart-line__thumb" }, [
           el("img", {
-            class: "cart-line__img",
             src: product.image_url || `/static/images/products/${product.id}.png`,
             alt: product.name,
             loading: "lazy",
@@ -612,16 +742,16 @@
         ]),
         el("div", { class: "cart-line__info" }, [
           el("p", { class: "cart-line__name", text: product.name }),
-          el("p", { class: "cart-line__variant", text: `${variant.color} / サイズ ${variant.size}` }),
-          el("p", { class: "cart-line__price", text: yen(product.price_jpy * line.quantity) }),
-        ]),
-        el("div", { class: "cart-line__side" }, [
-          el("div", { class: "qty" }, [
+          el("p", { class: "cart-line__meta", text: `${variant.color} / サイズ ${variant.size}` }),
+          el("div", { class: "cart-line__qty" }, [
             el("button", { type: "button", "aria-label": "数量を減らす", text: "−", onclick: () => changeQuantity(line.sku, -1) }),
             el("span", { text: String(line.quantity) }),
             el("button", { type: "button", "aria-label": "数量を増やす", text: "+", disabled: line.quantity >= max, onclick: () => changeQuantity(line.sku, 1) }),
           ]),
-          el("button", { type: "button", class: "remove-link", text: "削除", onclick: () => removeLine(line.sku) }),
+        ]),
+        el("div", { class: "cart-line__right" }, [
+          el("p", { class: "cart-line__price", text: yen(product.price_jpy * line.quantity) }),
+          el("button", { type: "button", class: "cart-line__remove", text: "削除", onclick: () => removeLine(line.sku) }),
         ]),
       ]);
     }).filter(Boolean));
@@ -722,7 +852,7 @@
     if (state.quoteError && state.coupon) {
       const couponStatus = $("coupon-status");
       couponStatus.textContent = state.quoteError;
-      couponStatus.className = "field__hint is-error";
+      couponStatus.className = "field__hint is-err";
     }
     for (const chip of $("coupon-chips").children) chip.classList.toggle("is-active", chip.dataset.coupon === state.coupon);
     $("place-order").disabled = !quote || Boolean(state.quoteError) || state.cart.length === 0;
@@ -751,16 +881,10 @@
   // ---------------------------------------------------------------------
   let orderPollTimer = null;
 
-  function setOrderStatus(kind, text, { spinner = false, check = false } = {}) {
+  function setOrderStatus(kind, text) {
     const host = $("order-done-status");
     host.className = `order-done__status${kind ? ` is-${kind}` : ""}`;
-    host.replaceChildren(
-      ...[
-        spinner ? el("span", { class: "spinner", "aria-hidden": "true" }) : null,
-        check ? el("span", { class: "check", "aria-hidden": "true" }) : null,
-        el("span", { class: "order-done__status-text", text }),
-      ].filter(Boolean),
-    );
+    host.replaceChildren(el("span", { class: "order-done__status-text", text }));
   }
 
   async function placeOrder() {
@@ -796,7 +920,7 @@
     $("done-total").textContent = yen(accepted.quote.total_jpy);
     $("done-earn").textContent = `${num(accepted.quote.earned_points)} pt`;
     $("order-done-note").textContent = `お支払い: ${PAYMENT_LABELS[state.payment] || state.payment} ／ お届け先: ${SHIPPING_ADDRESS}`;
-    setOrderStatus("", "決済を処理しています…", { spinner: true });
+    setOrderStatus("", "決済を処理しています…");
   }
 
   function pollOrder(orderId, expectedPoints) {
@@ -811,7 +935,7 @@
       }
       const status = order ? order.status : null;
       if (status === "completed") {
-        setOrderStatus("ok", "決済が完了しました。ありがとうございます。", { check: true });
+        setOrderStatus("ok", "決済が完了しました。ありがとうございます。");
         if (expectedPoints > 0) $("order-done-note").textContent = `${num(expectedPoints)} pt を付与しました。ご注文の詳細は注文履歴からご確認いただけます。`;
         loadCustomer(state.customerId, { bump: true, requote: false });
         return;
@@ -853,31 +977,21 @@
   }
 
   function renderOrderCard(order) {
-    const badges = [el("span", { class: `status-badge status-badge--${order.status}`, text: STATUS_LABELS[order.status] || order.status })];
-    if (order.charge_count > 1) badges.push(el("span", { class: "status-badge status-badge--danger", text: "二重決済の可能性" }));
+    const badges = [el("span", { class: "status-badge", text: STATUS_LABELS[order.status] || order.status })];
+    if (order.charge_count > 1) badges.push(el("span", { class: "status-badge", text: "二重決済の可能性" }));
     const chargeCell = el("dd", { text: `${order.charge_count} 回` });
-    if (order.charge_count > 1) chargeCell.classList.add("is-danger");
     const quote = order.quote || {};
     return el("li", { class: "order-card" }, [
       el("div", { class: "order-card__head" }, [
-        el("div", {}, [
-          el("p", { class: "order-card__id", text: order.order_id }),
-          el("p", { class: "order-card__date", text: formatDate(order.created_at) }),
-        ]),
-        el("div", { class: "order-card__badges" }, badges),
+        el("span", { text: `${order.order_id}（${formatDate(order.created_at)}）` }),
+        el("div", {}, badges),
       ]),
       el("dl", { class: "order-card__grid" }, [
         el("div", {}, [el("dt", { text: "合計" }), el("dd", { text: yen(quote.total_jpy) })]),
         el("div", {}, [el("dt", { text: "決済回数" }), chargeCell]),
-        el("div", {}, [el("dt", { text: order.status === "completed" ? "獲得ポイント" : "獲得予定ポイント" }), el("dd", { text: `${num(quote.earned_points)} pt` })]),
+        el("div", {}, [el("dt", { text: "獲得ポイント" }), el("dd", { text: `${num(quote.earned_points)} pt` })]),
         el("div", {}, [el("dt", { text: "お支払い" }), el("dd", { text: order.masked_payment_ref || PAYMENT_LABELS[order.payment_method] || "—" })]),
       ]),
-      el("ul", { class: "order-card__lines" }, (quote.line_items || []).map((line) =>
-        el("li", {}, [
-          el("span", { text: `${line.product_name}（${line.color} / ${line.size}）× ${line.quantity}` }),
-          el("span", { text: yen(line.line_total_jpy) }),
-        ]),
-      )),
     ]);
   }
 
@@ -899,17 +1013,10 @@
   }
 
   function renderScenarioCard(scenario) {
-    const faults = Object.entries(scenario.faults || {}).map(([key, value]) =>
-      el("span", { class: "fault-tag", text: value === true ? key : `${key}=${value}` }),
-    );
     const button = el("button", { type: "button", class: "button button--small button--light", text: "このシナリオを実行" });
     button.addEventListener("click", () => startBurst(scenario.id, button));
     return el("div", { class: "scenario-card" }, [
-      el("div", { class: "scenario-card__head" }, [
-        el("span", { class: "scenario-card__num", text: `0${scenario.id}` }),
-        el("p", { class: "scenario-card__title", text: scenario.title }),
-      ]),
-      el("div", { class: "scenario-card__faults" }, faults),
+      el("p", { class: "scenario-card__title", text: `0${scenario.id}. ${scenario.title}` }),
       button,
     ]);
   }
@@ -959,35 +1066,13 @@
   function renderJob(job) {
     const host = $("demo-job");
     const stateLabel = { running: "実行中…", done: "完了", failed: "失敗" }[job.state] || job.state;
-    const stateRow = el("div", { class: `demo-job__state is-${job.state}` }, [
-      job.state === "running" ? el("span", { class: "spinner", "aria-hidden": "true" }) : null,
-      el("span", { text: `Scenario ${job.scenario || (job.summary && job.summary.scenario) || "—"} — ${stateLabel}` }),
-    ]);
-    const children = [stateRow];
-    const summary = job.summary;
-    if (summary) {
-      const rows = [
-        ["sent", summary.sent],
-        ["http_2xx", summary.http_2xx],
-        ["http_5xx", summary.http_5xx],
-        ["zero_point_vip", summary.zero_point_vip_orders],
-      ];
-      if (summary.settlement) {
-        rows.push(["settled", summary.settlement.settled]);
-        rows.push(["duplicate_charges", summary.settlement.duplicate_charges]);
-        rows.push(["max_attempt", summary.settlement.max_attempt]);
-      }
-      if (summary.alert) rows.push(["alert.incident_id", summary.alert.incident_id]);
-      const grid = el("dl", { class: "demo-job__grid" }, rows.map(([key, value]) => {
-        const dd = el("dd", { text: value === undefined || value === null ? "—" : String(value) });
-        const hot = (key === "http_5xx" || key === "zero_point_vip" || key === "duplicate_charges") && Number(value) > 0;
-        if (hot) dd.classList.add("is-hot");
-        return el("div", {}, [el("dt", { text: key }), dd]);
-      }));
-      children.push(grid);
-      if (summary.title) children.push(el("p", { class: "muted", text: summary.title }));
+    const children = [
+      el("p", { text: `Scenario ${job.scenario || (job.summary && job.summary.scenario) || "—"} — ${stateLabel}` }),
+    ];
+    if (job.summary) {
+      children.push(el("p", { text: `sent=${job.summary.sent || 0}, 2xx=${job.summary.http_2xx || 0}, 5xx=${job.summary.http_5xx || 0}` }));
     }
-    if (job.error) children.push(el("p", { class: "demo-job__error", text: job.error }));
+    if (job.error) children.push(el("p", { text: job.error }));
     host.replaceChildren(...children);
   }
 
@@ -1045,10 +1130,19 @@
     $("search-input").addEventListener("input", (event) => { state.search = event.target.value; renderProducts(); });
 
     $("gender-nav").addEventListener("click", (event) => {
-      const button = event.target.closest(".gender-tab");
+      const button = event.target.closest("[data-gender]");
       if (!button) return;
       setGenderFilter(button.dataset.gender || "all", false);
     });
+
+    const sideGender = $("sidebar-gender-nav");
+    if (sideGender) {
+      sideGender.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-gender]");
+        if (!button) return;
+        setGenderFilter(button.dataset.gender || "all", false);
+      });
+    }
 
     for (const jump of document.querySelectorAll("[data-jump-gender]")) {
       jump.addEventListener("click", () => setGenderFilter(jump.dataset.jumpGender || "all", true));
@@ -1065,13 +1159,50 @@
       state.category = button.dataset.category || "all";
       if (state.gender === "knit" && state.category !== "all" && state.category !== "knitwear") {
         state.gender = "all";
-        for (const tab of $("gender-nav").querySelectorAll(".gender-tab")) {
-          tab.classList.toggle("is-active", tab.dataset.gender === "all");
-        }
       }
-      for (const item of $("category-nav").querySelectorAll(".category-nav__item")) item.classList.toggle("is-active", item === button);
       renderProducts();
     });
+
+    const sizeFilter = $("size-filter");
+    if (sizeFilter) {
+      sizeFilter.addEventListener("click", (event) => {
+        const button = event.target.closest(".size-filter-btn");
+        if (!button) return;
+        state.size = button.dataset.size || "all";
+        renderProducts();
+      });
+    }
+
+    const priceFilter = $("price-filter");
+    if (priceFilter) {
+      priceFilter.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-price]");
+        if (!button) return;
+        state.priceRange = button.dataset.price || "all";
+        renderProducts();
+      });
+    }
+
+    const instockFilter = $("instock-filter");
+    if (instockFilter) {
+      instockFilter.addEventListener("change", (event) => {
+        state.inStockOnly = Boolean(event.target.checked);
+        renderProducts();
+      });
+    }
+
+    const sortSelect = $("sort-select");
+    if (sortSelect) {
+      sortSelect.addEventListener("change", (event) => {
+        state.sort = event.target.value || "featured";
+        renderProducts();
+      });
+    }
+
+    const filterReset = $("filter-reset");
+    if (filterReset) {
+      filterReset.addEventListener("click", resetAllFilters);
+    }
 
     $("cart-button").addEventListener("click", () => openDialog("cart-drawer"));
     $("orders-button").addEventListener("click", openOrders);

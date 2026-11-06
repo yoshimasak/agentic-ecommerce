@@ -430,3 +430,54 @@ def test_record_incident_validates_and_calls_writer():
         with pytest.raises(ValidationError):
             orchestrator.record_incident(bad)
     assert len(written) == 1
+
+
+def test_github_app_provider_uses_bot_token_and_author():
+    """GitHub App 利用時は発行された ghs_ トークンと <slug>[bot] 名義で PR ブランチを Push することを検証する。"""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from sre_common.github import GitHubAppTokenProvider
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.TraditionalOpenSSL,
+        encryption_algorithm=serialization.NoEncryption(),
+    ).decode("ascii")
+    gh, apply = FakeGitHub(), FakeApply()
+
+    def router(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/app/installations/99/access_tokens":
+            return httpx.Response(
+                201,
+                json={"token": "ghs_bot_write_token", "expires_at": "2026-11-02T11:00:00Z"},
+            )
+        return gh(request)
+
+    http = httpx.Client(transport=httpx.MockTransport(router))
+    provider = GitHubAppTokenProvider(
+        repo=REPO,
+        app_id="777",
+        private_key=pem,
+        http=http,
+        installation_id=99,
+        app_slug="cymbal-sre-agent",
+        bot_user_id=555666,
+        clock=lambda: NOW,
+    )
+    github = GitHubClient(REPO, provider, http)
+    orchestrator = Orchestrator(
+        github,
+        SETTINGS,
+        apply=apply,
+        record=lambda incident: "graph-id",
+        clock=lambda: NOW,
+    )
+
+    ref = orchestrator.create_pull_request(pr_request())
+    assert ref.number == 42
+    assert apply.calls[0]["token"] == "ghs_bot_write_token"
+    assert apply.calls[0]["author"] == (
+        "cymbal-sre-agent[bot]",
+        "555666+cymbal-sre-agent[bot]@users.noreply.github.com",
+    )

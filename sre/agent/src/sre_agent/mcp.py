@@ -67,7 +67,9 @@ class McpCredentials:
     datadog_app_key: str = field(default="", repr=False)
 
 
-def mcp_credentials(settings: Settings, google_token: str) -> McpCredentials:
+def mcp_credentials(
+    settings: Settings, google_token: str, *, github_token: str | None = None
+) -> McpCredentials:
     """Every server's credentials: *google_token* (the run's reader token) plus
     the secrets in *settings*."""
     return McpCredentials(
@@ -75,7 +77,7 @@ def mcp_credentials(settings: Settings, google_token: str) -> McpCredentials:
         langfuse_basic=langfuse_basic(
             settings.langfuse_public_key, settings.langfuse_secret_key
         ),
-        github_token=settings.github_read_token,
+        github_token=github_token or settings.github_read_token,
         datadog_api_key=settings.datadog_api_key,
         datadog_app_key=settings.datadog_app_key,
     )

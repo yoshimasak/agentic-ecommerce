@@ -153,14 +153,22 @@ class Orchestrator:
         branch = branch_for(req.incident_id)
         subject = subject_for(req.title)
         self._ensure_labels()
+        write_token = (
+            self._github.token
+            if self._github.uses_github_app
+            else self._settings.github_write_token
+        )
+        author = self._github.git_author(
+            (self._settings.git_author_name, self._settings.git_author_email)
+        )
         head_sha = self._apply(
             repo=self._settings.github_repo,
             base_sha=req.base_sha,
             branch=branch,
             patch=req.patch,
             message=f"{subject}\n\nRefs #{req.issue_number}\nIncident: {req.incident_id}",
-            token=self._settings.github_write_token,
-            author=(self._settings.git_author_name, self._settings.git_author_email),
+            token=write_token,
+            author=author,
         )
         pull = self._github.find_open_pull(branch)
         created = pull is None

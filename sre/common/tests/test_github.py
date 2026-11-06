@@ -1,15 +1,19 @@
 import base64
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 import httpx
 import pytest
 
 from sre_common.github import (
+    GitHubAppTokenProvider,
     GitHubClient,
     GitHubError,
     git_auth_env,
     is_draft_unsupported,
+    parse_github_credential,
 )
 
 
@@ -422,3 +426,82 @@ def test_null_errors_and_message():
     # Should fall back to response.text
     assert exc_info.value.message is not None
     assert isinstance(exc_info.value.message, str)
+
+
+def _generate_test_pem() -> str:
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    return key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.TraditionalOpenSSL,
+        encryption_algorithm=serialization.NoEncryption(),
+    ).decode("ascii")
+
+
+def test_github_app_token_provider_mints_caches_and_resolves_bot_author():
+    """GitHub App の秘密鍵から Installation Access Token を動的発行・キャッシュし、Bot 名義を解決することを検証する。"""
+    pem = _generate_test_pem()
+    now = datetime(2026, 11, 6, 14, 0, tzinfo=UTC)
+    calls: list[tuple[str, str, str, object]] = []
+    mint_count = 0
+
+    def mock_handler(request: httpx.Request):
+        nonlocal mint_count
+        auth = request.headers.get("authorization", "")
+        body = json.loads(request.content) if request.content else None
+        calls.append((request.method, request.url.path, auth, body))
+        if request.url.path == "/repos/yoshimasak/agentic-ecommerce/installation":
+            return httpx.Response(
+                200,
+                json={"id": 889900, "app_slug": "cymbal-sre-agent"},
+            )
+        if request.url.path == "/app/installations/889900/access_tokens":
+            mint_count += 1
+            expires = (now + timedelta(hours=1)).isoformat().replace("+00:00", "Z")
+            return httpx.Response(
+                201,
+                json={"token": f"ghs_app_token_{mint_count}", "expires_at": expires},
+            )
+        if request.url.path in (
+            "/users/cymbal-sre-agent[bot]",
+            "/users/cymbal-sre-agent%5Bbot%5D",
+        ):
+            return httpx.Response(200, json={"id": 246810, "login": "cymbal-sre-agent[bot]"})
+        if request.url.path == "/repos/yoshimasak/agentic-ecommerce/git/refs/heads/main":
+            return httpx.Response(200, json={"sha": "deadbeef"})
+        return httpx.Response(404)
+
+    http = httpx.Client(transport=httpx.MockTransport(mock_handler))
+    raw_json = json.dumps({"app_id": "123456", "private_key": pem})
+    provider = parse_github_credential(
+        raw_json,
+        repo="yoshimasak/agentic-ecommerce",
+        http=http,
+        permissions={"contents": "read", "issues": "read", "pull_requests": "read"},
+        clock=lambda: now,
+    )
+    assert isinstance(provider, GitHubAppTokenProvider)
+    assert pem not in repr(provider)
+
+    client = GitHubClient("yoshimasak/agentic-ecommerce", provider, http)
+    assert client.uses_github_app is True
+    assert client.head_sha() == "deadbeef"
+    # 2 回目の呼び出しはキャッシュされた ghs_ トークンを再利用する
+    assert client.head_sha() == "deadbeef"
+    assert mint_count == 1
+    assert client.git_author(("fallback", "fallback@example.com")) == (
+        "cymbal-sre-agent[bot]",
+        "246810+cymbal-sre-agent[bot]@users.noreply.github.com",
+    )
+
+    # トークン発行時に permissions と repositories が指定されていることを確認
+    token_calls = [c for c in calls if c[1] == "/app/installations/889900/access_tokens"]
+    assert len(token_calls) == 1
+    assert token_calls[0][3] == {
+        "repositories": ["agentic-ecommerce"],
+        "permissions": {"contents": "read", "issues": "read", "pull_requests": "read"},
+    }
+
+    # 有効期限の 5 分前（min_valid_s=600 未満）に進めると再発行される
+    now = now + timedelta(minutes=55)
+    assert client.token == "ghs_app_token_2"
+    assert mint_count == 2

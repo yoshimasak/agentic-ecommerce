@@ -145,7 +145,13 @@ class _Fix:
         self.attempt = attempt
         self.deps = deps
         self.settings = settings
+        gh_token = (
+            deps.github.token
+            if getattr(deps.github, "uses_github_app", False)
+            else settings.github_read_token
+        )
         self.secrets = [
+            gh_token,
             settings.github_read_token,
             settings.langfuse_secret_key,
             settings.langfuse_public_key,

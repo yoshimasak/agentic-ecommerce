@@ -226,7 +226,12 @@ class _Investigation:
         self.sandbox = sandbox = deps.sandbox_factory(ws)
         sandbox.start()
 
-        credentials = mcp_credentials(settings, token.token)
+        gh_token = (
+            deps.github.token
+            if getattr(deps.github, "uses_github_app", False)
+            else settings.github_read_token
+        )
+        credentials = mcp_credentials(settings, token.token, github_token=gh_token)
         # An optional server (datadog) that does not answer is dropped, and the
         # run goes ahead with the others.
         specs = await usable_specs(
@@ -270,7 +275,7 @@ class _Investigation:
             sandbox_calls=run.sandbox_calls,
             attempt=self.attempt,
         )
-        secrets = [token.token, *agent_secrets(settings)]
+        secrets = [token.token, credentials.github_token, *agent_secrets(settings)]
         rendered = render_package(
             incident,
             verified,

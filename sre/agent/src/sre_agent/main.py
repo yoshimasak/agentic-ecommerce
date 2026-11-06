@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse
 from google.cloud import firestore, run_v2, spanner, tasks_v2
 from pydantic import BaseModel
 from shop_common import configure_logging
-from sre_common.github import GitHubClient
+from sre_common.github import GitHubClient, parse_github_credential
 from sre_common.incidents import FirestoreIncidentStore
 from sre_common.orchestrator_api import OrchestratorClient, id_token_provider
 from sre_common.tasks import CloudTasksEnqueuer
@@ -120,7 +120,14 @@ def build_app() -> FastAPI:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = load_settings()
     http = httpx.Client(timeout=HTTP_TIMEOUT_S)
-    github = GitHubClient(settings.github_repo, settings.github_read_token, http)
+    read_perms = {"contents": "read", "issues": "read", "pull_requests": "read"}
+    token_source = parse_github_credential(
+        settings.github_read_token,
+        repo=settings.github_repo,
+        http=http,
+        permissions=read_perms,
+    )
+    github = GitHubClient(settings.github_repo, token_source, http)
     basic = langfuse_basic(settings.langfuse_public_key, settings.langfuse_secret_key)
 
     def firestore_reader(token: ReaderToken) -> firestore.Client:
@@ -134,7 +141,10 @@ def build_app() -> FastAPI:
         return CloudRunSandbox(ws.root) if sandbox_available() else NoSandbox()
 
     def cloner(ws: Workspace, repo: str, sha: str) -> None:
-        clone_for_run(ws, repo=repo, sha=sha, token=settings.github_read_token)
+        clone_token = (
+            github.token if github.uses_github_app else settings.github_read_token
+        )
+        clone_for_run(ws, repo=repo, sha=sha, token=clone_token)
 
     def verifier_factory(ws, token, deploys, alerts) -> LiveVerifier:
         return LiveVerifier(

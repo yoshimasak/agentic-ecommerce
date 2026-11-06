@@ -12,11 +12,7 @@ terraform {
     }
   }
 
-  # state 用バケットは Terraform の外で一度だけ作る（README「初回セットアップ」）。
-  # バケット名は `terraform init -backend-config="bucket=<name>"` で渡す。
-  backend "gcs" {
-    prefix = "cymbal-shop"
-  }
+  # ローカル state で管理（使い終わった後に `terraform destroy` 1 コマンドで全削除可能にするため）。
 }
 
 provider "google" {

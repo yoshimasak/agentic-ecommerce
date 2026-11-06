@@ -34,7 +34,7 @@ resource "google_spanner_instance" "knowledge" {
   processing_units             = local.spanner_is_free ? null : var.spanner_processing_units
   edition                      = local.spanner_is_free ? null : "STANDARD"
   default_backup_schedule_type = "NONE"
-  deletion_policy              = local.spanner_is_free ? "PREVENT" : "DELETE"
+  deletion_policy              = "DELETE"
 
   depends_on = [google_project_service.knowledge_apis]
 }
@@ -48,7 +48,7 @@ resource "google_spanner_database" "graph" {
   name                   = each.key
   database_dialect       = "GOOGLE_STANDARD_SQL"
   deletion_protection    = false
-  enable_drop_protection = each.key == local.knowledge_graph_database && local.spanner_is_free
+  enable_drop_protection = false
 }
 
 # 再インデックスのワークフローは codedoc をこのアカウントで実行する。

@@ -24,7 +24,7 @@ from google.cloud import spanner
 from pydantic import BaseModel, ValidationError
 from shop_common import configure_logging, log_context, trace_from_headers
 from shop_knowledge.incidents import record_incident
-from sre_common.github import GitHubClient, GitHubError
+from sre_common.github import GitHubClient, GitHubError, parse_github_credential
 from sre_common.orchestrator_api import (
     CommentRef,
     IssueCreate,
@@ -150,9 +150,11 @@ def build_app() -> FastAPI:
     configure_logging("sre-orchestrator")
     settings = load_settings()
     database = _knowledge_database(settings.knowledge_database)
-    github = GitHubClient(
-        settings.github_repo, settings.github_write_token, httpx.Client()
+    http = httpx.Client()
+    token_source = parse_github_credential(
+        settings.github_write_token, repo=settings.github_repo, http=http
     )
+    github = GitHubClient(settings.github_repo, token_source, http)
     orchestrator = Orchestrator(
         github, settings, record=partial(record_incident, database)
     )

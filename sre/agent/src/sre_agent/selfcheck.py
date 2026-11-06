@@ -343,7 +343,14 @@ async def run_selfcheck(deps, settings) -> dict:
         token = deps.mint_token(settings.investigation_timeout_s + TOKEN_MARGIN_S)
     except Exception as exc:  # noqa: BLE001 - reported
         report["error"] = f"reader token: {_describe(exc)}"
-    credentials = mcp_credentials(settings, token.token if token else "")
+    gh_token = (
+        deps.github.token
+        if getattr(deps.github, "uses_github_app", False)
+        else settings.github_read_token
+    )
+    credentials = mcp_credentials(
+        settings, token.token if token else "", github_token=gh_token
+    )
     report["mcp"] = [
         dataclasses.asdict(check)
         for check in await check_servers(build_specs(settings), credentials)
@@ -369,7 +376,12 @@ async def run_selfcheck(deps, settings) -> dict:
             "error": "no reader token",
         }
     else:
-        secrets = [token.token, *agent_secrets(settings), credentials.langfuse_basic]
+        secrets = [
+            token.token,
+            credentials.github_token,
+            *agent_secrets(settings),
+            credentials.langfuse_basic,
+        ]
         try:
             report["harness"], report["secrets_on_disk"] = await _harness_check(
                 deps, settings, credentials, secrets

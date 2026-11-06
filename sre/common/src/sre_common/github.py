@@ -1,9 +1,13 @@
-"""GitHub API client."""
+"""GitHub API client and GitHub App installation token provider."""
 
 import base64
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
+import json
+from urllib.parse import quote
 
+from google.auth import crypt, jwt
 import httpx
 
 
@@ -81,15 +85,243 @@ def git_auth_env(token: str) -> dict[str, str]:
     }
 
 
+def _raise_github_error(response: httpx.Response) -> None:
+    """HTTP エラー応答から GitHubError を送出する。"""
+    try:
+        body = response.json()
+        if not isinstance(body, dict):
+            body = {}
+    except ValueError:
+        body = {}
+
+    message = body.get("message")
+    if not isinstance(message, str):
+        message = response.text or "Unknown error"
+
+    errors: list[str] = []
+    errors_value = body.get("errors")
+    if isinstance(errors_value, list):
+        for err in errors_value:
+            if isinstance(err, dict):
+                err_msg = err.get("message")
+                if isinstance(err_msg, str):
+                    errors.append(err_msg)
+            elif isinstance(err, str):
+                errors.append(err)
+
+    raise GitHubError(response.status_code, message, errors)
+
+
+class GitHubAppTokenProvider:
+    """GitHub App の秘密鍵（PEM）から RS256 JWT を署名し、Installation Access Token を動的発行・キャッシュするプロバイダ。"""
+
+    def __init__(
+        self,
+        *,
+        repo: str,
+        app_id: str | int,
+        private_key: str,
+        http: httpx.Client,
+        permissions: dict[str, str] | None = None,
+        installation_id: int | None = None,
+        app_slug: str | None = None,
+        bot_user_id: int | None = None,
+        base_url: str = "https://api.github.com",
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        min_valid_s: int = 600,
+    ):
+        self.repo = repo
+        self.app_id = str(app_id).strip()
+        self.private_key = private_key.strip()
+        self._signer = crypt.RSASigner.from_string(self.private_key)
+        self.http = http
+        self.permissions = dict(permissions) if permissions else None
+        self.installation_id = int(installation_id) if installation_id is not None else None
+        self.app_slug = app_slug.strip() if app_slug else None
+        self.bot_user_id = int(bot_user_id) if bot_user_id is not None else None
+        self.base_url = base_url.rstrip("/")
+        self.timeout = 20.0
+        self._clock = clock
+        self._min_valid_s = min_valid_s
+        self._cached_token: str | None = None
+        self._expires_at: datetime | None = None
+        self._bot_author_resolved = False
+
+    def __repr__(self) -> str:
+        return (
+            f"GitHubAppTokenProvider(repo={self.repo!r}, app_id={self.app_id!r}, "
+            f"installation_id={self.installation_id!r})"
+        )
+
+    def _mint_jwt(self) -> str:
+        """GitHub App 認証用の有効期間 10 分の RS256 JWT を生成する。"""
+        now_ts = int(self._clock().timestamp())
+        payload = {
+            "iat": now_ts - 60,
+            "exp": now_ts + 540,
+            "iss": self.app_id,
+        }
+        encoded = jwt.encode(self._signer, payload)
+        return encoded.decode("ascii") if isinstance(encoded, bytes) else str(encoded)
+
+    def _app_request(
+        self, method: str, path: str, *, bearer: str, json_body: dict | None = None
+    ) -> httpx.Response:
+        headers = {
+            "Authorization": f"Bearer {bearer}",
+            "Accept": "application/vnd.github+json",
+        }
+        response = self.http.request(
+            method,
+            f"{self.base_url}{path}",
+            headers=headers,
+            json=json_body,
+            timeout=self.timeout,
+        )
+        if not response.is_success:
+            _raise_github_error(response)
+        return response
+
+    def _ensure_installation(self, app_jwt: str) -> int:
+        """対象リポジトリの Installation ID と App Slug を解決する。"""
+        if self.installation_id is not None and self.app_slug:
+            return self.installation_id
+        response = self._app_request(
+            "GET", f"/repos/{self.repo}/installation", bearer=app_jwt
+        )
+        data = response.json()
+        if self.installation_id is None:
+            self.installation_id = int(data["id"])
+        if not self.app_slug and isinstance(data.get("app_slug"), str):
+            self.app_slug = data["app_slug"]
+        return self.installation_id
+
+    def token(self, *, min_valid_s: int | None = None) -> str:
+        """有効期限が十分に残っている Installation Access Token（ghs_...）を返す。"""
+        margin = timedelta(
+            seconds=self._min_valid_s if min_valid_s is None else min_valid_s
+        )
+        now = self._clock()
+        if (
+            self._cached_token is not None
+            and self._expires_at is not None
+            and self._expires_at - now > margin
+        ):
+            return self._cached_token
+
+        app_jwt = self._mint_jwt()
+        installation_id = self._ensure_installation(app_jwt)
+        repo_name = self.repo.split("/", 1)[-1]
+        body: dict[str, object] = {"repositories": [repo_name]}
+        if self.permissions:
+            body["permissions"] = self.permissions
+        response = self._app_request(
+            "POST",
+            f"/app/installations/{installation_id}/access_tokens",
+            bearer=app_jwt,
+            json_body=body,
+        )
+        data = response.json()
+        self._cached_token = str(data["token"])
+        expires_raw = str(data["expires_at"]).replace("Z", "+00:00")
+        self._expires_at = datetime.fromisoformat(expires_raw)
+        return self._cached_token
+
+    def __call__(self) -> str:
+        return self.token()
+
+    def git_author(self) -> tuple[str, str]:
+        """GitHub App の Bot アカウントに対応する Git Author (name, email) を返す。"""
+        access_token = self.token()
+        slug = self.app_slug or "sre-agent"
+        bot_login = f"{slug}[bot]"
+        if self.bot_user_id is None and not self._bot_author_resolved:
+            self._bot_author_resolved = True
+            try:
+                resp = self._app_request(
+                    "GET",
+                    f"/users/{quote(bot_login, safe='')}",
+                    bearer=access_token,
+                )
+                user_data = resp.json()
+                if isinstance(user_data.get("id"), int):
+                    self.bot_user_id = user_data["id"]
+            except GitHubError:
+                pass
+        if self.bot_user_id is not None:
+            return (bot_login, f"{self.bot_user_id}+{bot_login}@users.noreply.github.com")
+        return (bot_login, f"{bot_login}@users.noreply.github.com")
+
+
+def parse_github_credential(
+    raw: str,
+    *,
+    repo: str,
+    http: httpx.Client,
+    permissions: dict[str, str] | None = None,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> str | GitHubAppTokenProvider:
+    """環境変数または Secret Manager の文字列を解釈し、固定トークンまたは GitHubAppTokenProvider を返す。
+
+    JSON オブジェクト形式（``{"app_id": "...", "private_key": "-----BEGIN ..."}``）の場合は
+    GitHubAppTokenProvider を構築し、それ以外の文字列はそのままトークンとして扱う。
+    """
+    stripped = raw.strip()
+    if not stripped.startswith("{"):
+        return stripped
+    try:
+        data = json.loads(stripped)
+    except ValueError as exc:
+        raise ValueError("GitHub credential JSON could not be parsed") from exc
+    if not isinstance(data, dict) or not data.get("app_id") or not data.get("private_key"):
+        raise ValueError("GitHub App credential JSON requires 'app_id' and 'private_key'")
+    effective_perms = permissions or data.get("permissions")
+    return GitHubAppTokenProvider(
+        repo=repo,
+        app_id=data["app_id"],
+        private_key=str(data["private_key"]),
+        http=http,
+        permissions=effective_perms if isinstance(effective_perms, dict) else None,
+        installation_id=data.get("installation_id"),
+        app_slug=data.get("app_slug"),
+        bot_user_id=data.get("bot_user_id"),
+        clock=clock,
+    )
+
+
 class GitHubClient:
     """GitHub API client."""
 
-    def __init__(self, repo: str, token: str, http: httpx.Client):
+    def __init__(
+        self, repo: str, token: str | Callable[[], str], http: httpx.Client
+    ):
         self.repo = repo
-        self.token = token
+        self._token_source = token
         self.http = http
         self.base_url = "https://api.github.com"
         self.timeout = 20.0
+
+    @property
+    def token(self) -> str:
+        """現在有効なベアラートークン文字列を返す（GitHub App の場合は必要に応じて自動更新）。"""
+        if callable(self._token_source):
+            return self._token_source()
+        return self._token_source
+
+    @token.setter
+    def token(self, value: str | Callable[[], str]) -> None:
+        self._token_source = value
+
+    @property
+    def uses_github_app(self) -> bool:
+        """GitHub App トークンプロバイダで動作しているかどうかを返す。"""
+        return isinstance(self._token_source, GitHubAppTokenProvider)
+
+    def git_author(self, default: tuple[str, str]) -> tuple[str, str]:
+        """GitHub App 利用時は Bot の (name, email)、固定トークン時は *default* を返す。"""
+        if isinstance(self._token_source, GitHubAppTokenProvider):
+            return self._token_source.git_author()
+        return default
 
     def _request(
         self, method: str, path: str, *, json: dict | None = None, params: dict | None = None
@@ -105,33 +337,7 @@ class GitHubClient:
         )
 
         if not response.is_success:
-            # Parse body defensively
-            try:
-                body = response.json()
-                if not isinstance(body, dict):
-                    body = {}
-            except ValueError:
-                # Non-JSON body (e.g., HTML 502/503 page)
-                body = {}
-
-            # Get message, handling null or non-string values
-            message = body.get("message")
-            if not isinstance(message, str):
-                message = response.text or "Unknown error"
-
-            # Keep both dict and string entries in errors, handling null
-            errors = []
-            errors_value = body.get("errors")
-            if isinstance(errors_value, list):
-                for err in errors_value:
-                    if isinstance(err, dict):
-                        err_msg = err.get("message")
-                        if isinstance(err_msg, str):
-                            errors.append(err_msg)
-                    elif isinstance(err, str):
-                        errors.append(err)
-
-            raise GitHubError(response.status_code, message, errors)
+            _raise_github_error(response)
 
         return response
 

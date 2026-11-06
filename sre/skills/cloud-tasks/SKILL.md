@@ -42,7 +42,7 @@ shop-api は注文を受け付けると決済タスクを Cloud Tasks のキュ�
    - `payment_task_failed` は遅延による再配信の原因で、吸収された再試行ではありません。別に数えて報告します。
    - `request_id`（または `order_id`）ごとの `jsonPayload.attempt` の最大値に 1 を足した値が、その注文のタスクが配信された回数です。
    - 二重決済は、`duplicate_charge_detected` の `order_id` の異なり数です。
-4. **二重決済を Firestore で確かめる。** 対象の注文ごとに、`firestore/list_documents` で `charges/{order_id}/entries` を読み、エントリ（1 件が 1 回の請求。ドキュメント ID は `auth_code`）の数を数えます。データベースは GOOGLE_CLOUD_PROJECT の既定データベース `(default)` です。2 件以上あれば二重決済です。注文の状態は `firestore/get_document` で `orders/{order_id}` を読むと確かめられます（`status`、`charge_count`、`step_path`）。お客さまの個人情報は根拠に引用しません。
+4. **二重決済を Firestore で確かめる。** 対象の注文ごとに、`firestore/list_documents` で `charges/{order_id}/entries` を読み、エントリ（1 件が 1 回の請求。ドキュメント ID は `auth_code`）の数を数えます。データベースは GOOGLE_CLOUD_PROJECT の `SHOP_FIRESTORE_DATABASE`（`shop` または既定データベース `(default)`）です。2 件以上あれば二重決済です。注文の状態は `firestore/get_document` で `orders/{order_id}` を読むと確かめられます（`status`、`charge_count`、`step_path`）。お客さまの個人情報は根拠に引用しません。
 
    同じ order_id に請求が2件以上あるときは、配信を処理するかどうかを判定する関数をコードから特定し、H5 でその関数を変更したコミットと PR を確認する。判定する関数とは、クレームを取る関数と、それを呼ぶハンドラのことです。
 

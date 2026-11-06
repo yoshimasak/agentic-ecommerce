@@ -1,58 +1,84 @@
 # デモ進行ランブック（プレゼンター向け）
 
-所要時間の目安: 1 シナリオ 5〜8 分。EC サイトの画面は 1 枚のまま、調査結果は GitHub Issue / PR で見せます。
+所要時間の目安: **1 シナリオあたり 5〜8 分**。EC サイトの画面は 1 枚のまま操作し、SRE Agent による調査レポートと修正提案は **GitHub Issue / Pull Request** 上で見せます。
 
-## 画面構成と状態遷移
+---
+
+## 1. 画面構成と処理フロー
 
 ```mermaid
-stateDiagram-v2
-  [*] --> Browsing: Cymbal Store を開く
-  Browsing --> Cart: カートに追加（サイズ・カラー選択）
-  Cart --> Quote: クーポン / ポイント入力（リアルタイム試算）
-  Quote --> Ordered: 注文を確定する（202 Accepted）
-  Ordered --> Completed: 決済ワーカーが完了通知
-  Ordered --> Failed: 決済失敗（在庫・ポイントは戻る）
-  Completed --> History: 注文履歴で領収明細を確認
+flowchart LR
+  subgraph Store["1. ストアフロント通常操作（Cymbal Store）"]
+    B["商品閲覧・絞り込み"] --> C["カート追加<br/>（サイズ・カラー選択）"]
+    C --> Q["クーポン・ポイント試算<br/>（POST /api/cart/quote）"]
+    Q --> O["注文確定<br/>（202 Accepted）"]
+    O --> W["決済ワーカー完了<br/>（注文履歴に反映）"]
+  end
 
-  state "⚡ Demo Drawer（右下）" as Demo {
-    [*] --> Inject: シナリオを選ぶ
-    Inject --> Burst: 正常 15 件 + 異常 5 件を実送信
-    Burst --> Alert: 同一スキーマのアラートを sre-intake へ Push
-    Alert --> Issue: GitHub Issue に証拠パッケージ
-    Issue --> PR: /draft-fix → 修正 PR
-  }
+  subgraph Demo["2. デモ発火と自律調査（右下 ⚡ Demo Drawer → GitHub）"]
+    D1["シナリオ選択<br/>（フォルト ON）"] --> D2["注文バースト送信<br/>（正常 15 件 + 異常 5 件）"]
+    D2 --> D3["sre-intake へ<br/>即時アラート Push"]
+    D3 --> D4["GitHub Issue 作成<br/>（証拠パッケージ投稿）"]
+    D4 --> D5["/draft-fix 実行<br/>→ 修正 PR 作成"]
+  end
 ```
 
-## 事前準備（デモ 10 分前）
+---
+
+## 2. 事前準備（デモ開始 10 分前）
 
 ```bash
-scripts/demo-ctl.sh status            # Spanner が ACTIVE、Cloud Run が READY であること
-scripts/demo-ctl.sh smoke             # 1 周の注文が completed になること（コールドスタート解消も兼ねる）
-scripts/demo-ctl.sh faults clear      # フォルトをすべて OFF
+scripts/demo-ctl.sh status        # Spanner が ACTIVE、Cloud Run が READY であることを確認
+scripts/demo-ctl.sh smoke         # 1 周の注文が completed になることを確認（コールドスタート解消）
+scripts/demo-ctl.sh faults clear  # フォルトスイッチをすべて OFF に初期化
 ```
 
-GitHub 側は Issue 一覧と Pull Request 一覧のタブを開いておきます。
+ブラウザでは以下の 3 タブを開いておきます。
+1. **Cymbal Store ストアフロント**（`shop-web` の URL）
+2. **GitHub Issues 一覧**（`https://github.com/yoshimasak/agentic-ecommerce/issues`）
+3. **GitHub Pull Requests 一覧**（`https://github.com/yoshimasak/agentic-ecommerce/pulls`）
 
-## 進行例（Scenario 1: クーポン計算のデプロイ回帰）
+---
 
-| 時間 | 操作 | 話すこと |
-|---|---|---|
-| 0:00 | Cymbal Store でコートをカートに追加し、`VIP20` を適用して試算まで見せる | 普通に動いている EC サイトであること。獲得予定ポイントまでリアルタイム計算 |
-| 1:00 | 右下 ⚡ → Scenario 1 を実行 | 「直前のデプロイに回帰が混ざった」設定。裏では本物の注文リクエストが 20 件流れる |
-| 1:30 | 再度 `VIP20` を適用 → 「価格計算でエラーが発生しました」 | 顧客視点の実害。ログは Cloud Logging に本物の 500 + スタックトレース |
-| 2:00 | GitHub Issues を更新 → SRE Agent の Issue が立つ | アラート → インシデント化 → 調査開始が自動。人間は何もしていない |
-| 3:30 | Issue の証拠パッケージを読む | `pricing_calculation_failed` のスタックトレース、`sha` / `revision` の差分、CodeDoc グラフで特定した `_apply_discount_cap` |
-| 5:00 | Issue に `/draft-fix` とコメント（または自動） → PR | 隔離サンドボックスで再現テスト → 修正 → テスト追加 → Draft PR。マージは人が判断 |
-| 6:30 | ⚡ → 「すべてリセット」 → `VIP20` が通る | 復旧の確認 |
+## 3. シナリオ別進行ガイド
 
-Scenario 2 は注文履歴モーダルの「二重決済の可能性」バッジ、Scenario 3 は「獲得ポイント 0 pt」と
-**Cloud Logging に何も出ていないこと**を見せてから Issue に移ります。
+### Scenario 1: クーポン計算のデプロイ回帰（HTTP 500）
 
-## よくあるトラブル
+| 目安 | 画面操作 | トークポイント |
+| :-: | :--- | :--- |
+| **0:00** | 商品をカートに入れ、クーポン `VIP20` を適用して試算を表示 | 通常時は割引額と獲得予定ポイントがリアルタイムに計算されることを示す |
+| **1:00** | 右下 ⚡ ボタン → **Scenario 1** の「バースト実行」をクリック | 「直前のリリースで価格計算に回帰バグが混入した」状況を再現。裏で実注文 20 件が送信される |
+| **1:30** | カートで再度 `VIP20` を適用 → エラー表示を確認 | 顧客視点での実害（HTTP 500）。Cloud Logging には本物のスタックトレースが記録される |
+| **2:00** | GitHub Issues タブを更新し、起票された Issue を開く | アラート受信 → インシデント起票 → 調査開始まで人手ゼロで自動実行される |
+| **3:30** | Issue 内の「証拠パッケージ」を確認 | `pricing_calculation_failed` のログ・`sha` / `revision`・CodeDoc 知識グラフで特定した `_apply_discount_cap` を確認 |
+| **5:00** | Issue に `/draft-fix` とコメント（または自動起票 PR を確認） | 隔離サンドボックスで再現テスト作成 → 最小差分修正 → pytest 通過後に Draft PR が作成される |
+| **6:30** | 右下 ⚡ →「すべてリセット」→ カートで `VIP20` が通ることを確認 | フォルト解除後の正常復旧を確認 |
 
-| 症状 | 原因と対処 |
-|---|---|
-| ⚡ ボタンが出ない | `DEMO_DRAWER_ENABLED=false`、または `/api/demo/scenarios` が 404。shop-web の環境変数を確認 |
-| バーストが `running` のまま | Scenario 2 は決済完了を最大 90 秒待つ。`INTAKE_URL` が誤っていると最後の Push で失敗する |
-| Issue が立たない | `scripts/demo-ctl.sh status` で `sre-work` キューが PAUSED でないか、`pause` 後なら `resume` を実行 |
-| 初回注文が遅い | Cloud Run のコールドスタート。事前に `smoke` を 1 回流す |
+### Scenario 2: 決済ワーカーの遅延とリトライ嵐による二重決済
+
+| 目安 | 画面操作 | トークポイント |
+| :-: | :--- | :--- |
+| **0:00** | 右下 ⚡ ボタン → **Scenario 2** の「バースト実行」をクリック | 決済ゲートウェイ遅延（20 秒）＋べき等性ロック素通りを注入（決済完了待ちで最大 90 秒） |
+| **1:30** | ヘッダーの「注文履歴」を開き、`二重決済の可能性` バッジを確認 | Cloud Tasks の `dispatch_deadline`（15 秒）超過による再配信で、1 注文に複数回請求が発生 |
+| **2:30** | GitHub Issues を開き、証拠パッケージの実行経路を確認 | `duplicate_charge_detected` ログ、`X-CloudTasks-TaskRetryCount`、Firestore `charges/{order_id}/entries` の件数が揃って報告される |
+| **4:30** | `/draft-fix` で作成された PR の差分を確認 | `shop_worker/main.py` で決済前に `claims.claim(order_id)` を必ず通す修正と回帰テストを確認 |
+
+### Scenario 3: VIP 獲得ポイント 0 のサイレント障害（Observability Gap）
+
+| 目安 | 画面操作 | トークポイント |
+| :-: | :--- | :--- |
+| **0:00** | 右下 ⚡ ボタン → **Scenario 3** の「バースト実行」をクリック | `silent_loyalty_bug=true` を注入。HTTP ステータスはすべて 200 OK のまま推移する |
+| **1:00** | VIP 会員（田中 美咲）で商品をカートに入れ、獲得予定ポイントが `0 pt` になることを確認 | エラー画面も ERROR ログも出ない「サイレント障害（Observability Gap）」の状態 |
+| **2:00** | GitHub Issues を開き、SRE Agent の調査結果を確認 | ERROR ログが 0 件であることを確認した上で、正常ログ `order_accepted` の `earned_points=0` と CodeDoc グラフから `compute_loyalty_points` の `except Exception: return 0`（握り潰し）を特定 |
+| **4:30** | 修正 PR の差分を確認 | 倍率テーブルのキー修正に加え、例外発生時に構造化ログを出力する改善と回帰テストを確認 |
+
+---
+
+## 4. よくあるトラブルと対処
+
+| 症状 | 原因と対処方法 |
+| :--- | :--- |
+| 右下の ⚡ ボタンが表示されない | `shop-web` の環境変数 `DEMO_DRAWER_ENABLED=false` になっているか確認する |
+| バーストジョブが `running` のまま終わらない | Scenario 2 は決済完了を最大 90 秒待機する。失敗する場合は `INTAKE_URL` の設定を確認する |
+| GitHub Issue が起票されない | `scripts/demo-ctl.sh status` で `sre-work` キューが `PAUSED` でないか確認し、停止中なら `scripts/demo-ctl.sh resume` を実行する |
+| 初回の注文・試算レスポンスが遅い | Cloud Run（`min_instance_count=0`）のコールドスタート。デモ前に `scripts/demo-ctl.sh smoke` を 1 回実行しておく |

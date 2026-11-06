@@ -25,7 +25,7 @@ description: HTTP 200 でエラー率も 0% のまま顧客影響だけが出て
    timestamp>="<window.start>"
    ```
 
-   `jsonPayload.customer_id`、`jsonPayload.order_id`、`jsonPayload.total_jpy`、`jsonPayload.earned_points` を見て、`earned_points` が 0 の注文がいつから、どの会員ランクで増えたかを確かめます。会員ランクは `firestore/get_document` で `customers/{customer_id}` の `tier` を、注文の内訳は `orders/{order_id}` の `quote`（`earned_points`、`member_tier`、`subtotal_jpy`）を読んで確かめます（データベースは GOOGLE_CLOUD_PROJECT の既定データベース `(default)`）。同じ時間帯に `jsonPayload.message="pricing_calculation_failed"` や `severity>=ERROR` が無いことも記録します。それが「観測できない」ことの根拠です。
+   `jsonPayload.customer_id`、`jsonPayload.order_id`、`jsonPayload.total_jpy`、`jsonPayload.earned_points` を見て、`earned_points` が 0 の注文がいつから、どの会員ランクで増えたかを確かめます。会員ランクは `firestore/get_document` で `customers/{customer_id}` の `tier` を、注文の内訳は `orders/{order_id}` の `quote`（`earned_points`、`member_tier`、`subtotal_jpy`）を読んで確かめます（データベースは GOOGLE_CLOUD_PROJECT の `SHOP_FIRESTORE_DATABASE`、すなわち `shop` または既定データベース `(default)`）。同じ時間帯に `jsonPayload.message="pricing_calculation_failed"` や `severity>=ERROR` が無いことも記録します。それが「観測できない」ことの根拠です。
 2. **ログに出ない経路をコードから探す。** 症状の値（`earned_points`）を作る関数を、gql スキルのクックブックで引きます。F2（名前の一部。たとえば `loyalty`、`points`）と C3（モジュールの関数）で候補を出し、C10 と C11 で `calculate_order_pricing` からの呼び出し関係をたどります。候補の関数は `run_in_sandbox` で `grep -n "except Exception" -A 3 <path>` のように読み、次の形の経路を探します。
    - `except Exception:` や `except KeyError:` の直後に `return 0`、`return None`、`pass` があり、`logger` の呼び出しが無い。
    - 既定値へのフォールバックが、ログにも戻り値にも理由を残さない。

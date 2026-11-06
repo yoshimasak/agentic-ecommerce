@@ -65,11 +65,11 @@ SECTIONS_INVESTIGATE: list[SystemInstructionSection] = [
     SystemInstructionSection(
         title="data_sources",
         content=(
-            "Cymbal Store の注文、在庫、顧客は、GOOGLE_CLOUD_PROJECT の Firestore の既定データベース "
-            "(default) にあります（コレクション orders、inventory、customers。フォルトスイッチは "
-            "ops/faults）。コードの知識グラフは、入力の knowledge.database"
-            "（KNOWLEDGE_DATABASE）にあるグラフ code_graph_a を、入力の knowledge.snapshot の"
-            "スナップショットで読みます（gql スキル）。"
+            "Cymbal Store の注文、在庫、顧客は、GOOGLE_CLOUD_PROJECT の Firestore データベース "
+            "（SHOP_FIRESTORE_DATABASE: 既定 shop または (default)）にあります（コレクション orders、"
+            "inventory、customers。フォルトスイッチは ops/faults）。コードの知識グラフは、入力の "
+            "knowledge.database（KNOWLEDGE_DATABASE）にあるグラフ code_graph_a を、入力の "
+            "knowledge.snapshot のスナップショットで読みます（gql スキル）。"
         ),
     ),
     SystemInstructionSection(

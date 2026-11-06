@@ -1,0 +1,20 @@
+{
+  "schema": "sre-datadog-v1",
+  "monitor_id": "4321",
+  "cycle_key": "7013247395566583297",
+  "transition": "Triggered",
+  "alert_title": "[Triggered on {service_name:shop-api}] cymbal-shop-http-5xx",
+  "event_title": "[P2] [Triggered] cymbal-shop-http-5xx",
+  "scope": "service_name:shop-api",
+  "metric": "gcp.run.request_count",
+  "query": "sum(last_10m):sum:gcp.run.request_count{service_name:shop-*,response_code_class:5xx} by {service_name}.as_count() > 50",
+  "tags": "monitor, policy:cymbal-shop-http-5xx, service_name:shop-api, signal:http_5xx, system:cymbal-shop",
+  "date_ms": "1793612400000",
+  "link": "https://us5.datadoghq.com/event/jump_to?event_id=8123456789",
+  "org_id": "1300000",
+  "system": "cymbal-shop",
+  "signal": "http_5xx",
+  "policy": "cymbal-shop-http-5xx",
+  "severity": "ERROR",
+  "resource_type": "cloud_run_revision"
+}

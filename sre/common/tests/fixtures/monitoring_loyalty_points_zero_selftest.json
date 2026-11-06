@@ -1,0 +1,71 @@
+{
+  "incident": {
+    "incident_id": "0.st1abc2def34",
+    "resource_id": "",
+    "resource_name": "generic_task",
+    "resource_type_display_name": "Generic Task",
+    "started_at": 1793618000,
+    "ended_at": null,
+    "state": "open",
+    "summary": "[Cymbal Store] 回答品質スコア低下",
+    "apigee_url": "",
+    "url": "https://console.cloud.google.com/monitoring/alerting/incidents/0.st1abc2def34?project=demo-project",
+    "policy_name": "cymbal-shop-loyalty-points-zero",
+    "policy_user_labels": {
+      "system": "cymbal-shop",
+      "signal": "loyalty_points_zero"
+    },
+    "documentation": {
+      "content": "prompt_versionとcheckラベルを確認してください。",
+      "mime_type": "text/markdown",
+      "subject": "[Cymbal Store] 回答品質スコア低下"
+    },
+    "condition_name": "loyalty_points_zero < 0.6",
+    "condition": {
+      "name": "projects/demo-project/alertPolicies/3456789012/conditions/3456789012",
+      "displayName": "loyalty_points_zero < 0.6",
+      "conditionThreshold": {
+        "filter": "metric.type=\"logging.googleapis.com/user/order_accepted_zero_points\" AND resource.type=\"generic_task\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "600s",
+            "perSeriesAligner": "ALIGN_MEAN"
+          }
+        ],
+        "comparison": "COMPARISON_LT",
+        "thresholdValue": 0.6,
+        "duration": "60s",
+        "evaluationMissingData": "EVALUATION_MISSING_DATA_INACTIVE"
+      }
+    },
+    "threshold_value": "0.6",
+    "observed_value": "0.42",
+    "severity": "WARNING",
+    "metric": {
+      "type": "logging.googleapis.com/user/order_accepted_zero_points",
+      "displayName": "VIP orders with earned_points = 0",
+      "labels": {
+        "prompt_version": "selftest",
+        "check": "llm_judge"
+      }
+    },
+    "resource": {
+      "type": "generic_task",
+      "labels": {
+        "project_id": "demo-project",
+        "location": "asia-northeast1",
+        "namespace": "",
+        "job": "",
+        "task_id": ""
+      }
+    },
+    "metadata": {
+      "system_labels": {},
+      "user_labels": {
+        "system": "cymbal-shop",
+        "signal": "loyalty_points_zero"
+      }
+    }
+  },
+  "version": "1.2"
+}

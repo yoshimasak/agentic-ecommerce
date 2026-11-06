@@ -1,0 +1,13 @@
+[tool.poetry]
+name = "layout-poetry-central"
+version = "1.0.0"
+description = "Poetry の中央 venv"
+authors = ["Iryo Kanri <dev@iryo.example>"]
+packages = [{ include = "layout_pc", from = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+
+[build-system]
+requires = ["poetry-core>=1.9,<3"]
+build-backend = "poetry.core.masonry.api"

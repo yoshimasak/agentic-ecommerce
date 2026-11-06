@@ -1,0 +1,10 @@
+name: iryo-reporting
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - -e ../iryo-kernel
+      - -e ../iryo-domain
+      - python-dateutil==2.9.0.post0

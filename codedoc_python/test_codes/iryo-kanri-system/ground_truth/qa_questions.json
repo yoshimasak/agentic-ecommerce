@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "fixture": "iryo-kanri-system",
+  "language": "ja",
+  "questions": [
+    {
+      "id": "QA-01",
+      "question": "Patient.full_name のプロパティ setter は、グラフ上に Methods ノードとして存在しますか？",
+      "check": {"type": "node_exists", "subject": "iryo.domain.entity.Patient.full_name{set}"},
+      "expected": ["exists"],
+      "match": "equals"
+    },
+    {
+      "id": "QA-02",
+      "question": "受付端末の dispatch_flow.run の中で変数 shout に束縛したラムダは、独立したノードとして存在しますか？",
+      "check": {"type": "node_exists", "subject": "iryo.reception.flows.dispatch_flow.run.<locals>.<lambda@39>"},
+      "expected": ["exists"],
+      "match": "equals"
+    },
+    {
+      "id": "QA-03",
+      "question": "会計の ReceiptFormatter (iryo.billing.text.ReceiptFormatter) はどのファイルで定義されていますか？同名クラスが旧レセコンと外部連携にもあります。",
+      "check": {"type": "class_file", "subject": "iryo.billing.text.ReceiptFormatter"},
+      "expected": ["iryo-billing/src/iryo/billing/text.py"],
+      "match": "equals"
+    },
+    {
+      "id": "QA-04",
+      "question": "FeeCalculator が定義しているメソッドをすべて挙げてください。@overload の宣言は実装に畳み込まれ、calculate は一つです。",
+      "check": {"type": "methods_of", "subject": "iryo.billing.fee.FeeCalculator"},
+      "expected": ["__call__", "base_points", "cached", "calculate", "scaled", "total"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-05",
+      "question": "受付端末の日次締め daily_close.run が呼ぶリポジトリ内のメソッドはどれですか？会計 Validator は __init__ を持たないので、そのコンストラクタは辺になりません。",
+      "check": {"type": "callees_of", "subject": "iryo.reception.flows.daily_close.run"},
+      "expected": [
+        "iryo.billing.pointmath.PointMath.to_yen",
+        "iryo.billing.validator.Validator.validate",
+        "iryo.kernel.logging.Logger.__init__",
+        "iryo.kernel.logging.Logger.lines",
+        "iryo.kernel.logging.Logger.log"
+      ],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-06",
+      "question": "管理コンソールの日次バッチ daily_batch.run は、受付端末と同じ手続き行から、どのメソッドを呼んでいますか？",
+      "check": {"type": "callees_of", "subject": "iryo.admin.daily_batch.run"},
+      "expected": [
+        "iryo_pharmacy.logger.Logger.lines",
+        "iryo_pharmacy.logger.Logger.log",
+        "iryo_pharmacy.pointmath.PointMath.to_yen",
+        "iryo_pharmacy.validator.Validator.validate"
+      ],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-07",
+      "question": "薬局の Logger.log を呼んでいるメソッドをすべて挙げてください。共通基盤の Logger.log の呼び出し元が混ざってはいけません。",
+      "check": {"type": "callers_of", "subject": "iryo_pharmacy.logger.Logger.log"},
+      "expected": ["iryo.admin.daily_batch.run", "iryo.reception.flows.pharmacy_flow.run"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-08",
+      "question": "共通基盤の Logger.log の呼び出し元に、日次締め、SQL リポジトリの検索、予約サービスの設定確認は含まれますか？",
+      "check": {"type": "callers_of", "subject": "iryo.kernel.logging.Logger.log"},
+      "expected": [
+        "iryo.data.repository.SqlPatientRepository.find",
+        "iryo.reception.flows.daily_close.run",
+        "iryo.scheduling.service.BookingService.check"
+      ],
+      "match": "contains_all"
+    },
+    {
+      "id": "QA-09",
+      "question": "Patient の直接の親クラスはどれですか？",
+      "check": {"type": "parents_of", "subject": "iryo.domain.entity.Patient"},
+      "expected": ["iryo.domain.entity.AuditMixin", "iryo.domain.entity.Entity"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-10",
+      "question": "Repository を継承するクラスをすべて挙げてください。同じ find を持つ MemoryStore はサブクラスではありません。",
+      "check": {"type": "children_of", "subject": "iryo.data.repository.Repository"},
+      "expected": ["iryo.data.repository.ReadOnlyRepository", "iryo.data.repository.SqlPatientRepository"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-11",
+      "question": "Entity を直接継承するクラスはどれですか？配布物 iryo-data のクラスも含みます。",
+      "check": {"type": "children_of", "subject": "iryo.domain.entity.Entity"},
+      "expected": ["iryo.data.records.PatientRecord", "iryo.domain.entity.Patient"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-12",
+      "question": "受付端末の accounting.py が import しているリポジトリ内のファイルを挙げてください。",
+      "check": {"type": "imports_of", "subject": "reception-desk/src/iryo/reception/flows/accounting.py"},
+      "expected": [
+        "iryo-billing/src/iryo/billing/fee.py",
+        "iryo-billing/src/iryo/billing/points.py",
+        "iryo-billing/src/iryo/billing/session.py",
+        "iryo-billing/src/iryo/billing/text.py",
+        "iryo-domain/src/iryo/domain/money.py",
+        "iryo-interop/src/iryo/interop/text.py",
+        "iryo-kernel/src/iryo/kernel/policy.py",
+        "iryo-legacy-claims/rezept/text.py"
+      ],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-13",
+      "question": "daily_close.run の呼び出し先のうち、受付端末とは別の配布物にあるメソッドはどれですか？",
+      "check": {"type": "cross_dist_callees_of", "subject": "iryo.reception.flows.daily_close.run"},
+      "expected": [
+        "iryo.billing.pointmath.PointMath.to_yen",
+        "iryo.billing.validator.Validator.validate",
+        "iryo.kernel.logging.Logger.__init__",
+        "iryo.kernel.logging.Logger.lines",
+        "iryo.kernel.logging.Logger.log"
+      ],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-14",
+      "question": "支払い振り分けの pay は、変数キーの辞書呼び出しから、どの関数を呼ぶ可能性がありますか？",
+      "check": {"type": "possibly_callees_of", "subject": "iryo.billing.dispatch.pay"},
+      "expected": ["iryo.billing.dispatch.handle_card", "iryo.billing.dispatch.handle_cash"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-15",
+      "question": "pay が確定的に呼ぶ関数はどれですか？リテラルキー HANDLERS[\"cash\"] の呼び出しだけが確定します。",
+      "check": {"type": "callees_of", "subject": "iryo.billing.dispatch.pay"},
+      "expected": ["iryo.billing.dispatch.handle_cash"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-16",
+      "question": "注釈のない引数の describe を呼ぶ describe_any から、確定した呼び出しの辺はありますか？",
+      "check": {"type": "callees_of", "subject": "iryo.reception.flows.check_in.describe_any"},
+      "expected": [],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-17",
+      "question": "find_patient が呼ぶメソッドはどれですか？抽象メソッドへの辺と、唯一の実装への iface-impl の辺の両方があります。",
+      "check": {"type": "callees_of", "subject": "iryo.reception.flows.check_in.find_patient"},
+      "expected": ["iryo.data.repository.Repository.find", "iryo.data.repository.SqlPatientRepository.find"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-18",
+      "question": "archive (受け手は ReadOnlyRepository) が呼ぶメソッドはどれですか？受け手の部分木に save の上書きはありません。",
+      "check": {"type": "callees_of", "subject": "iryo.reception.flows.check_in.archive"},
+      "expected": ["iryo.data.repository.Repository.save"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-19",
+      "question": "export_all が確定的に呼ぶメソッドはどれですか？実装が二つあるので抽象メソッドだけが確定します。",
+      "check": {"type": "callees_of", "subject": "iryo.interop.exporters.export_all"},
+      "expected": ["iryo.interop.exporters.Exporter.export"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-20",
+      "question": "export_all が呼ぶ可能性のある実装はどれですか？",
+      "check": {"type": "possibly_callees_of", "subject": "iryo.interop.exporters.export_all"},
+      "expected": ["iryo.interop.exporters.CsvExporter.export", "iryo.interop.exporters.XmlExporter.export"],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-21",
+      "question": "会計の session_ops が呼ぶメソッドを挙げてください。with 文の __enter__ と __exit__、透過デコレータ付きの submit_claim を含み、singledispatch の render_amount は含みません。",
+      "check": {"type": "callees_of", "subject": "iryo.reception.flows.accounting.session_ops"},
+      "expected": [
+        "iryo.billing.fee.submit_claim",
+        "iryo.billing.session.BillingSession.__enter__",
+        "iryo.billing.session.BillingSession.__exit__",
+        "iryo.billing.session.BillingSession.__init__",
+        "iryo.billing.session.BillingSession.charge",
+        "iryo.billing.session.checkout_scope"
+      ],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-22",
+      "question": "money_ops が呼ぶメソッドはどれですか？演算子 +、==、< の dunder を含み、dataclass の合成 __init__ は含みません。",
+      "check": {"type": "callees_of", "subject": "iryo.reception.flows.accounting.money_ops"},
+      "expected": [
+        "iryo.domain.money.Money.__add__",
+        "iryo.domain.money.Money.__eq__",
+        "iryo.domain.money.Money.__lt__",
+        "iryo.domain.money.Money.yen"
+      ],
+      "match": "exact_set"
+    },
+    {
+      "id": "QA-23",
+      "question": "引数検査の require は少なくとも 3 か所から呼ばれていますか？",
+      "check": {"type": "callers_of", "subject": "iryo.kernel.guard.require"},
+      "expected": [3],
+      "match": "count_at_least"
+    }
+  ]
+}

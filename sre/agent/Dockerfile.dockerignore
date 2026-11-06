@@ -1,0 +1,7 @@
+# Applies to sre/agent/Dockerfile, whose build context is the repository root.
+# A local .venv links to a host interpreter, so uv would discard it with a warning
+# after copying it into the image; caches are dead weight too.
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache

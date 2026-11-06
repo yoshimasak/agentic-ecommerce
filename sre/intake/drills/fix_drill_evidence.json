@@ -1,0 +1,77 @@
+{
+  "summary_ja": "ドリル: shop/api のロイヤリティポイント計算に回帰テストを1件追加する修正案を作成できることを確かめます。",
+  "since": "2026-11-02T09:30:00Z",
+  "judgments": {
+    "impact": {
+      "kind": "technical_only",
+      "affected_conversations": 0,
+      "retries_absorbed": null,
+      "faq_fallbacks": null,
+      "duplicate_replies": null,
+      "explanation_ja": "ドリル用のインシデントです。顧客への影響はありません。"
+    },
+    "trend": {
+      "kind": "one_off",
+      "first_seen": "2026-11-02T09:30:00Z",
+      "still_happening": false,
+      "explanation_ja": "ドリル用に作成したインシデントで、継続している事象はありません。"
+    },
+    "repro": {
+      "replayed": false,
+      "checkpoint": null,
+      "result_ja": "ドリルのため、再現は行っていません。",
+      "effort_ja": "テストを1件追加するだけで、本番コードは変更しません。"
+    }
+  },
+  "hypotheses": [
+    {
+      "rank": 1,
+      "title_ja": "回帰テストの欠落（ドリル）",
+      "confidence": 0.5,
+      "kind": "unknown",
+      "lg_node": "",
+      "caused_by_pr": null,
+      "caused_by_commit": null,
+      "error_signature": "",
+      "explanation_ja": "compute_loyalty_points は会員ランクごとの基本レートにキャンペーン倍率を掛けて獲得ポイントを決めますが、shop/api/tests/test_api.py には、VIP 会員の通常注文（フォルト無効時）で獲得ポイントが 0 にならないことをランクごとに確かめるテストがありません。"
+    }
+  ],
+  "evidence": {
+    "alerts": [],
+    "slos": [],
+    "logs": [],
+    "traces": [],
+    "checkpoints": [],
+    "code": [
+      {
+        "path": "shop/api/src/shop_api/pricing.py",
+        "line": 48,
+        "sha": "7bdbc748ba07aa221f24d463ba795b5541794b98",
+        "qualname": "compute_loyalty_points",
+        "graph_path": "",
+        "role": "context",
+        "summary_ja": "税抜きの実質商品支払額と会員ランクから獲得予定ポイントを算出します。"
+      },
+      {
+        "path": "shop/api/tests/test_api.py",
+        "line": 96,
+        "sha": "7bdbc748ba07aa221f24d463ba795b5541794b98",
+        "qualname": "test_scenario3_silent_loyalty_bug_returns_zero_points_without_logs",
+        "graph_path": "",
+        "role": "context",
+        "summary_ja": "フォルト有効時に VIP のポイントが 0 になることを確かめる既存のテストです。新しいテストはこの形にならいます。"
+      }
+    ],
+    "prs": [],
+    "commits": [],
+    "revisions": [],
+    "state_diff": null
+  },
+  "example_request_id": "",
+  "execution_path": [],
+  "next_checks_ja": [
+    "追加したテストが shop/api のテストとして CI で通ることを確認する"
+  ],
+  "recommendation": "hotfix",
+  "recommendation_note_ja": "shop/api/tests/test_api.py に、VIP 会員の通常注文で compute_loyalty_points が 0 より大きいポイントを返すことを確かめる回帰テストを1件追加する（本番コードは変更しない）"
+}

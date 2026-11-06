@@ -1,0 +1,73 @@
+{
+  "incident": {
+    "incident_id": "0.ab1cd2ef3gh4",
+    "resource_id": "",
+    "resource_name": "shop-web-00001-xyz projects/demo-project/regions/asia-northeast1/services/shop-web/revisions/shop-web-00001-xyz",
+    "resource_type_display_name": "Cloud Run Revision",
+    "started_at": 1793615400,
+    "ended_at": null,
+    "state": "open",
+    "summary": "[Cymbal Store] 定型FAQへの切替増加",
+    "apigee_url": "",
+    "url": "https://console.cloud.google.com/monitoring/alerting/incidents/0.ab1cd2ef3gh4?project=demo-project",
+    "policy_name": "cymbal-shop-duplicate-charge",
+    "policy_user_labels": {
+      "system": "cymbal-shop",
+      "signal": "duplicate_charge"
+    },
+    "documentation": {
+      "content": "reasonラベルを確認してください。",
+      "mime_type": "text/markdown",
+      "subject": "[Cymbal Store] 定型FAQへの切替増加"
+    },
+    "condition_name": "duplicate_charge > 5",
+    "condition": {
+      "name": "projects/demo-project/alertPolicies/2345678901/conditions/2345678901",
+      "displayName": "duplicate_charge > 5",
+      "conditionThreshold": {
+        "filter": "metric.type=\"logging.googleapis.com/user/duplicate_charge\" AND resource.type=\"cloud_run_revision\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "300s",
+            "perSeriesAligner": "ALIGN_DELTA",
+            "crossSeriesReducer": "REDUCE_SUM",
+            "groupByFields": [
+              "metric.label.reason"
+            ]
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 5,
+        "duration": "0s"
+      }
+    },
+    "threshold_value": "5",
+    "observed_value": "12.0",
+    "severity": "ERROR",
+    "metric": {
+      "type": "logging.googleapis.com/user/duplicate_charge",
+      "displayName": "duplicate_charge",
+      "labels": {
+        "reason": "task_redelivery"
+      }
+    },
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "shop-web",
+        "revision_name": "shop-web-00001-xyz",
+        "location": "asia-northeast1",
+        "project_id": "demo-project",
+        "configuration_name": "shop-web"
+      }
+    },
+    "metadata": {
+      "system_labels": {},
+      "user_labels": {
+        "system": "cymbal-shop",
+        "signal": "duplicate_charge"
+      }
+    }
+  },
+  "version": "1.2"
+}

@@ -1,0 +1,3 @@
+# git-secrets の許可リスト。以下はテスト内の偽トークン（canary）で、実在の認証情報ではない。
+ya29\.secret-canary
+ya29\.adc

@@ -1,0 +1,11 @@
+[project]
+name = "layout-pdm-pkgdir"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[build-system]
+requires = ["pdm-backend>=2.4,<3"]
+build-backend = "pdm.backend"
+
+[tool.pdm.build]
+package-dir = "source"

@@ -1,0 +1,3 @@
+-e ../cfg-flat
+-e ../hatch-exact
+-e ../pth-lib

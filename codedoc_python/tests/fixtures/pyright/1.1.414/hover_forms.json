@@ -1,0 +1,381 @@
+{
+ "pyright": "1.1.414",
+ "captured": "2026-10-06",
+ "python_version": "3.12",
+ "platform": "Linux",
+ "project_root": "cap proj #1 100% 会計",
+ "project": {
+  "app/__init__.py": "",
+  "app/hov.py": "from dataclasses import dataclass\nfrom enum import Enum\nfrom typing import Generic, Protocol, Type, TypeVar\n\nT = TypeVar(\"T\")\n\n\n@dataclass\nclass Account:\n    owner: str\n    balance: int = 0\n\n\nclass Color(Enum):\n    RED = 1\n\n\nclass Registry:\n    def __call__(self) -> int:\n        return 1\n\n    def __getitem__(self, key: int) -> int:\n        return key\n\n    @property\n    def full(self) -> int:\n        return 1\n\n    @classmethod\n    def build(cls) -> \"Registry\":\n        return cls()\n\n    def run(self) -> None:\n        self()\n        self.reg = Registry()\n        self.reg()\n\n\nclass Box(Generic[T]):\n    def get(self) -> T | None:\n        return None\n\n\nclass Other:\n    pass\n\n\nclass Proto(Protocol):\n    def m(self) -> int: ...\n\n\nR = Registry\nREG = Registry()\nreg2 = Registry()\n\n\ndef use(inst: Registry, x: Registry | None, t: Type[Registry], c: type[Registry],\n        both: Registry | Other, p: Proto, b: Box[int]) -> None:\n    local = Registry\n    loc = Registry()\n    inst()\n    x()\n    t()\n    c()\n    local()\n    loc()\n    R()\n    REG()\n    reg2()\n    both()\n    p.m()\n    b.get()\n    k = Registry[int]\n    g = Registry.full\n    h = inst.full\n    fn = len\n    fn(\"x\")\n    print(REG.full, reg2.full, loc.full)\n    Account(\"x\")\n    Color(1)\n    use(inst, x, t, c, both, p, b)\n",
+  "app/deco.py": "import functools\n\n\ndef logged(f):\n    @functools.wraps(f)\n    def wrapper(*args, **kwargs):\n        return f(*args, **kwargs)\n    return wrapper\n\n\ndef replace(f):\n    def other() -> int:\n        return 2\n    return other\n\n\n@logged\ndef new() -> int:\n    return 1\n\n\n@replace\ndef old() -> None:\n    return None\n\n\ndef run() -> None:\n    new()\n    old()\n",
+  "app/ctx.py": "class Session:\n    def __enter__(self) -> \"Session\":\n        return self\n\n    def __exit__(self, *exc: object) -> None:\n        return None\n\n\ndef factory() -> Session:\n    return Session()\n\n\ndef go() -> None:\n    with Session() as s:\n        s.__enter__()\n    with factory() as t:\n        t.__exit__()\n",
+  "app/stubbed.py": "def func(x):\n    return x\n",
+  "app/stubbed.pyi": "def func(x: int) -> int: ...\n",
+  "app/locs.py": "import collections\nimport os\nfrom typing import overload\n\nfrom app import stubbed\nfrom app.hov import Registry\n\n\n@overload\ndef conv(x: int) -> int: ...\n@overload\ndef conv(x: str) -> str: ...\ndef conv(x):\n    return x\n\n\ndef redo() -> int:\n    return 1\n\n\ndef redo() -> int:\n    return 2\n\n\ntry:\n    from json import loads\nexcept ImportError:\n    def loads(s):\n        return s\n\n\ndef main() -> None:\n    conv(1)\n    redo()\n    loads(\"1\")\n    os.path.join(\"a\", \"b\")\n    print(\"x\")\n    collections.OrderedDict()\n    stubbed.func(1)\n    Registry().run()\n    r = Registry()\n    r.run()\n",
+  "会計/__init__.py": "",
+  "会計/計算.py": "class 計算機:\n    def 合計(self, a: int, b: int) -> int:\n        return a + b\n\n\ndef 合計(a: int, b: int) -> int:\n    return a + b\n",
+  "app/main.py": "from 会計.計算 import 合計, 計算機\n\nx = 合計(1, 2)\ny = 計算機()\nz = y.合計(1, 2)\n"
+ },
+ "hovers": [
+  {
+   "id": "class_name",
+   "file": "app/hov.py",
+   "line": 51,
+   "character": 4,
+   "token": "Registry",
+   "spec_form": "class",
+   "value": "```python\nclass Registry()\n```",
+   "first_line": "class Registry()"
+  },
+  {
+   "id": "type_alias_module",
+   "file": "app/hov.py",
+   "line": 66,
+   "character": 4,
+   "token": "R",
+   "spec_form": "type_alias",
+   "value": "```python\n(type) R = Registry\n```",
+   "first_line": "(type) R = Registry"
+  },
+  {
+   "id": "constant_at_call",
+   "file": "app/hov.py",
+   "line": 67,
+   "character": 4,
+   "token": "REG",
+   "spec_form": "callable_variable",
+   "value": "```python\n(constant) def REG() -> int\n```",
+   "first_line": "(constant) def REG() -> int"
+  },
+  {
+   "id": "module_variable_at_call",
+   "file": "app/hov.py",
+   "line": 68,
+   "character": 4,
+   "token": "reg2",
+   "spec_form": "callable_variable",
+   "value": "```python\n(variable) def reg2() -> int\n```",
+   "first_line": "(variable) def reg2() -> int"
+  },
+  {
+   "id": "constant_instance",
+   "file": "app/hov.py",
+   "line": 77,
+   "character": 10,
+   "token": "REG",
+   "spec_form": "instance",
+   "value": "```python\n(constant) REG: Registry\n```",
+   "first_line": "(constant) REG: Registry"
+  },
+  {
+   "id": "module_variable_instance",
+   "file": "app/hov.py",
+   "line": 77,
+   "character": 20,
+   "token": "reg2",
+   "spec_form": "instance",
+   "value": "```python\n(variable) reg2: Registry\n```",
+   "first_line": "(variable) reg2: Registry"
+  },
+  {
+   "id": "parameter_instance",
+   "file": "app/hov.py",
+   "line": 60,
+   "character": 4,
+   "token": "inst",
+   "spec_form": "instance",
+   "value": "```python\n(parameter) inst: Registry\n```",
+   "first_line": "(parameter) inst: Registry"
+  },
+  {
+   "id": "parameter_union_none",
+   "file": "app/hov.py",
+   "line": 61,
+   "character": 4,
+   "token": "x",
+   "spec_form": "union",
+   "value": "```python\n(parameter) x: Registry | None\n```",
+   "first_line": "(parameter) x: Registry | None"
+  },
+  {
+   "id": "parameter_union_classes",
+   "file": "app/hov.py",
+   "line": 69,
+   "character": 4,
+   "token": "both",
+   "spec_form": "union",
+   "value": "```python\n(parameter) both: Registry | Other\n```",
+   "first_line": "(parameter) both: Registry | Other"
+  },
+  {
+   "id": "parameter_typing_Type",
+   "file": "app/hov.py",
+   "line": 62,
+   "character": 4,
+   "token": "t",
+   "spec_form": "type_of",
+   "value": "```python\n(parameter) t: type[Registry]\n```",
+   "first_line": "(parameter) t: type[Registry]"
+  },
+  {
+   "id": "parameter_builtin_type",
+   "file": "app/hov.py",
+   "line": 63,
+   "character": 4,
+   "token": "c",
+   "spec_form": "type_of",
+   "value": "```python\n(parameter) c: type[Registry]\n```",
+   "first_line": "(parameter) c: type[Registry]"
+  },
+  {
+   "id": "local_class_alias",
+   "file": "app/hov.py",
+   "line": 64,
+   "character": 4,
+   "token": "local",
+   "spec_form": "type_of",
+   "value": "```python\n(variable) local: type[Registry]\n```",
+   "first_line": "(variable) local: type[Registry]"
+  },
+  {
+   "id": "local_at_call",
+   "file": "app/hov.py",
+   "line": 65,
+   "character": 4,
+   "token": "loc",
+   "spec_form": "callable_variable",
+   "value": "```python\n(variable) def loc() -> int\n```",
+   "first_line": "(variable) def loc() -> int"
+  },
+  {
+   "id": "local_instance",
+   "file": "app/hov.py",
+   "line": 77,
+   "character": 31,
+   "token": "loc",
+   "spec_form": "instance",
+   "value": "```python\n(variable) loc: Registry\n```",
+   "first_line": "(variable) loc: Registry"
+  },
+  {
+   "id": "self",
+   "file": "app/hov.py",
+   "line": 33,
+   "character": 8,
+   "token": "self",
+   "spec_form": "self",
+   "value": "```python\n(parameter) self: Self@Registry\n```",
+   "first_line": "(parameter) self: Self@Registry"
+  },
+  {
+   "id": "self_attribute",
+   "file": "app/hov.py",
+   "line": 35,
+   "character": 13,
+   "token": "reg",
+   "spec_form": "instance",
+   "value": "```python\n(variable) reg: Registry\n```",
+   "first_line": "(variable) reg: Registry"
+  },
+  {
+   "id": "cls_parameter",
+   "file": "app/hov.py",
+   "line": 30,
+   "character": 15,
+   "token": "cls",
+   "spec_form": "type_of",
+   "value": "```python\n(parameter) cls: type[Self@Registry]\n```",
+   "first_line": "(parameter) cls: type[Self@Registry]"
+  },
+  {
+   "id": "protocol_parameter",
+   "file": "app/hov.py",
+   "line": 70,
+   "character": 4,
+   "token": "p",
+   "spec_form": "instance",
+   "value": "```python\n(parameter) p: Proto\n```",
+   "first_line": "(parameter) p: Proto"
+  },
+  {
+   "id": "generic_instance",
+   "file": "app/hov.py",
+   "line": 71,
+   "character": 4,
+   "token": "b",
+   "spec_form": "instance",
+   "value": "```python\n(parameter) b: Box[int]\n```",
+   "first_line": "(parameter) b: Box[int]"
+  },
+  {
+   "id": "subscripted_class",
+   "file": "app/hov.py",
+   "line": 72,
+   "character": 8,
+   "token": "Registry",
+   "spec_form": "class",
+   "value": "```python\nclass Registry()\n```",
+   "first_line": "class Registry()"
+  },
+  {
+   "id": "class_level_property",
+   "file": "app/hov.py",
+   "line": 73,
+   "character": 17,
+   "token": "full",
+   "spec_form": "other",
+   "value": "```python\n(property) full: property\n```",
+   "first_line": "(property) full: property"
+  },
+  {
+   "id": "instance_property",
+   "file": "app/hov.py",
+   "line": 74,
+   "character": 13,
+   "token": "full",
+   "spec_form": "instance",
+   "value": "```python\n(property) full: int\n```",
+   "first_line": "(property) full: int"
+  },
+  {
+   "id": "callable_variable",
+   "file": "app/hov.py",
+   "line": 76,
+   "character": 4,
+   "token": "fn",
+   "spec_form": "callable_variable",
+   "value": "```python\n(variable) def fn(\n    obj: Sized,\n    /\n) -> int\n```",
+   "first_line": "(variable) def fn("
+  },
+  {
+   "id": "function",
+   "file": "app/hov.py",
+   "line": 80,
+   "character": 4,
+   "token": "use",
+   "spec_form": "function",
+   "value": "```python\n(function) def use(\n    inst: Registry,\n    x: Registry | None,\n    t: type[Registry],\n    c: type[Registry],\n    both: Registry | Other,\n    p: Proto,\n    b: Box[int]\n) -> None\n```",
+   "first_line": "(function) def use("
+  },
+  {
+   "id": "method",
+   "file": "app/locs.py",
+   "line": 41,
+   "character": 6,
+   "token": "run",
+   "spec_form": "method",
+   "value": "```python\n(method) def run() -> None\n```",
+   "first_line": "(method) def run() -> None"
+  },
+  {
+   "id": "module",
+   "file": "app/locs.py",
+   "line": 35,
+   "character": 4,
+   "token": "os",
+   "spec_form": "module",
+   "value": "```python\n(module) os\n```",
+   "first_line": "(module) os"
+  },
+  {
+   "id": "overloaded_stdlib_function",
+   "file": "app/locs.py",
+   "line": 35,
+   "character": 12,
+   "token": "join",
+   "spec_form": "function",
+   "value": "```python\n(function) def join(\n    a: LiteralString,\n    /,\n    *paths: LiteralString\n) -> LiteralString\n```",
+   "first_line": "(function) def join("
+  },
+  {
+   "id": "stdlib_class",
+   "file": "app/locs.py",
+   "line": 37,
+   "character": 16,
+   "token": "OrderedDict",
+   "spec_form": "class",
+   "value": "```python\nclass OrderedDict(...): ...\n\nclass OrderedDict(): ...\n\n\n```",
+   "first_line": "class OrderedDict(...): ..."
+  },
+  {
+   "id": "decorated_wrapped",
+   "file": "app/deco.py",
+   "line": 27,
+   "character": 4,
+   "token": "new",
+   "spec_form": "function",
+   "value": "```python\n(function) def new() -> int\n```",
+   "first_line": "(function) def new() -> int"
+  },
+  {
+   "id": "decorated_replaced",
+   "file": "app/deco.py",
+   "line": 28,
+   "character": 4,
+   "token": "old",
+   "spec_form": "function",
+   "value": "```python\n(function) def old() -> int\n```",
+   "first_line": "(function) def old() -> int"
+  },
+  {
+   "id": "with_instance",
+   "file": "app/ctx.py",
+   "line": 14,
+   "character": 8,
+   "token": "s",
+   "spec_form": "instance",
+   "value": "```python\n(variable) s: Session\n```",
+   "first_line": "(variable) s: Session"
+  },
+  {
+   "id": "with_factory_instance",
+   "file": "app/ctx.py",
+   "line": 16,
+   "character": 8,
+   "token": "t",
+   "spec_form": "instance",
+   "value": "```python\n(variable) t: Session\n```",
+   "first_line": "(variable) t: Session"
+  },
+  {
+   "id": "japanese_class_constructor",
+   "file": "app/main.py",
+   "line": 3,
+   "character": 4,
+   "token": "計算機",
+   "spec_form": "class",
+   "value": "```python\nclass 計算機()\n```",
+   "first_line": "class 計算機()"
+  },
+  {
+   "id": "dataclass_constructor",
+   "file": "app/hov.py",
+   "line": 78,
+   "character": 4,
+   "token": "Account",
+   "spec_form": "class",
+   "value": "```python\nclass Account(\n    owner: str,\n    balance: int = 0\n)\n```",
+   "first_line": "class Account("
+  },
+  {
+   "id": "enum_call",
+   "file": "app/hov.py",
+   "line": 79,
+   "character": 4,
+   "token": "Color",
+   "spec_form": "class",
+   "value": "```python\nclass Color(value: object)\n```",
+   "first_line": "class Color(value: object)"
+  },
+  {
+   "id": "japanese_instance",
+   "file": "app/main.py",
+   "line": 4,
+   "character": 4,
+   "token": "y",
+   "spec_form": "instance",
+   "value": "```python\n(variable) y: 計算機\n```",
+   "first_line": "(variable) y: 計算機"
+  }
+ ]
+}

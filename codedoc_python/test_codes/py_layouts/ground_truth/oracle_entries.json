@@ -1,0 +1,22 @@
+[
+ {"id": "consumer-demo", "repo": ".", "cwd": "consumer", "argv": ["-m", "layout_consumer", "--demo"],
+  "pythonpath": ["consumer/src", "cfg-pkgdir/lib", "hatch-sources/code", "poetry-from/pysrc", "pdm-pkgdir/source", "flit-flat", "ns-one/src", "ns-two/src", "dup-a/src", "dup-b/src", "stray-src/src", "cfg-flat", "hatch-exact/src", "pth-lib/src", "poetry-central/src", "hatch-central/src", "uv-ws/packages/ws-alpha/src", "uv-ws/packages/ws-beta/src"], "requirements": ["six==1.17.0"]},
+ {"id": "consumer-report", "repo": ".", "cwd": "consumer", "argv": ["scripts/report.py"],
+  "pythonpath": ["consumer/src", "cfg-pkgdir/lib", "hatch-sources/code", "poetry-from/pysrc", "pdm-pkgdir/source", "flit-flat", "ns-one/src", "ns-two/src", "dup-a/src", "dup-b/src", "stray-src/src", "cfg-flat", "hatch-exact/src", "pth-lib/src", "poetry-central/src", "hatch-central/src", "uv-ws/packages/ws-alpha/src", "uv-ws/packages/ws-beta/src"], "requirements": ["six==1.17.0"]},
+ {"id": "consumer-smoke", "repo": ".", "cwd": "consumer", "argv": ["tests/test_smoke.py"],
+  "pythonpath": ["consumer/src", "cfg-pkgdir/lib", "hatch-sources/code", "poetry-from/pysrc", "pdm-pkgdir/source", "flit-flat", "ns-one/src", "ns-two/src", "dup-a/src", "dup-b/src", "stray-src/src", "cfg-flat", "hatch-exact/src", "pth-lib/src", "poetry-central/src", "hatch-central/src", "uv-ws/packages/ws-alpha/src", "uv-ws/packages/ws-beta/src"], "requirements": ["six==1.17.0"]},
+ {"id": "ws-alpha", "repo": ".", "cwd": "uv-ws/packages/ws-alpha", "argv": ["-m", "ws_alpha.main"],
+  "pythonpath": ["uv-ws/packages/ws-alpha/src", "uv-ws/packages/ws-beta/src"]},
+ {"id": "dup-b-show", "repo": ".", "cwd": "dup-b", "argv": ["-m", "dup_b_tools.show"],
+  "pythonpath": ["dup-b/src"]},
+ {"id": "editables-run", "repo": ".", "cwd": "editables-app", "argv": ["-m", "layout_editables.main"],
+  "pythonpath": ["editables-app/src", "cfg-flat", "hatch-exact/src", "pth-lib/src"]},
+ {"id": "conda-run", "repo": ".", "cwd": "conda-named", "argv": ["-m", "layout_conda.core"],
+  "pythonpath": ["conda-named/src"]},
+ {"id": "pixi-run", "repo": ".", "cwd": "pixi-local", "argv": ["-m", "layout_pixi.core"],
+  "pythonpath": ["pixi-local/src"]},
+ {"id": "pep582-run", "repo": ".", "cwd": "pdm-pep582", "argv": ["-m", "layout_582.core"],
+  "pythonpath": ["pdm-pep582"]},
+ {"id": "pipenv-task", "repo": ".", "cwd": "pipenv-central", "argv": ["-m", "layout_pipenv.tasks"],
+  "pythonpath": ["pipenv-central"], "requirements": ["six==1.17.0"]}
+]

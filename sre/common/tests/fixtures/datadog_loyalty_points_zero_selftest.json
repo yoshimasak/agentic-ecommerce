@@ -1,0 +1,20 @@
+{
+  "schema": "sre-datadog-v1",
+  "monitor_id": "4324",
+  "cycle_key": "7013247395566583301",
+  "transition": "Triggered",
+  "alert_title": "[Triggered on {check:selftest,prompt_version:selftest}] cymbal-shop-loyalty-points-zero",
+  "event_title": "[P3] [Triggered] cymbal-shop-loyalty-points-zero",
+  "scope": "check:selftest,prompt_version:selftest",
+  "metric": "gcp.logging.user.order_accepted_zero_points",
+  "query": "avg(last_10m):avg:gcp.logging.user.order_accepted_zero_points{*} by {prompt_version,check} < 0.6",
+  "tags": "check:selftest, monitor, policy:cymbal-shop-loyalty-points-zero, prompt_version:selftest, signal:loyalty_points_zero, system:cymbal-shop",
+  "date_ms": "1793612400000",
+  "link": "https://us5.datadoghq.com/event/jump_to?event_id=8123456790",
+  "org_id": "1300000",
+  "system": "cymbal-shop",
+  "signal": "loyalty_points_zero",
+  "policy": "cymbal-shop-loyalty-points-zero",
+  "severity": "WARNING",
+  "resource_type": "generic_task"
+}

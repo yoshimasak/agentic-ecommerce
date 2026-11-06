@@ -1,0 +1,29 @@
+[project]
+name = "shop-scenarios"
+version = "0.1.0"
+description = "Cymbal Store デモ用シナリオ CLI: フォルトスイッチ操作・バースト注文・即時アラート Push・スモークテスト"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "google-auth>=2.35.0",
+    "httpx>=0.27.0",
+    "requests>=2.32.0",
+    "shop-common",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.uv.sources]
+shop-common = { path = "../shop/common" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shop_scenarios"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

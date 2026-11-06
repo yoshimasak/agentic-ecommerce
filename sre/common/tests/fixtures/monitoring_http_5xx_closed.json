@@ -1,0 +1,70 @@
+{
+  "incident": {
+    "incident_id": "0.nq7x8a1b2c3d",
+    "resource_id": "",
+    "resource_name": "shop-api-00001-abc projects/demo-project/regions/asia-northeast1/services/shop-api/revisions/shop-api-00001-abc",
+    "resource_type_display_name": "Cloud Run Revision",
+    "started_at": 1793611800,
+    "ended_at": 1793613600,
+    "state": "closed",
+    "summary": "[Cymbal Store] 5xx エラー増加",
+    "apigee_url": "",
+    "url": "https://console.cloud.google.com/monitoring/alerting/incidents/0.nq7x8a1b2c3d?project=demo-project",
+    "policy_name": "cymbal-shop-http-5xx",
+    "policy_user_labels": {
+      "system": "cymbal-shop",
+      "signal": "http_5xx"
+    },
+    "documentation": {
+      "content": "service_nameラベルを確認してください。",
+      "mime_type": "text/markdown",
+      "subject": "[Cymbal Store] 5xx エラー増加"
+    },
+    "condition_name": "5xx errors > 5",
+    "condition": {
+      "name": "projects/demo-project/alertPolicies/1234567890/conditions/1234567890",
+      "displayName": "5xx errors > 5",
+      "conditionThreshold": {
+        "filter": "metric.type=\"run.googleapis.com/request_count\" AND resource.type=\"cloud_run_revision\" AND resource.labels.service_name=one_of(\"shop-api\",\"shop-worker\",\"shop-web\") AND metric.labels.response_code_class=\"5xx\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_DELTA",
+            "crossSeriesReducer": "REDUCE_SUM",
+            "groupByFields": [
+              "resource.label.service_name"
+            ]
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 5,
+        "duration": "0s"
+      }
+    },
+    "threshold_value": "5",
+    "observed_value": "0.0",
+    "severity": "ERROR",
+    "metric": {
+      "type": "run.googleapis.com/request_count",
+      "displayName": "Request Count"
+    },
+    "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+        "service_name": "shop-api",
+        "revision_name": "shop-api-00001-abc",
+        "location": "asia-northeast1",
+        "project_id": "demo-project",
+        "configuration_name": "shop-api"
+      }
+    },
+    "metadata": {
+      "system_labels": {},
+      "user_labels": {
+        "system": "cymbal-shop",
+        "signal": "http_5xx"
+      }
+    }
+  },
+  "version": "1.2"
+}

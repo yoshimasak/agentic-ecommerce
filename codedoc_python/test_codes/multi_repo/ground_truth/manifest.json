@@ -1,0 +1,1031 @@
+{
+ "version": 1,
+ "fixture": "multi_repo",
+ "python_version": "3.12",
+ "platform": "Linux",
+ "repos": [
+  {
+   "name": "shared",
+   "dir": "shared"
+  },
+  {
+   "name": "web",
+   "dir": "web"
+  },
+  {
+   "name": "api",
+   "dir": "api"
+  }
+ ],
+ "cases": [
+  {
+   "id": "NEG-001",
+   "category": "NEG",
+   "file": "api/service/src/api_service/billing.py",
+   "snippet": "return LegacyPrice(yen).label()",
+   "token": "label",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_shared_legacy.money.LegacyPrice.label",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "api/forks/iryo-shared/src/iryo_shared_legacy/money.py",
+      "repo": "api",
+      "module": "iryo_shared_legacy.money",
+      "qualname": "LegacyPrice.label",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "配布名 iryo-shared のフォークが api リポジトリ内にある。リポジトリ内の解決でありクロスリポジトリ辺ではない",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 15,
+   "col": 32
+  },
+  {
+   "id": "NEG-002",
+   "category": "NEG",
+   "file": "web/src/web_app/checks.py",
+   "snippet": "str(calendar.isleap(2028))",
+   "token": "isleap",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "stdlib"
+    }
+   },
+   "why": "ピアの calendar パッケージは標準ライブラリと同名なので隠れる。CPython は標準ライブラリを先に見つける",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 12,
+   "col": 21
+  },
+  {
+   "id": "NEG-003",
+   "category": "NEG",
+   "file": "web/src/web_app/checks.py",
+   "snippet": "str(yaml.safe_load(\"a: 1\"))",
+   "token": "safe_load",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "yaml.safe_load",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/yaml/__init__.py",
+      "repo": "shared",
+      "module": "yaml",
+      "qualname": "safe_load",
+      "line": 1
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "ピアの yaml は第三者パッケージ PyYAML (インストール済み、またはバンドルされたスタブ) と重複する。隠され、どこで使っても曖昧 (G5)。実行時はインストール順で決まる",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 13,
+   "col": 17
+  },
+  {
+   "id": "NEG-004",
+   "category": "NEG",
+   "file": "web/src/web_app/checks.py",
+   "snippet": "six.ensure_text(b\"web\")",
+   "token": "ensure_text",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "six"
+    }
+   },
+   "why": "どのリポジトリも所有しない第三者パッケージ。crossref は所有者なしとして落とす",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 14,
+   "col": 12
+  },
+  {
+   "id": "NEG-005",
+   "category": "NEG",
+   "file": "web/src/web_app/checks.py",
+   "snippet": "banner(\"注文\")",
+   "token": "banner",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "textkit.format.banner",
+      "distribution": "iryo-web",
+      "kind": "method",
+      "file": "web/src/textkit/format.py",
+      "repo": "web",
+      "module": "textkit.format",
+      "qualname": "banner",
+      "line": 1
+     },
+     {
+      "fq": "textkit.format.banner",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/textkit/format.py",
+      "repo": "shared",
+      "module": "textkit.format",
+      "qualname": "banner",
+      "line": 1
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "同じモジュールパス textkit.format が web 自身とピアの両方にある。重複なので曖昧",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 15,
+   "col": 8
+  },
+  {
+   "id": "NEG-006",
+   "category": "NEG",
+   "file": "web/src/web_app/support.py",
+   "snippet": "self.logger.info(text)",
+   "token": "info",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "web_app.support.Logger.info",
+      "distribution": "iryo-web",
+      "kind": "method",
+      "file": "web/src/web_app/support.py",
+      "repo": "web",
+      "module": "web_app.support",
+      "qualname": "Logger.info",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "単純名が同じ Logger.info でも web のローカルクラス。名前で結合しない",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 14,
+   "col": 20
+  },
+  {
+   "id": "NEG-007",
+   "category": "NEG",
+   "file": "api/tools/src/api_tools/report.py",
+   "snippet": "return Logger(\"ツール\").name",
+   "token": "Logger",
+   "site_kind": "call",
+   "expect": {
+    "status": "unresolved",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "iryo-api-tools は iryo-shared を宣言しないのでピアは見えない (宣言のないピア依存)",
+   "occurrence": 1,
+   "entry": null,
+   "line": 4,
+   "col": 11
+  },
+  {
+   "id": "XRP-001",
+   "category": "XRP",
+   "file": "web/src/web_app/orders.py",
+   "snippet": "from iryo_shared.money import Price, money_round",
+   "token": "money",
+   "site_kind": "import",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money",
+      "distribution": "iryo-shared",
+      "kind": "module",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "宣言した依存 iryo-shared を持つピアのモジュール。CrossRepoRef import (<module> から)",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 2,
+   "col": 17
+  },
+  {
+   "id": "XRP-002",
+   "category": "XRP",
+   "file": "web/src/web_app/orders.py",
+   "snippet": "from iryo_shared.log import Logger",
+   "token": "log",
+   "site_kind": "import",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.log",
+      "distribution": "iryo-shared",
+      "kind": "module",
+      "file": "shared/src/iryo_shared/log.py",
+      "repo": "shared",
+      "module": "iryo_shared.log",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "二つ目の import 文。別の CrossRepoRef import",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 1,
+   "col": 17
+  },
+  {
+   "id": "XRP-003",
+   "category": "XRP",
+   "file": "web/src/web_app/orders.py",
+   "snippet": "self.logger = Logger(\"注文\")",
+   "token": "Logger",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.log.Logger",
+      "distribution": "iryo-shared",
+      "kind": "class",
+      "file": "shared/src/iryo_shared/log.py",
+      "repo": "shared",
+      "module": "iryo_shared.log",
+      "qualname": "Logger",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo_shared.log.Logger.__init__",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/log.py",
+      "repo": "shared",
+      "module": "iryo_shared.log",
+      "qualname": "Logger.__init__",
+      "line": 2
+     }
+    ],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "ピアのクラスのコンストラクタはクラスを記録する (CrossRepoRef new)。実行時に走る __init__ は辿らない",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 7,
+   "col": 22
+  },
+  {
+   "id": "XRP-004",
+   "category": "XRP",
+   "file": "web/src/web_app/orders.py",
+   "snippet": "base = Price(base_yen)",
+   "token": "Price",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money.Price",
+      "distribution": "iryo-shared",
+      "kind": "class",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "Price",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo_shared.money.Price.__init__",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "Price.__init__",
+      "line": 5
+     }
+    ],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "CrossRepoRef new。呼び出し元のクラスは OrderService",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 10,
+   "col": 15
+  },
+  {
+   "id": "XRP-005",
+   "category": "XRP",
+   "file": "web/src/web_app/orders.py",
+   "snippet": "summed = base.add(tax)",
+   "token": "add",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money.Price.add",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "Price.add",
+      "line": 8
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "CrossRepoCalls",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 12,
+   "col": 22
+  },
+  {
+   "id": "XRP-006",
+   "category": "XRP",
+   "file": "web/src/web_app/orders.py",
+   "snippet": "self.logger.info(\"合計 \" + str(summed.amount()))",
+   "token": "info",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.log.Logger.info",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/log.py",
+      "repo": "shared",
+      "module": "iryo_shared.log",
+      "qualname": "Logger.info",
+      "line": 6
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "__init__ で代入した属性の型から解決する。同名の web の Logger.info ではない",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 13,
+   "col": 20
+  },
+  {
+   "id": "XRP-007",
+   "category": "XRP",
+   "file": "web/src/web_app/orders.py",
+   "snippet": "self.logger.info(\"合計 \" + str(summed.amount()))",
+   "token": "amount",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money.Price.amount",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "Price.amount",
+      "line": 11
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "メソッドの戻り値型 Price を経由",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 13,
+   "col": 44
+  },
+  {
+   "id": "XRP-008",
+   "category": "XRP",
+   "file": "web/src/web_app/orders.py",
+   "snippet": "return money_round(summed.amount())",
+   "token": "money_round",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money.money_round",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "money_round",
+      "line": 18
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "モジュール関数への CrossRepoCalls",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 14,
+   "col": 15
+  },
+  {
+   "id": "XRP-009",
+   "category": "XRP",
+   "file": "web/src/web_app/clock.py",
+   "snippet": "class SystemClock(Clock):",
+   "token": "Clock",
+   "site_kind": "base",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.contracts.Clock",
+      "distribution": "iryo-shared",
+      "kind": "class",
+      "file": "shared/src/iryo_shared/contracts.py",
+      "repo": "shared",
+      "module": "iryo_shared.contracts",
+      "qualname": "Clock",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "CrossRepoRef extends",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 6,
+   "col": 18
+  },
+  {
+   "id": "XRP-010",
+   "category": "XRP",
+   "file": "web/src/web_app/clock.py",
+   "snippet": "from iryo_shared.contracts import Clock",
+   "token": "contracts",
+   "site_kind": "import",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.contracts",
+      "distribution": "iryo-shared",
+      "kind": "module",
+      "file": "shared/src/iryo_shared/contracts.py",
+      "repo": "shared",
+      "module": "iryo_shared.contracts",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "CrossRepoRef import",
+   "occurrence": 1,
+   "entry": "web-demo",
+   "line": 3,
+   "col": 17
+  },
+  {
+   "id": "XRP-011",
+   "category": "XRP",
+   "file": "api/service/src/api_service/billing.py",
+   "snippet": "from iryo_shared.money import Price",
+   "token": "money",
+   "site_kind": "import",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money",
+      "distribution": "iryo-shared",
+      "kind": "module",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "api からピアへの import",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 2,
+   "col": 17
+  },
+  {
+   "id": "XRP-012",
+   "category": "XRP",
+   "file": "api/service/src/api_service/billing.py",
+   "snippet": "self.logger.info(\"請求 \" + amount.format())",
+   "token": "format",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money.Price.format",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "Price.format",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "型付き引数 amount: Price から解決",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 11,
+   "col": 40
+  },
+  {
+   "id": "XRP-013",
+   "category": "XRP",
+   "file": "api/service/src/api_service/billing.py",
+   "snippet": "self.logger.info(\"請求 \" + amount.format())",
+   "token": "info",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.log.Logger.info",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/log.py",
+      "repo": "shared",
+      "module": "iryo_shared.log",
+      "qualname": "Logger.info",
+      "line": 6
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "コンストラクタで代入した属性",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 11,
+   "col": 20
+  },
+  {
+   "id": "XRP-014",
+   "category": "XRP",
+   "file": "api/service/src/api_service/main.py",
+   "snippet": "print(service.charge(Price(5000)))",
+   "token": "Price",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money.Price",
+      "distribution": "iryo-shared",
+      "kind": "class",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "Price",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo_shared.money.Price.__init__",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "Price.__init__",
+      "line": 5
+     }
+    ],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "関数の中の new。呼び出し元のクラスは <module>",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 9,
+   "col": 25
+  },
+  {
+   "id": "XRP-015",
+   "category": "XRP",
+   "file": "api/service/src/api_service/main.py",
+   "snippet": "print(service.charge(Price(5000)))",
+   "token": "charge",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "api_service.billing.InvoiceService.charge",
+      "distribution": "iryo-api",
+      "kind": "method",
+      "file": "api/service/src/api_service/billing.py",
+      "repo": "api",
+      "module": "api_service.billing",
+      "qualname": "InvoiceService.charge",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "同じリポジトリ内の呼び出しは通常の MethodCalls",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 9,
+   "col": 18
+  },
+  {
+   "id": "XRP-016",
+   "category": "XRP",
+   "file": "api/service/src/api_service/billing.py",
+   "snippet": "from iryo_shared.log import Logger",
+   "token": "log",
+   "site_kind": "import",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.log",
+      "distribution": "iryo-shared",
+      "kind": "module",
+      "file": "shared/src/iryo_shared/log.py",
+      "repo": "shared",
+      "module": "iryo_shared.log",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "api からピアの log への import",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 1,
+   "col": 17
+  },
+  {
+   "id": "XRP-017",
+   "category": "XRP",
+   "file": "api/service/src/api_service/billing.py",
+   "snippet": "self.logger = Logger(\"請求\")",
+   "token": "Logger",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.log.Logger",
+      "distribution": "iryo-shared",
+      "kind": "class",
+      "file": "shared/src/iryo_shared/log.py",
+      "repo": "shared",
+      "module": "iryo_shared.log",
+      "qualname": "Logger",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo_shared.log.Logger.__init__",
+      "distribution": "iryo-shared",
+      "kind": "method",
+      "file": "shared/src/iryo_shared/log.py",
+      "repo": "shared",
+      "module": "iryo_shared.log",
+      "qualname": "Logger.__init__",
+      "line": 2
+     }
+    ],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "CrossRepoRef new。呼び出し元のクラスは InvoiceService",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 8,
+   "col": 22
+  },
+  {
+   "id": "XRP-018",
+   "category": "XRP",
+   "file": "api/service/src/api_service/main.py",
+   "snippet": "from iryo_shared.money import Price",
+   "token": "money",
+   "site_kind": "import",
+   "expect": {
+    "status": "external",
+    "targets": [
+     {
+      "fq": "iryo_shared.money",
+      "distribution": "iryo-shared",
+      "kind": "module",
+      "file": "shared/src/iryo_shared/money.py",
+      "repo": "shared",
+      "module": "iryo_shared.money",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "iryo-shared"
+    }
+   },
+   "why": "api の入口モジュールからの import",
+   "occurrence": 1,
+   "entry": "api-demo",
+   "line": 4,
+   "col": 17
+  }
+ ],
+ "decl_pins": [
+  {
+   "fq": "iryo_shared.money.Price",
+   "kind": "class",
+   "file": "shared/src/iryo_shared/money.py",
+   "module": "iryo_shared.money",
+   "qualname": "Price",
+   "line": 4
+  },
+  {
+   "fq": "web_app.orders.OrderService.total",
+   "kind": "method",
+   "file": "web/src/web_app/orders.py",
+   "module": "web_app.orders",
+   "qualname": "OrderService.total",
+   "line": 9
+  },
+  {
+   "fq": "api_service.billing.InvoiceService.charge",
+   "kind": "method",
+   "file": "api/service/src/api_service/billing.py",
+   "module": "api_service.billing",
+   "qualname": "InvoiceService.charge",
+   "line": 10
+  }
+ ],
+ "cross_repo_edges": [
+  {
+   "table": "CrossRepoRef",
+   "kind": "import",
+   "source": "web:src/web_app/orders.py:<module>",
+   "target": "shared:src/iryo_shared/money.py:<module>"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "import",
+   "source": "web:src/web_app/orders.py:<module>",
+   "target": "shared:src/iryo_shared/log.py:<module>"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "new",
+   "source": "web:src/web_app/orders.py:OrderService",
+   "target": "shared:src/iryo_shared/log.py:Logger"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "new",
+   "source": "web:src/web_app/orders.py:OrderService",
+   "target": "shared:src/iryo_shared/money.py:Price"
+  },
+  {
+   "table": "CrossRepoCalls",
+   "kind": null,
+   "source": "web:src/web_app/orders.py:OrderService.total",
+   "target": "shared:src/iryo_shared/money.py:Price.add"
+  },
+  {
+   "table": "CrossRepoCalls",
+   "kind": null,
+   "source": "web:src/web_app/orders.py:OrderService.total",
+   "target": "shared:src/iryo_shared/money.py:Price.amount"
+  },
+  {
+   "table": "CrossRepoCalls",
+   "kind": null,
+   "source": "web:src/web_app/orders.py:OrderService.total",
+   "target": "shared:src/iryo_shared/money.py:money_round"
+  },
+  {
+   "table": "CrossRepoCalls",
+   "kind": null,
+   "source": "web:src/web_app/orders.py:OrderService.total",
+   "target": "shared:src/iryo_shared/log.py:Logger.info"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "import",
+   "source": "web:src/web_app/clock.py:<module>",
+   "target": "shared:src/iryo_shared/contracts.py:<module>"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "extends",
+   "source": "web:src/web_app/clock.py:SystemClock",
+   "target": "shared:src/iryo_shared/contracts.py:Clock"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "import",
+   "source": "api:service/src/api_service/billing.py:<module>",
+   "target": "shared:src/iryo_shared/log.py:<module>"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "import",
+   "source": "api:service/src/api_service/billing.py:<module>",
+   "target": "shared:src/iryo_shared/money.py:<module>"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "new",
+   "source": "api:service/src/api_service/billing.py:InvoiceService",
+   "target": "shared:src/iryo_shared/log.py:Logger"
+  },
+  {
+   "table": "CrossRepoCalls",
+   "kind": null,
+   "source": "api:service/src/api_service/billing.py:InvoiceService.charge",
+   "target": "shared:src/iryo_shared/money.py:Price.format"
+  },
+  {
+   "table": "CrossRepoCalls",
+   "kind": null,
+   "source": "api:service/src/api_service/billing.py:InvoiceService.charge",
+   "target": "shared:src/iryo_shared/log.py:Logger.info"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "import",
+   "source": "api:service/src/api_service/main.py:<module>",
+   "target": "shared:src/iryo_shared/money.py:<module>"
+  },
+  {
+   "table": "CrossRepoRef",
+   "kind": "new",
+   "source": "api:service/src/api_service/main.py:<module>",
+   "target": "shared:src/iryo_shared/money.py:Price"
+  }
+ ],
+ "xpr_pairs": []
+}

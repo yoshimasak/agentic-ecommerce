@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "spanner": {
+      "serverUrl": "https://spanner.googleapis.com/mcp",
+      "authProviderType": "google_credentials",
+      "enabledTools": ["create_session", "execute_sql_readonly"]
+    }
+  }
+}

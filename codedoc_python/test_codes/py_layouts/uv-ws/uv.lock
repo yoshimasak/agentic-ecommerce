@@ -1,0 +1,25 @@
+version = 1
+revision = 3
+requires-python = ">=3.12"
+
+[manifest]
+members = [
+    "ws-alpha",
+    "ws-beta",
+]
+
+[[package]]
+name = "ws-alpha"
+version = "1.0.0"
+source = { editable = "packages/ws-alpha" }
+dependencies = [
+    { name = "ws-beta" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "ws-beta", editable = "packages/ws-beta" }]
+
+[[package]]
+name = "ws-beta"
+version = "1.0.0"
+source = { editable = "packages/ws-beta" }

@@ -1,0 +1,19 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+iryo-kernel = {path = "../iryo-kernel", editable = true}
+iryo-domain = {path = "../iryo-domain", editable = true}
+iryo-data = {path = "../iryo-data", editable = true}
+iryo-billing = {path = "../iryo-billing", editable = true}
+iryo-pharmacy = {path = "../iryo-pharmacy", editable = true}
+iryo-scheduling = {path = "../iryo-scheduling", editable = true}
+iryo-reporting = {path = "../iryo-reporting", editable = true}
+iryo-legacy-claims = {path = "../iryo-legacy-claims", editable = true}
+iryo-interop = {path = "../iryo-interop", editable = true}
+pyyaml = "*"
+
+[requires]
+python_version = "3.12"

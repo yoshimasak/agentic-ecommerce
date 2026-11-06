@@ -1,0 +1,13 @@
+[project]
+name = "iryo-domain"
+version = "1.0.0"
+description = "医療管理システム ドメインモデル"
+requires-python = ">=3.12"
+dependencies = ["iryo-kernel"]
+
+[tool.poetry]
+packages = [{ include = "iryo/domain", from = "src" }]
+
+[build-system]
+requires = ["poetry-core>=2.0,<3"]
+build-backend = "poetry.core.masonry.api"

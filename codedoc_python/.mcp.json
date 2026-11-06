@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "spanner": {
+      "type": "http",
+      "url": "https://spanner.googleapis.com/mcp",
+      "headersHelper": "printf '{\"Authorization\": \"Bearer %s\", \"x-goog-user-project\": \"%s\"}' \"$(gcloud auth print-access-token)\" \"${GOOGLE_CLOUD_PROJECT:-$(gcloud config get-value project 2>/dev/null)}\""
+    }
+  }
+}

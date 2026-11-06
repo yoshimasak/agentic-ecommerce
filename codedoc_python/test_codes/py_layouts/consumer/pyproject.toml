@@ -1,0 +1,30 @@
+[project]
+name = "layout-consumer"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "layout-cfg-pkgdir",
+    "layout-hatch-sources",
+    "layout-poetry-from",
+    "layout-pdm-pkgdir",
+    "layout-flit-flat",
+    "layout-ns-one",
+    "layout-ns-two",
+    "layout-dup-a",
+    "layout-dup-b",
+    "layout-stray-src",
+    "layout-cfg-flat",
+    "layout-hatch-exact",
+    "layout-pth-lib",
+    "layout-poetry-central",
+    "layout-hatch-central",
+    "ws-alpha",
+    "six>=1.16",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "layout_consumer"

@@ -1,0 +1,6 @@
+.fixture_home/
+.venv/
+__pypackages__/
+.pixi/
+.pdm-python
+/flit-flat/venv/

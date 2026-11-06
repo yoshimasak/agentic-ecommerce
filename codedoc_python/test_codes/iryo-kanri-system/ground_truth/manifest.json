@@ -1,0 +1,5402 @@
+{
+ "version": 1,
+ "fixture": "iryo-kanri-system",
+ "python_version": "3.12",
+ "platform": "Linux",
+ "repos": [
+  {
+   "name": "iryo-kanri-system",
+   "dir": "."
+  }
+ ],
+ "cases": [
+  {
+   "id": "ABS-001",
+   "category": "ABS",
+   "file": "iryo-interop/src/iryo/interop/exporters.py",
+   "snippet": "return exporter.export(rows)",
+   "token": "export",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.interop.exporters.Exporter.export",
+      "distribution": "iryo-interop",
+      "kind": "method",
+      "file": "iryo-interop/src/iryo/interop/exporters.py",
+      "module": "iryo.interop.exporters",
+      "qualname": "Exporter.export",
+      "line": 6
+     }
+    ],
+    "candidates": [
+     {
+      "fq": "iryo.interop.exporters.CsvExporter.export",
+      "distribution": "iryo-interop",
+      "kind": "method",
+      "file": "iryo-interop/src/iryo/interop/exporters.py",
+      "module": "iryo.interop.exporters",
+      "qualname": "CsvExporter.export",
+      "line": 13
+     },
+     {
+      "fq": "iryo.interop.exporters.XmlExporter.export",
+      "distribution": "iryo-interop",
+      "kind": "method",
+      "file": "iryo-interop/src/iryo/interop/exporters.py",
+      "module": "iryo.interop.exporters",
+      "qualname": "XmlExporter.export",
+      "line": 18
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "U1: 受け手 Exporter の具象サブクラスが二つ。抽象メソッドを target に、実装を candidates に残す (override)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 23,
+   "col": 20
+  },
+  {
+   "id": "ABS-002",
+   "category": "ABS",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "return policy.fee(amount)",
+   "token": "fee",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.policy.PaymentPolicy.fee",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/policy.py",
+      "module": "iryo.kernel.policy",
+      "qualname": "PaymentPolicy.fee",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.kernel.policy.UrgentPolicy.fee",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/policy.py",
+      "module": "iryo.kernel.policy",
+      "qualname": "UrgentPolicy.fee",
+      "line": 17
+     }
+    ]
+   },
+   "why": "抽象でない基底メソッドへの静的な束縛。UrgentPolicy が上書きするので実行時は UrgentPolicy.fee も走る",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 14,
+   "col": 18
+  },
+  {
+   "id": "ABS-003",
+   "category": "ABS",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "int(fee.calculate(70.5, 2.0))",
+   "token": "calculate",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.fee.FeeCalculator.calculate",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "FeeCalculator.calculate",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "浮動小数の @overload に合う呼び出しも実装 (一つのノード) に解決する",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 56,
+   "col": 16
+  },
+  {
+   "id": "ABS-004",
+   "category": "ABS",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "standard.fee(10000)",
+   "token": "fee",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.policy.PaymentPolicy.fee",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/policy.py",
+      "module": "iryo.kernel.policy",
+      "qualname": "PaymentPolicy.fee",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "StandardPolicy は fee を上書きしない。継承した具象メソッド",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 61,
+   "col": 17
+  },
+  {
+   "id": "ABS-005",
+   "category": "ABS",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "return repo.find(key)",
+   "token": "find",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.repository.SqlPatientRepository.find",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "SqlPatientRepository.find",
+      "line": 25
+     }
+    ],
+    "candidates": [],
+    "static_target": {
+     "fq": "iryo.data.repository.Repository.find",
+     "distribution": "iryo-data",
+     "kind": "method",
+     "file": "iryo-data/src/iryo/data/repository.py",
+     "module": "iryo.data.repository",
+     "qualname": "Repository.find",
+     "line": 11
+    },
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "U1: 受け手 Repository の具象サブクラスは SqlPatientRepository だけ (ReadOnlyRepository は save が抽象のまま)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 22,
+   "col": 16
+  },
+  {
+   "id": "ABS-006",
+   "category": "ABS",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "return repo.save(patient)",
+   "token": "save",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.repository.SqlPatientRepository.save",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "SqlPatientRepository.save",
+      "line": 29
+     }
+    ],
+    "candidates": [],
+    "static_target": {
+     "fq": "iryo.data.repository.Repository.save",
+     "distribution": "iryo-data",
+     "kind": "method",
+     "file": "iryo-data/src/iryo/data/repository.py",
+     "module": "iryo.data.repository",
+     "qualname": "Repository.save",
+     "line": 13
+    },
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "U1: 本体が raise NotImplementedError の ABC メソッドも抽象とみなす",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 26,
+   "col": 16
+  },
+  {
+   "id": "ABS-007",
+   "category": "ABS",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "return store.save(patient)",
+   "token": "save",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.repository.Repository.save",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "Repository.save",
+      "line": 13
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "U1 は受け手の静的型 ReadOnlyRepository の部分木から探す。そこに save の上書きはないので格上げしない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 31,
+   "col": 21
+  },
+  {
+   "id": "ABS-008",
+   "category": "ABS",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "return notifier.send(text)",
+   "token": "send",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.notify.Notifier.send",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/notify.py",
+      "module": "iryo.kernel.notify",
+      "qualname": "Notifier.send",
+      "line": 7
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.kernel.notify.MailNotifier.send",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/notify.py",
+      "module": "iryo.kernel.notify",
+      "qualname": "MailNotifier.send",
+      "line": 14
+     },
+     {
+      "fq": "iryo.scheduling.sms.SmsNotifier.send",
+      "distribution": "iryo-scheduling",
+      "kind": "method",
+      "file": "iryo-scheduling/src/iryo/scheduling/sms.py",
+      "module": "iryo.scheduling.sms",
+      "qualname": "SmsNotifier.send",
+      "line": 5
+     }
+    ]
+   },
+   "why": "Protocol のメンバーは格上げしない (U1)。実行時は構造的に合う実装が走る",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 37,
+   "col": 20
+  },
+  {
+   "id": "CLS-001",
+   "category": "CLS",
+   "file": "iryo-billing/src/iryo/billing/tariff.py",
+   "snippet": "data = yaml.safe_load(text)",
+   "token": "safe_load",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "pyyaml"
+    }
+   },
+   "why": "import 名 yaml と配布名 PyYAML が異なる。スタブは typeshed の stubs/PyYAML",
+   "occurrence": 1,
+   "entry": "admin-console-demo",
+   "line": 5,
+   "col": 16
+  },
+  {
+   "id": "CLS-002",
+   "category": "CLS",
+   "file": "iryo-scheduling/src/iryo/scheduling/book.py",
+   "snippet": "day = dtparser.isoparse(when).date().isoformat()",
+   "token": "isoparse",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "python-dateutil"
+    }
+   },
+   "why": "import 名 dateutil と配布名 python-dateutil が異なる",
+   "occurrence": 1,
+   "entry": "patient-portal-demo",
+   "line": 13,
+   "col": 23
+  },
+  {
+   "id": "CLS-003",
+   "category": "CLS",
+   "file": "iryo-reporting/src/iryo/reporting/karte.py",
+   "snippet": "return str(relativedelta(months=months).months) + \"か月後\"",
+   "token": "relativedelta",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "python-dateutil"
+    }
+   },
+   "why": "dateutil.relativedelta はクラス。外部クラスの呼び出しも external",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 30,
+   "col": 15
+  },
+  {
+   "id": "CLS-004",
+   "category": "CLS",
+   "file": "iryo-interop/src/iryo/interop/idkit.py",
+   "snippet": "text = six.ensure_text(raw)",
+   "token": "ensure_text",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "six"
+    }
+   },
+   "why": "型注釈のない six を typeshed の stubs/six が補う",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 5,
+   "col": 15
+  },
+  {
+   "id": "CLS-005",
+   "category": "CLS",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "json.dumps({\"患者\": 1}, ensure_ascii=False)",
+   "token": "dumps",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "stdlib"
+    }
+   },
+   "why": "標準ライブラリ",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 53,
+   "col": 13
+  },
+  {
+   "id": "CLS-006",
+   "category": "CLS",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "os.path.join(\"karte\", \"2026\")",
+   "token": "join",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "stdlib"
+    }
+   },
+   "why": "posixpath と ntpath は一つの標準ライブラリの対象として扱う",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 54,
+   "col": 16
+  },
+  {
+   "id": "CLS-007",
+   "category": "CLS",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "str(datetime.date(2026, 10, 6))",
+   "token": "date",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "stdlib"
+    }
+   },
+   "why": "C 実装の標準ライブラリクラス",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 55,
+   "col": 21
+  },
+  {
+   "id": "CLS-008",
+   "category": "CLS",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "itertools.batched([1, 2, 3], 2)",
+   "token": "batched",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "stdlib"
+    }
+   },
+   "why": "3.12 で追加された標準ライブラリ。CND-009 の batched とは別物",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 56,
+   "col": 27
+  },
+  {
+   "id": "CND-001",
+   "category": "CND",
+   "file": "iryo-kernel/src/iryo/kernel/osenv.py",
+   "snippet": "BOOT_LABEL = process_label()",
+   "token": "process_label",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel._plat.posix_label",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_plat.py",
+      "module": "iryo.kernel._plat",
+      "qualname": "posix_label",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "同じ if ブロックの中で束縛した名前をそのブロック内で使うので確定する (G3 の例外)。hasattr(os, \"fork\") 自体は静的に判定できない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 6,
+   "col": 17
+  },
+  {
+   "id": "CND-002",
+   "category": "CND",
+   "file": "iryo-kernel/src/iryo/kernel/osenv.py",
+   "snippet": "return process_label() + \"@\" + BOOT_LABEL",
+   "token": "process_label",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.kernel._plat.posix_label",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_plat.py",
+      "module": "iryo.kernel._plat",
+      "qualname": "posix_label",
+      "line": 5
+     },
+     {
+      "fq": "iryo.kernel._plat.win_label",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_plat.py",
+      "module": "iryo.kernel._plat",
+      "qualname": "win_label",
+      "line": 9
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "if/else の両方の枝で束縛した名前をブロックの外で使う。条件は G3 の判定対象外なので両方が候補",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 23,
+   "col": 11
+  },
+  {
+   "id": "CND-003",
+   "category": "CND",
+   "file": "iryo-scheduling/src/iryo/scheduling/clockuse.py",
+   "snippet": "return clock.now()",
+   "token": "now",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.kernel.clock.SystemClock.now",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/clock.py",
+      "module": "iryo.kernel.clock",
+      "qualname": "SystemClock.now",
+      "line": 5
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "TYPE_CHECKING の分岐で Clock を束縛する。型検査器は FrozenClock を見るが、実行時の TYPE_CHECKING は False なので SystemClock。pyright の答えが死んだ枝なので G3 の曖昧。判定できる分岐では生きている代替だけを数える (仕様 §5.7) ので、候補は SystemClock.now だけ",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 11,
+   "col": 17
+  },
+  {
+   "id": "CND-004",
+   "category": "CND",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "str(checksum(b\"iryo\"))",
+   "token": "checksum",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.kernel._accel.checksum",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_accel.py",
+      "module": "iryo.kernel._accel",
+      "qualname": "checksum",
+      "line": 6
+     },
+     {
+      "fq": "iryo.kernel._pure.checksum",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_pure.py",
+      "module": "iryo.kernel._pure",
+      "qualname": "checksum",
+      "line": 4
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "G3(a): iryo.kernel の再エクスポートをたどると compat が try/except で束縛している",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 44,
+   "col": 12
+  },
+  {
+   "id": "CND-005",
+   "category": "CND",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "format_yen(4340)",
+   "token": "format_yen",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.kernel._accel.format_yen",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_accel.py",
+      "module": "iryo.kernel._accel",
+      "qualname": "format_yen",
+      "line": 10
+     },
+     {
+      "fq": "iryo.kernel._pure.format_yen",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_pure.py",
+      "module": "iryo.kernel._pure",
+      "qualname": "format_yen",
+      "line": 8
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "try/except の中のスター import による条件付き束縛",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 45,
+   "col": 8
+  },
+  {
+   "id": "CND-006",
+   "category": "CND",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "str(index.walk(\"/srv\"))",
+   "token": "walk",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.kernel._accel.PathIndex.walk",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_accel.py",
+      "module": "iryo.kernel._accel",
+      "qualname": "PathIndex.walk",
+      "line": 18
+     },
+     {
+      "fq": "iryo.kernel._pure.PathIndex.walk",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_pure.py",
+      "module": "iryo.kernel._pure",
+      "qualname": "PathIndex.walk",
+      "line": 16
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "G3(b) 代替索引: 条件付きで束縛されたクラスのメソッド。受け手の変数からは import 連鎖が見えない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 46,
+   "col": 18
+  },
+  {
+   "id": "CND-007",
+   "category": "CND",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "escape_label(\"<診察>\")",
+   "token": "escape_label",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.kernel.escaping.escape_label",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/escaping.py",
+      "module": "iryo.kernel.escaping",
+      "qualname": "escape_label",
+      "line": 1
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "G3(b): ソースのないモジュール (_cescape) からのスター import より前に束縛された名前",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 47,
+   "col": 8
+  },
+  {
+   "id": "CND-008",
+   "category": "CND",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "home_dir()",
+   "token": "home_dir",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel._plat.posix_home",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_plat.py",
+      "module": "iryo.kernel._plat",
+      "qualname": "posix_home",
+      "line": 13
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "sys.platform の分岐は Linux で判定できる。pyright の答えも生きている枝",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 49,
+   "col": 8
+  },
+  {
+   "id": "CND-009",
+   "category": "CND",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "str(batched([1, 2, 3, 4], 2))",
+   "token": "batched",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel._plat.batched_native",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/_plat.py",
+      "module": "iryo.kernel._plat",
+      "qualname": "batched_native",
+      "line": 21
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "sys.version_info の分岐。evaluate は 3.12 を明示するので判定できる",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 50,
+   "col": 12
+  },
+  {
+   "id": "CTOR-001",
+   "category": "CTOR",
+   "file": "iryo-domain/src/iryo/domain/entity.py",
+   "snippet": "return cls()",
+   "token": "cls",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.__init__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.__init__",
+      "line": 21
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R2: cls(...) を Patient と全サブクラスに展開しても __init__ は Patient.__init__ ひとつ",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 30,
+   "col": 15
+  },
+  {
+   "id": "CTOR-002",
+   "category": "CTOR",
+   "file": "iryo-domain/src/iryo/domain/wards.py",
+   "snippet": "return cls(name)",
+   "token": "cls",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.domain.wards.Ward.__init__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/wards.py",
+      "module": "iryo.domain.wards",
+      "qualname": "Ward.__init__",
+      "line": 5
+     },
+     {
+      "fq": "iryo.domain.wards.IntensiveWard.__init__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/wards.py",
+      "module": "iryo.domain.wards",
+      "qualname": "IntensiveWard.__init__",
+      "line": 15
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R2: Ward と IntensiveWard で __init__ が異なるので cls-dispatch の曖昧",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 11,
+   "col": 15
+  },
+  {
+   "id": "CTOR-003",
+   "category": "CTOR",
+   "file": "iryo-domain/src/iryo/domain/documents.py",
+   "snippet": "return type(self)(self.drug, self.days)",
+   "token": "type",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.documents.Prescription.__init__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/documents.py",
+      "module": "iryo.domain.documents",
+      "qualname": "Prescription.__init__",
+      "line": 21
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "type(self)(...) は R2。ControlledPrescription は __init__ を継承するので Prescription.__init__ に一意。外側の呼び出しは内側の type(self) の site が担う",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 26,
+   "col": 15
+  },
+  {
+   "id": "CTOR-004",
+   "category": "CTOR",
+   "file": "iryo-domain/src/iryo/domain/documents.py",
+   "snippet": "return self.__class__(self.drug, self.days)",
+   "token": "__class__",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.documents.Prescription.__init__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/documents.py",
+      "module": "iryo.domain.documents",
+      "qualname": "Prescription.__init__",
+      "line": 21
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "self.__class__(...) も R2 の契機",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 29,
+   "col": 20
+  },
+  {
+   "id": "CTOR-005",
+   "category": "CTOR",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "with BillingSession(\"会計窓口\") as session:",
+   "token": "BillingSession",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.session.BillingSession.__init__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/session.py",
+      "module": "iryo.billing.session",
+      "qualname": "BillingSession.__init__",
+      "line": 6
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "with の文脈式のコンストラクタ。同じ位置に with の site もある (種類が違う)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 70,
+   "col": 9
+  },
+  {
+   "id": "CTOR-006",
+   "category": "CTOR",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "plugin = ExportPlugin(\"csv\")",
+   "token": "ExportPlugin",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.registry.ExportPlugin",
+      "distribution": "iryo-kernel",
+      "kind": "class",
+      "file": "iryo-kernel/src/iryo/kernel/registry.py",
+      "module": "iryo.kernel.registry",
+      "qualname": "ExportPlugin",
+      "line": 13
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.kernel.registry.PluginMeta.__call__",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/registry.py",
+      "module": "iryo.kernel.registry",
+      "qualname": "PluginMeta.__call__",
+      "line": 7
+     }
+    ]
+   },
+   "why": "リポジトリ内のメタクラスが __call__ を定義する (H3 の条件 2)。__init__ の辺は作らない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 25,
+   "col": 13
+  },
+  {
+   "id": "CTOR-007",
+   "category": "CTOR",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "karte = Document(\"karte\")",
+   "token": "Document",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.documents.Document",
+      "distribution": "iryo-domain",
+      "kind": "class",
+      "file": "iryo-domain/src/iryo/domain/documents.py",
+      "module": "iryo.domain.documents",
+      "qualname": "Document",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.domain.documents.Document.__new__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/documents.py",
+      "module": "iryo.domain.documents",
+      "qualname": "Document.__new__",
+      "line": 5
+     },
+     {
+      "fq": "iryo.domain.documents.Karte.__init__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/documents.py",
+      "module": "iryo.domain.documents",
+      "qualname": "Karte.__init__",
+      "line": 15
+     }
+    ]
+   },
+   "why": "リポジトリ内の __new__ (H3 の条件 3)。実行時は __new__ が Karte を返し Karte.__init__ が走る",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 26,
+   "col": 12
+  },
+  {
+   "id": "CTOR-008",
+   "category": "CTOR",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "insured = InsuredParty(\"協会けんぽ\")",
+   "token": "InsuredParty",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.party.InsuredParty",
+      "distribution": "iryo-domain",
+      "kind": "class",
+      "file": "iryo-domain/src/iryo/domain/party.py",
+      "module": "iryo.domain.party",
+      "qualname": "InsuredParty",
+      "line": 11
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "@dataclass が __init__ を合成する (SYNTH)。基底 Party.__init__ は実行されない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 27,
+   "col": 14
+  },
+  {
+   "id": "CTOR-009",
+   "category": "CTOR",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "status = VisitStatus(\"booked\")",
+   "token": "VisitStatus",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.visit.VisitStatus",
+      "distribution": "iryo-domain",
+      "kind": "class",
+      "file": "iryo-domain/src/iryo/domain/visit.py",
+      "module": "iryo.domain.visit",
+      "qualname": "VisitStatus",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "Enum の呼び出しは値の検索で __init__ を実行しない (H3 の条件 1)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 28,
+   "col": 13
+  },
+  {
+   "id": "CTOR-010",
+   "category": "CTOR",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "sign = VitalSign(\"体温\", 36)",
+   "token": "VitalSign",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.visit.VitalSign",
+      "distribution": "iryo-domain",
+      "kind": "class",
+      "file": "iryo-domain/src/iryo/domain/visit.py",
+      "module": "iryo.domain.visit",
+      "qualname": "VitalSign",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "NamedTuple は標準メタクラスの一覧にない (H3)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 29,
+   "col": 11
+  },
+  {
+   "id": "CTOR-011",
+   "category": "CTOR",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "rx = Prescription(\"アモキシシリン\", 7)",
+   "token": "Prescription",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.documents.Prescription.__init__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/documents.py",
+      "module": "iryo.domain.documents",
+      "qualname": "Prescription.__init__",
+      "line": 21
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R1 の正例",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 30,
+   "col": 9
+  },
+  {
+   "id": "CTOR-012",
+   "category": "CTOR",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "return kind(drug, 14)",
+   "token": "kind",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.documents.Prescription.__init__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/documents.py",
+      "module": "iryo.domain.documents",
+      "qualname": "Prescription.__init__",
+      "line": 21
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "type[Prescription] の引数は R2。サブクラスも __init__ を継承するので一意",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 21,
+   "col": 11
+  },
+  {
+   "id": "CTOR-013",
+   "category": "CTOR",
+   "file": "patient-portal/src/iryo/portal/server.py",
+   "snippet": "audited = AuditedHandler(b\"GET /\", (\"127.0.0.1\", 0), None)",
+   "token": "AuditedHandler",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.portal.handlers.AuditedHandler",
+      "distribution": "patient-portal",
+      "kind": "class",
+      "file": "patient-portal/src/iryo/portal/handlers.py",
+      "module": "iryo.portal.handlers",
+      "qualname": "AuditedHandler",
+      "line": 13
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "外部基底 BaseRequestHandler が MRO で先に来る。AccessLogMixin.__init__ は実行されない",
+   "occurrence": 1,
+   "entry": "patient-portal-demo",
+   "line": 24,
+   "col": 14
+  },
+  {
+   "id": "CTOR-014",
+   "category": "CTOR",
+   "file": "patient-portal/src/iryo/portal/server.py",
+   "snippet": "portal = PortalHandler(b\"GET /fees\", (\"127.0.0.1\", 0), None)",
+   "token": "PortalHandler",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.portal.handlers.PortalHandler",
+      "distribution": "patient-portal",
+      "kind": "class",
+      "file": "patient-portal/src/iryo/portal/handlers.py",
+      "module": "iryo.portal.handlers",
+      "qualname": "PortalHandler",
+      "line": 18
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.portal.handlers.AccessLogMixin.__init__",
+      "distribution": "patient-portal",
+      "kind": "method",
+      "file": "patient-portal/src/iryo/portal/handlers.py",
+      "module": "iryo.portal.handlers",
+      "qualname": "AccessLogMixin.__init__",
+      "line": 5
+     }
+    ]
+   },
+   "why": "BaseRequestHandler は H3 の標準メタクラスの一覧にないので __init__ の辺は作らない。実行時は AccessLogMixin.__init__ が走る (文書化された別解)",
+   "occurrence": 1,
+   "entry": "patient-portal-demo",
+   "line": 25,
+   "col": 13
+  },
+  {
+   "id": "CTOR-015",
+   "category": "CTOR",
+   "file": "patient-portal/src/iryo/portal/server.py",
+   "snippet": "error = PortalError(\"E01\")",
+   "token": "PortalError",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.portal.handlers.PortalError.__init__",
+      "distribution": "patient-portal",
+      "kind": "method",
+      "file": "patient-portal/src/iryo/portal/handlers.py",
+      "module": "iryo.portal.handlers",
+      "qualname": "PortalError.__init__",
+      "line": 24
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "組み込みの例外を基底とするクラスは H3 を満たす (外部基底の正例)",
+   "occurrence": 1,
+   "entry": "patient-portal-demo",
+   "line": 26,
+   "col": 12
+  },
+  {
+   "id": "DEC-001",
+   "category": "DEC",
+   "file": "iryo-billing/src/iryo/billing/fee.py",
+   "snippet": "@traced",
+   "token": "traced",
+   "site_kind": "decorator",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.tracing.traced",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/tracing.py",
+      "module": "iryo.kernel.tracing",
+      "qualname": "traced",
+      "line": 8
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "デコレータは定義時に実行される。呼び出し元はクラス本体を含む <module>",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 20,
+   "col": 5
+  },
+  {
+   "id": "DEC-002",
+   "category": "DEC",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "fee.scaled(3)",
+   "token": "scaled",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.fee.FeeCalculator.scaled",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "FeeCalculator.scaled",
+      "line": 21
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": "iryo.kernel.tracing.traced.<locals>.wrapper",
+    "runtime_targets": []
+   },
+   "why": "functools.wraps で包むリポジトリ内デコレータは透過 (H4)。実行時に最初に入るのは wrapper",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 58,
+   "col": 12
+  },
+  {
+   "id": "DEC-003",
+   "category": "DEC",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "fee.cached(5)",
+   "token": "cached",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.fee.FeeCalculator.cached",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "FeeCalculator.cached",
+      "line": 25
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "functools.lru_cache は H4 の許可リスト",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 59,
+   "col": 12
+  },
+  {
+   "id": "DEC-004",
+   "category": "DEC",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "fee.base_points()",
+   "token": "base_points",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.fee.FeeCalculator.base_points",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "FeeCalculator.base_points",
+      "line": 29
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "引数をそのまま返す登録デコレータは透過",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 60,
+   "col": 12
+  },
+  {
+   "id": "DEC-005",
+   "category": "DEC",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "round_total(1234)",
+   "token": "round_total",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.billing.fee.round_total",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "round_total",
+      "line": 41
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": "iryo.kernel.tracing.as_audit_step",
+    "runtime_targets": [
+     {
+      "fq": "iryo.kernel.tracing.AuditStep.__call__",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/tracing.py",
+      "module": "iryo.kernel.tracing",
+      "qualname": "AuditStep.__call__",
+      "line": 42
+     }
+    ]
+   },
+   "why": "AuditStep のインスタンスを返す置き換えデコレータは H4 に合わない。G6 で曖昧",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 65,
+   "col": 8
+  },
+  {
+   "id": "DEC-006",
+   "category": "DEC",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "with checkout_scope(\"会計\") as scope:",
+   "token": "checkout_scope",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.session.checkout_scope",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/session.py",
+      "module": "iryo.billing.session",
+      "qualname": "checkout_scope",
+      "line": 22
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "contextlib.contextmanager は H4 の許可リスト。本体は __enter__ から実行される",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 72,
+   "col": 9
+  },
+  {
+   "id": "DEC-007",
+   "category": "DEC",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "scope.append(submit_claim(\"C-1\"))",
+   "token": "submit_claim",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.fee.submit_claim",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "submit_claim",
+      "line": 46
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": "iryo.kernel.tracing.retry.<locals>.decorate.<locals>.wrapper",
+    "runtime_targets": []
+   },
+   "why": "デコレータファクトリが返す wrapper パターンも透過",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 73,
+   "col": 21
+  },
+  {
+   "id": "DEC-008",
+   "category": "DEC",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "render_amount(\"4340\")",
+   "token": "render_amount",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.billing.fee.render_amount",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "render_amount",
+      "line": 51
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": "functools.singledispatch",
+    "runtime_targets": []
+   },
+   "why": "functools.singledispatch は許可リスト外 (G6)。実行時は singledispatch の wrapper を経由する",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 74,
+   "col": 21
+  },
+  {
+   "id": "DUN-001",
+   "category": "DUN",
+   "file": "iryo-billing/src/iryo/billing/points.py",
+   "snippet": "return a + b",
+   "token": "+",
+   "site_kind": "operator",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.billing.points.Points.__add__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/points.py",
+      "module": "iryo.billing.points",
+      "qualname": "Points.__add__",
+      "line": 8
+     },
+     {
+      "fq": "iryo.billing.points.BonusPoints.__radd__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/points.py",
+      "module": "iryo.billing.points",
+      "qualname": "BonusPoints.__radd__",
+      "line": 17
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R6: 静的型は両辺 Points。Points.__radd__ は NOT_FOUND だが、サブクラス BonusPoints が __radd__ を定義する。右辺が BonusPoints なら先に __radd__ が試されるので曖昧",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 22,
+   "col": 13
+  },
+  {
+   "id": "DUN-002",
+   "category": "DUN",
+   "file": "iryo-billing/src/iryo/billing/points.py",
+   "snippet": "return self + coupon",
+   "token": "+",
+   "site_kind": "operator",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.billing.points.Coupon.__radd__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/points.py",
+      "module": "iryo.billing.points",
+      "qualname": "Coupon.__radd__",
+      "line": 29
+     },
+     {
+      "fq": "iryo.billing.points.LedgerHost.__add__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/points.py",
+      "module": "iryo.billing.points",
+      "qualname": "LedgerHost.__add__",
+      "line": 42
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R6 の NOT_FOUND 補正: TotalsMixin 自身は __add__ を持たないが、サブクラス Ledger は LedgerHost.__add__ を持つ。実行時は LedgerHost.__add__ が走る",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 35,
+   "col": 20
+  },
+  {
+   "id": "DUN-003",
+   "category": "DUN",
+   "file": "iryo-scheduling/src/iryo/scheduling/service.py",
+   "snippet": "return self.config.validate()",
+   "token": "config",
+   "site_kind": "attribute_get",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.scheduling.service.BookingService.config{get}",
+      "distribution": "iryo-scheduling",
+      "kind": "method",
+      "file": "iryo-scheduling/src/iryo/scheduling/service.py",
+      "module": "iryo.scheduling.service",
+      "qualname": "BookingService.config{get}",
+      "line": 18
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R8: self は BookingService のインスタンス (Self@C)。プロパティの getter が実行される",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 23,
+   "col": 20
+  },
+  {
+   "id": "DUN-004",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "total = consultation + medication",
+   "token": "+",
+   "site_kind": "operator",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.money.Money.__add__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/money.py",
+      "module": "iryo.domain.money",
+      "qualname": "Money.__add__",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R6: 両辺 Money。Money.__radd__ は NOT_FOUND でサブクラスもないので __add__ に一意",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 31,
+   "col": 25
+  },
+  {
+   "id": "DUN-005",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "same = consultation == Money(2880)",
+   "token": "==",
+   "site_kind": "operator",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.money.Money.__eq__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/money.py",
+      "module": "iryo.domain.money",
+      "qualname": "Money.__eq__",
+      "line": 13
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "比較の反射ペアは __eq__ と __eq__。どちらの向きでも同じ Money.__eq__",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 32,
+   "col": 24
+  },
+  {
+   "id": "DUN-006",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "cheaper = medication < consultation",
+   "token": "<",
+   "site_kind": "operator",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.money.Money.__lt__",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/money.py",
+      "module": "iryo.domain.money",
+      "qualname": "Money.__lt__",
+      "line": 16
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "< の反射は __gt__。Money は __gt__ を持たずサブクラスもない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 33,
+   "col": 25
+  },
+  {
+   "id": "DUN-007",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "mixed = base + bonus",
+   "token": "+",
+   "site_kind": "operator",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.billing.points.BonusPoints.__radd__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/points.py",
+      "module": "iryo.billing.points",
+      "qualname": "BonusPoints.__radd__",
+      "line": 17
+     },
+     {
+      "fq": "iryo.billing.points.Points.__add__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/points.py",
+      "module": "iryo.billing.points",
+      "qualname": "Points.__add__",
+      "line": 8
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "右辺 BonusPoints は左辺 Points の真のサブクラスで __radd__ を定義するので先に試される。__radd__ が NotImplemented を返せば __add__ も走るので曖昧",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 40,
+   "col": 17
+  },
+  {
+   "id": "DUN-008",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "tally += Points(3)",
+   "token": "+=",
+   "site_kind": "operator",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.points.Points.__iadd__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/points.py",
+      "module": "iryo.billing.points",
+      "qualname": "Points.__iadd__",
+      "line": 11
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R6: 累算代入は __iadd__ が DEF",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 42,
+   "col": 10
+  },
+  {
+   "id": "DUN-009",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "covered = \"A001\" in coverage",
+   "token": "in",
+   "site_kind": "operator",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.points.CoverageSet.__contains__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/points.py",
+      "module": "iryo.billing.points",
+      "qualname": "CoverageSet.__contains__",
+      "line": 54
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "x in c は右辺の型の __contains__",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 45,
+   "col": 21
+  },
+  {
+   "id": "DUN-010",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "return fee(a, b)",
+   "token": "fee",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.fee.FeeCalculator.__call__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "FeeCalculator.__call__",
+      "line": 17
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R3: fee は FeeCalculator 型の引数。H1 は (parameter) fee: FeeCalculator からインスタンスと分かるので、呼び出しは __call__。ローカル変数の呼び出し位置では pyright が (variable) def fee(...) と答え、H1 は Unknown になる (仕様 §5.4)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 18,
+   "col": 11
+  },
+  {
+   "id": "DUN-011",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "with BillingSession(\"会計窓口\") as session:",
+   "token": "with",
+   "site_kind": "with",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.session.BillingSession.__enter__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/session.py",
+      "module": "iryo.billing.session",
+      "qualname": "BillingSession.__enter__",
+      "line": 10
+     },
+     {
+      "fq": "iryo.billing.session.BillingSession.__exit__",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/session.py",
+      "module": "iryo.billing.session",
+      "qualname": "BillingSession.__exit__",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R7: __enter__ と __exit__ がともに DEF。一つの site に二つの記録",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 70,
+   "col": 4
+  },
+  {
+   "id": "DUN-012",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "patient.full_name = \"山田 花子\"",
+   "token": "full_name",
+   "site_kind": "attribute_set",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.full_name{set}",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.full_name{set}",
+      "line": 41
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R8: プロパティへの代入は setter",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 81,
+   "col": 12
+  },
+  {
+   "id": "DUN-013",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "results.append(patient.full_name)",
+   "token": "full_name",
+   "site_kind": "attribute_get",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.full_name{get}",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.full_name{get}",
+      "line": 37
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R8: インスタンスからのプロパティ参照は getter",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 82,
+   "col": 27
+  },
+  {
+   "id": "DUN-014",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "cache[\"latest\"] = Inpatient()",
+   "token": "[",
+   "site_kind": "subscript",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.cache.ChartCache.__setitem__",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/cache.py",
+      "module": "iryo.data.cache",
+      "qualname": "ChartCache.__setitem__",
+      "line": 17
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R6: インスタンスへの添字代入は __setitem__",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 45,
+   "col": 9
+  },
+  {
+   "id": "DUN-015",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "cache[\"latest\"].family",
+   "token": "[",
+   "site_kind": "subscript",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.cache.ChartCache.__getitem__",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/cache.py",
+      "module": "iryo.data.cache",
+      "qualname": "ChartCache.__getitem__",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "インスタンスの添字参照は __getitem__",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 55,
+   "col": 13
+  },
+  {
+   "id": "DUN-016",
+   "category": "DUN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "with checkout_scope(\"会計\") as scope:",
+   "token": "with",
+   "site_kind": "with",
+   "expect": {
+    "status": "unresolved",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R7 の負例: 文脈式は関数の呼び出しで H1 が型を出せない。__enter__ の辺は作らない (実行時に入るのは contextlib の __enter__)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 72,
+   "col": 4
+  },
+  {
+   "id": "DYN-001",
+   "category": "DYN",
+   "file": "iryo-billing/src/iryo/billing/dispatch.py",
+   "snippet": "return HANDLERS[\"cash\"](amount)",
+   "token": "HANDLERS",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.dispatch.handle_cash",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/dispatch.py",
+      "module": "iryo.billing.dispatch",
+      "qualname": "handle_cash",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R9: モジュール直下の辞書リテラルで束縛は一度、参照は添字呼び出しと in だけ。リテラルキーなので一意",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 20,
+   "col": 11
+  },
+  {
+   "id": "DYN-002",
+   "category": "DYN",
+   "file": "iryo-billing/src/iryo/billing/dispatch.py",
+   "snippet": "return HANDLERS[method](amount)",
+   "token": "HANDLERS",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.billing.dispatch.handle_cash",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/dispatch.py",
+      "module": "iryo.billing.dispatch",
+      "qualname": "handle_cash",
+      "line": 1
+     },
+     {
+      "fq": "iryo.billing.dispatch.handle_card",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/dispatch.py",
+      "module": "iryo.billing.dispatch",
+      "qualname": "handle_card",
+      "line": 5
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R9: キーが変数なので辞書のすべての値が候補 (dispatch)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 19,
+   "col": 15
+  },
+  {
+   "id": "DYN-003",
+   "category": "DYN",
+   "file": "iryo-billing/src/iryo/billing/dispatch.py",
+   "snippet": "return ROUTES[\"refund\"](amount)",
+   "token": "ROUTES",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.billing.dispatch.handle_cash",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/dispatch.py",
+      "module": "iryo.billing.dispatch",
+      "qualname": "handle_cash",
+      "line": 1
+     }
+    ]
+   },
+   "why": "ROUTES はモジュール内で ROUTES[\"void\"] = ... と書き換えられる (escape)。R9 は使えず G7 で dynamic",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 24,
+   "col": 11
+  },
+  {
+   "id": "DYN-004",
+   "category": "DYN",
+   "file": "iryo-billing/src/iryo/billing/dispatch.py",
+   "snippet": "return PAYMENT_TABLE[\"insurance\"](amount)",
+   "token": "PAYMENT_TABLE",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.billing.dispatch.handle_card",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/dispatch.py",
+      "module": "iryo.billing.dispatch",
+      "qualname": "handle_card",
+      "line": 5
+     }
+    ]
+   },
+   "why": "PAYMENT_TABLE は受付端末のモジュールが import する (escape)。R9 は使えない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 28,
+   "col": 11
+  },
+  {
+   "id": "DYN-005",
+   "category": "DYN",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "ok = getattr(validator, \"validate\")(\"H12345678\")",
+   "token": "getattr",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.validator.Validator.validate",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/validator.py",
+      "module": "iryo.billing.validator",
+      "qualname": "Validator.validate",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R10: 名前がリテラルで、H1 で受け手は Validator。外側の呼び出しは getattr の site が担う",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 41,
+   "col": 9
+  },
+  {
+   "id": "DYN-006",
+   "category": "DYN",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "also = getattr(validator, method_name)(\"H99999999\")",
+   "token": "getattr",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.billing.validator.Validator.validate",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/validator.py",
+      "module": "iryo.billing.validator",
+      "qualname": "Validator.validate",
+      "line": 2
+     }
+    ]
+   },
+   "why": "R10: 名前が変数なので dynamic",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 43,
+   "col": 11
+  },
+  {
+   "id": "DYN-007",
+   "category": "DYN",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "codes.lookup(\"A001\")",
+   "token": "lookup",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "rezept.codes.lookup",
+      "distribution": "iryo-legacy-claims",
+      "kind": "method",
+      "file": "iryo-legacy-claims/rezept/codes.py",
+      "module": "rezept.codes",
+      "qualname": "lookup",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R11: importlib.import_module のリテラル",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 54,
+   "col": 14
+  },
+  {
+   "id": "DYN-008",
+   "category": "DYN",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "dyn.lookup(\"B001\")",
+   "token": "lookup",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "rezept.codes.lookup",
+      "distribution": "iryo-legacy-claims",
+      "kind": "method",
+      "file": "iryo-legacy-claims/rezept/codes.py",
+      "module": "rezept.codes",
+      "qualname": "lookup",
+      "line": 4
+     }
+    ]
+   },
+   "why": "R11: モジュール名が変数",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 55,
+   "col": 12
+  },
+  {
+   "id": "DYN-009",
+   "category": "DYN",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "str(eval(\"total_points(3)\"))",
+   "token": "eval",
+   "site_kind": "call",
+   "expect": {
+    "status": "builtin",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "eval そのものは組み込み。文字列の中の呼び出しは site にならない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 62,
+   "col": 12
+  },
+  {
+   "id": "HOF-001",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "apply_tax(1200)",
+   "token": "apply_tax",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.fee.add_tax",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "add_tax",
+      "line": 36
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R4: H5 を満たす functools.partial の束縛。partial を経由して add_tax が走る",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 64,
+   "col": 8
+  },
+  {
+   "id": "HOF-002",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/helpers.py",
+   "snippet": "issued: str = today_label()",
+   "token": "today_label",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.reception.helpers.today_label",
+      "distribution": "reception-desk",
+      "kind": "method",
+      "file": "reception-desk/src/iryo/reception/helpers.py",
+      "module": "iryo.reception.helpers",
+      "qualname": "today_label",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "既定値は定義時に評価される。呼び出し元は <module>",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 9,
+   "col": 43
+  },
+  {
+   "id": "HOF-003",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "log_fn(\"別名呼び出し\")",
+   "token": "log_fn",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.log",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.log",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "R5: H5 を満たす束縛 log_fn = ledger.log",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 31,
+   "col": 4
+  },
+  {
+   "id": "HOF-004",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "notify(\"呼出\")",
+   "token": "notify",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.scheduling.sms.SmsNotifier.send",
+      "distribution": "iryo-scheduling",
+      "kind": "method",
+      "file": "iryo-scheduling/src/iryo/scheduling/sms.py",
+      "module": "iryo.scheduling.sms",
+      "qualname": "SmsNotifier.send",
+      "line": 5
+     }
+    ]
+   },
+   "why": "if/else で二度束縛される (H5 不成立)。変数の呼び出しは G7",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 48,
+   "col": 8
+  },
+  {
+   "id": "HOF-005",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "str(step(500))",
+   "token": "step",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.billing.fee.add_tax",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "add_tax",
+      "line": 36
+     }
+    ]
+   },
+   "why": "partial の束縛が二度ある (H5 不成立)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 49,
+   "col": 12
+  },
+  {
+   "id": "HOF-006",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "str(add(3))",
+   "token": "add",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.reception.flows.dispatch_flow.make_adder.<locals>.add",
+      "distribution": "reception-desk",
+      "kind": "method",
+      "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+      "module": "iryo.reception.flows.dispatch_flow",
+      "qualname": "make_adder.<locals>.add",
+      "line": 14
+     }
+    ]
+   },
+   "why": "クロージャを返す関数の結果を呼ぶ。変数の呼び出し (G7)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 50,
+   "col": 12
+  },
+  {
+   "id": "HOF-007",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "shout(\"確認\")",
+   "token": "shout",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.reception.flows.dispatch_flow.run.<locals>.<lambda@39>",
+      "distribution": "reception-desk",
+      "kind": "method",
+      "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+      "module": "iryo.reception.flows.dispatch_flow",
+      "qualname": "run.<locals>.<lambda@39>",
+      "line": 39
+     }
+    ]
+   },
+   "why": "ラムダを束縛した変数の呼び出し (G7)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 51,
+   "col": 8
+  },
+  {
+   "id": "HOF-008",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "snippet": "return hook(text)",
+   "token": "hook",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "引数として渡された関数の呼び出し (G7)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 21,
+   "col": 11
+  },
+  {
+   "id": "HOF-009",
+   "category": "HOF",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "key=lambda p: p.sort_key()",
+   "token": "sort_key",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.sort_key",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.sort_key",
+      "line": 44
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "ラムダ本体の呼び出し。呼び出し元はラムダのノードで、p の型は sorted の key から推論される",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 51,
+   "col": 60
+  },
+  {
+   "id": "HOF-010",
+   "category": "HOF",
+   "file": "admin-console/src/iryo/admin/digest.py",
+   "snippet": "str(taxed(1000))",
+   "token": "taxed",
+   "site_kind": "call",
+   "expect": {
+    "status": "dynamic",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.billing.fee.add_tax",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "add_tax",
+      "line": 36
+     }
+    ]
+   },
+   "why": "R3 の負例: __call__ は外部の functools.partial から来る (lookup が UNKNOWN)。変数の呼び出しは G7",
+   "occurrence": 1,
+   "entry": "admin-console-demo",
+   "line": 23,
+   "col": 12
+  },
+  {
+   "id": "IMP-001",
+   "category": "IMP",
+   "file": "reception-desk/src/iryo/reception/flows/pharmacy_flow.py",
+   "snippet": "house_log = HouseLogger(\"薬局窓口\")",
+   "token": "HouseLogger",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.__init__",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.__init__",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "from-import の別名。実クラス名 Logger はサイトに現れない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 10,
+   "col": 16
+  },
+  {
+   "id": "IMP-002",
+   "category": "IMP",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "klog.Logger(\"受付\").log(\"受付開始\")",
+   "token": "log",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.log",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.log",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "import ... as によるモジュール別名経由",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 50,
+   "col": 22
+  },
+  {
+   "id": "IMP-003",
+   "category": "IMP",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "iryo.kernel.guard.require(patient, \"patient\")",
+   "token": "require",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.guard.require",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/guard.py",
+      "module": "iryo.kernel.guard",
+      "qualname": "require",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "パッケージ属性としてのサブモジュール参照 (import iryo.kernel.guard)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 52,
+   "col": 22
+  },
+  {
+   "id": "IMP-004",
+   "category": "IMP",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "banner = local_banner()",
+   "token": "local_banner",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.reception.helpers.local_banner",
+      "distribution": "reception-desk",
+      "kind": "method",
+      "file": "reception-desk/src/iryo/reception/helpers.py",
+      "module": "iryo.reception.helpers",
+      "qualname": "local_banner",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "相対 import (from ..helpers)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 49,
+   "col": 13
+  },
+  {
+   "id": "IMP-005",
+   "category": "IMP",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "MailNotifier().send(\"受付完了\")",
+   "token": "send",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.notify.MailNotifier.send",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/notify.py",
+      "module": "iryo.kernel.notify",
+      "qualname": "MailNotifier.send",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "スター import。notify の __all__ が MailNotifier を公開する",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 65,
+   "col": 23
+  },
+  {
+   "id": "IMP-006",
+   "category": "IMP",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "import iryo.kernel.logging as klog",
+   "token": "logging",
+   "site_kind": "import",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging",
+      "distribution": "iryo-kernel",
+      "kind": "module",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "FileImports の正例。標準ライブラリ logging と同名だがパッケージ内のモジュール",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 6,
+   "col": 19
+  },
+  {
+   "id": "IMP-007",
+   "category": "IMP",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "from iryo.data.repository import MemoryStore",
+   "token": "repository",
+   "site_kind": "import",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.repository",
+      "distribution": "iryo-data",
+      "kind": "module",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "TYPE_CHECKING の中の import。記録は resolved だが実行されないので FileImports には入らない",
+   "occurrence": 1,
+   "entry": null,
+   "line": 18,
+   "col": 19
+  },
+  {
+   "id": "IMP-008",
+   "category": "IMP",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "make_repo().count()",
+   "token": "make_repo",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.factory.make_repo",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/factory.py",
+      "module": "iryo.data.factory",
+      "qualname": "make_repo",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "iryo.data の __init__ による再エクスポート",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 80,
+   "col": 23
+  },
+  {
+   "id": "INH-001",
+   "category": "INH",
+   "file": "iryo-domain/src/iryo/domain/roles.py",
+   "snippet": "return [\"診察\"] + super().duty()",
+   "token": "duty",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.roles.Staff.duty",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/roles.py",
+      "module": "iryo.domain.roles",
+      "qualname": "Staff.duty",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.domain.roles.Nurse.duty",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/roles.py",
+      "module": "iryo.domain.roles",
+      "qualname": "Nurse.duty",
+      "line": 12
+     }
+    ]
+   },
+   "why": "Doctor の静的な MRO では super() の次は Staff。ChiefResident(Doctor, Nurse) の実体からは MRO の次が Nurse になり、実行時は Nurse.duty も走る (文書化された別解)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 8,
+   "col": 32
+  },
+  {
+   "id": "INH-002",
+   "category": "INH",
+   "file": "iryo-domain/src/iryo/domain/entity.py",
+   "snippet": "return \"患者 \" + super().describe()",
+   "token": "describe",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Entity.describe",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Entity.describe",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "MRO (Patient, AuditMixin, Entity) で AuditMixin は describe を持たないので Entity.describe",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 26,
+   "col": 31
+  },
+  {
+   "id": "INH-003",
+   "category": "INH",
+   "file": "iryo-domain/src/iryo/domain/entity.py",
+   "snippet": "class Patient(AuditMixin, Entity):",
+   "token": "Entity",
+   "site_kind": "base",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Entity",
+      "distribution": "iryo-domain",
+      "kind": "class",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Entity",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "基底クラスの site。ClassInherits とサブクラス索引の元になる",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 20,
+   "col": 26
+  },
+  {
+   "id": "INH-004",
+   "category": "INH",
+   "file": "iryo-domain/src/iryo/domain/entity.py",
+   "snippet": "return note + \":\" + self.save()",
+   "token": "save",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Entity.save",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Entity.save",
+      "line": 8
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "ミックスインがホストのメソッドを self で呼ぶ。AuditMixin を混ぜるクラスは Patient と Inpatient だけで、どちらも save を Entity から得る (閉世界)。v1 の規則では答えられない (spec §5.5 later)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 17,
+   "col": 33
+  },
+  {
+   "id": "INH-005",
+   "category": "INH",
+   "file": "iryo-data/src/iryo/data/records.py",
+   "snippet": "class PatientRecord(Entity):",
+   "token": "Entity",
+   "site_kind": "base",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Entity",
+      "distribution": "iryo-domain",
+      "kind": "class",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Entity",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "配布物をまたぐ継承 (iryo-data から iryo-domain)。ID は repo とパスで決まり、配布物は列",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 4,
+   "col": 20
+  },
+  {
+   "id": "INH-006",
+   "category": "INH",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "Inpatient().touch()",
+   "token": "touch",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Entity.touch",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Entity.touch",
+      "line": 11
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "祖父母クラスのメソッド",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 58,
+   "col": 20
+  },
+  {
+   "id": "INH-007",
+   "category": "INH",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "patient.audit(\"初診\")",
+   "token": "audit",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.AuditMixin.audit",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "AuditMixin.audit",
+      "line": 16
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "ミックスインのメソッド",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 59,
+   "col": 16
+  },
+  {
+   "id": "INH-008",
+   "category": "INH",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "Inpatient().describe()",
+   "token": "describe",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Inpatient.describe",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Inpatient.describe",
+      "line": 49
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "上書きしたメソッド",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 60,
+   "col": 20
+  },
+  {
+   "id": "INH-009",
+   "category": "INH",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "str(ChiefResident().duty())",
+   "token": "duty",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.roles.Doctor.duty",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/roles.py",
+      "module": "iryo.domain.roles",
+      "qualname": "Doctor.duty",
+      "line": 7
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "菱形継承 ChiefResident(Doctor, Nurse) の MRO で最初に見つかるのは Doctor.duty",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 61,
+   "col": 28
+  },
+  {
+   "id": "INH-010",
+   "category": "INH",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "Patient.create().family",
+   "token": "create",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.create",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.create",
+      "line": 29
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "クラス経由の classmethod",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 63,
+   "col": 16
+  },
+  {
+   "id": "INH-011",
+   "category": "INH",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "Patient.normalize(\"  山田 \")",
+   "token": "normalize",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.normalize",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.normalize",
+      "line": 33
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "staticmethod",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 64,
+   "col": 16
+  },
+  {
+   "id": "INH-012",
+   "category": "INH",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "greeting = \"𠮷田様 \" + patient.describe()",
+   "token": "describe",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.describe",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.describe",
+      "line": 25
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "サロゲートペア (𠮷) の後ろのトークン。UTF-16 の列は文字数より 1 多い",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 53,
+   "col": 33
+  },
+  {
+   "id": "INH-013",
+   "category": "INH",
+   "file": "patient-portal/src/iryo/portal/handlers.py",
+   "snippet": "class AuditedHandler(socketserver.BaseRequestHandler, AccessLogMixin):",
+   "token": "BaseRequestHandler",
+   "site_kind": "base",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "stdlib"
+    }
+   },
+   "why": "標準ライブラリのクラスを基底に持つ。ClassInherits は作らない",
+   "occurrence": 1,
+   "entry": "patient-portal-demo",
+   "line": 13,
+   "col": 34
+  },
+  {
+   "id": "PKG-001",
+   "category": "PKG",
+   "file": "iryo-pharmacy/iryo_pharmacy/dose.py",
+   "snippet": "return ensure_positive(weight_kg) * mg_per_kg",
+   "token": "ensure_positive",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.guard.ensure_positive",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/guard.py",
+      "module": "iryo.kernel.guard",
+      "qualname": "ensure_positive",
+      "line": 7
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "平置きパッケージ iryo_pharmacy (setup.cfg) から PEP 420 名前空間 iryo.kernel への呼び出し",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 6,
+   "col": 15
+  },
+  {
+   "id": "PKG-002",
+   "category": "PKG",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "snippet": "colorsys.rgb_to_hls(0.2, 0.4, 0.4)",
+   "token": "rgb_to_hls",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "colorsys.rgb_to_hls",
+      "distribution": "iryo-legacy-claims",
+      "kind": "method",
+      "file": "iryo-legacy-claims/colorsys.py",
+      "module": "colorsys",
+      "qualname": "rgb_to_hls",
+      "line": 1
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "G4: 標準ライブラリと同名のトップレベルモジュール colorsys がリポジトリにある。ソースから動かすか site-packages から動かすかで変わる",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 52,
+   "col": 17
+  },
+  {
+   "id": "PKG-003",
+   "category": "PKG",
+   "file": "reception-desk/src/iryo/reception/badge.py",
+   "snippet": "return badge_text(name)",
+   "token": "badge_text",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.labels.badge_text",
+      "distribution": "iryo-scheduling",
+      "kind": "method",
+      "file": "iryo-scheduling/src/iryo/labels/__init__.py",
+      "module": "iryo.labels",
+      "qualname": "badge_text",
+      "line": 1
+     },
+     {
+      "fq": "iryo.labels.badge_text",
+      "distribution": "iryo-reporting",
+      "kind": "method",
+      "file": "iryo-reporting/src/iryo/labels/__init__.py",
+      "module": "iryo.labels",
+      "qualname": "badge_text",
+      "line": 1
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "G5: 通常パッケージ iryo.labels を依存先の二つの配布物が持つ。どちらが読まれるかはパス順で決まる",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 5,
+   "col": 11
+  },
+  {
+   "id": "TWIN-001",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/pharmacy_flow.py",
+   "snippet": "house_log.log(\"処方箋受領\")",
+   "token": "log",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.log",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.log",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "TWIN-002 と引数まで同じ呼び出し。受け手の型だけが区別する",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 11,
+   "col": 14
+  },
+  {
+   "id": "TWIN-002",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/pharmacy_flow.py",
+   "snippet": "dispense_log.log(\"処方箋受領\")",
+   "token": "log",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_pharmacy.logger.Logger.log",
+      "distribution": "iryo-pharmacy",
+      "kind": "method",
+      "file": "iryo-pharmacy/iryo_pharmacy/logger.py",
+      "module": "iryo_pharmacy.logger",
+      "qualname": "Logger.log",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "薬局の同名クラス Logger。オーバーロードではなく別配布物の別宣言",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 13,
+   "col": 17
+  },
+  {
+   "id": "TWIN-003",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/pharmacy_flow.py",
+   "snippet": "rx.validate(\"Rp) アモキシシリン 250mg\")",
+   "token": "validate",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_pharmacy.validator.Validator.validate",
+      "distribution": "iryo-pharmacy",
+      "kind": "method",
+      "file": "iryo-pharmacy/iryo_pharmacy/validator.py",
+      "module": "iryo_pharmacy.validator",
+      "qualname": "Validator.validate",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "処方箋の Validator (薬局)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 19,
+   "col": 15
+  },
+  {
+   "id": "TWIN-004",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/pharmacy_flow.py",
+   "snippet": "insurance.validate(\"H12345678\")",
+   "token": "validate",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.validator.Validator.validate",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/validator.py",
+      "module": "iryo.billing.validator",
+      "qualname": "Validator.validate",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "別名 InsuranceValidator で import した会計の Validator",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 20,
+   "col": 22
+  },
+  {
+   "id": "TWIN-005",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/pharmacy_flow.py",
+   "snippet": "dose.calculate(30, 10)",
+   "token": "calculate",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_pharmacy.dose.DoseCalculator.calculate",
+      "distribution": "iryo-pharmacy",
+      "kind": "method",
+      "file": "iryo-pharmacy/iryo_pharmacy/dose.py",
+      "module": "iryo_pharmacy.dose",
+      "qualname": "DoseCalculator.calculate",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "TWIN-006 と同じ名前と引数だが乗算の用量計算",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 21,
+   "col": 17
+  },
+  {
+   "id": "TWIN-006",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/pharmacy_flow.py",
+   "snippet": "fee.calculate(30, 10)",
+   "token": "calculate",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.fee.FeeCalculator.calculate",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/fee.py",
+      "module": "iryo.billing.fee",
+      "qualname": "FeeCalculator.calculate",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "会計の FeeCalculator.calculate。@overload の宣言は実装に畳み込まれる",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 22,
+   "col": 16
+  },
+  {
+   "id": "TWIN-007",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "current.format(total.yen())",
+   "token": "format",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.text.ReceiptFormatter.format",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/text.py",
+      "module": "iryo.billing.text",
+      "qualname": "ReceiptFormatter.format",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "ReceiptFormatter 三兄弟の一つ目 (会計)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 25,
+   "col": 20
+  },
+  {
+   "id": "TWIN-008",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "legacy.format(total.yen())",
+   "token": "format",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "rezept.text.ReceiptFormatter.format",
+      "distribution": "iryo-legacy-claims",
+      "kind": "method",
+      "file": "iryo-legacy-claims/rezept/text.py",
+      "module": "rezept.text",
+      "qualname": "ReceiptFormatter.format",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "三兄弟の二つ目。setup.py の旧パッケージ rezept",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 25,
+   "col": 48
+  },
+  {
+   "id": "TWIN-009",
+   "category": "TWIN",
+   "file": "reception-desk/src/iryo/reception/flows/accounting.py",
+   "snippet": "interop.format(total.yen())",
+   "token": "format",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.interop.text.ReceiptFormatter.format",
+      "distribution": "iryo-interop",
+      "kind": "method",
+      "file": "iryo-interop/src/iryo/interop/text.py",
+      "module": "iryo.interop.text",
+      "qualname": "ReceiptFormatter.format",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "三兄弟の三つ目 (外部連携)",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 25,
+   "col": 77
+  },
+  {
+   "id": "TYP-001",
+   "category": "TYP",
+   "file": "iryo-data/src/iryo/data/repository.py",
+   "snippet": "self.logger.log(\"検索 \" + str(key))",
+   "token": "log",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.log",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.log",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "__init__ で代入した属性 self.logger の型 Logger から解決する",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 26,
+   "col": 20
+  },
+  {
+   "id": "TYP-002",
+   "category": "TYP",
+   "file": "iryo-scheduling/src/iryo/scheduling/service.py",
+   "snippet": "return self.config.validate()",
+   "token": "validate",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.scheduling.service.BookingConfig.validate",
+      "distribution": "iryo-scheduling",
+      "kind": "method",
+      "file": "iryo-scheduling/src/iryo/scheduling/service.py",
+      "module": "iryo.scheduling.service",
+      "qualname": "BookingConfig.validate",
+      "line": 8
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "@property の戻り値型 BookingConfig から解決する",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 23,
+   "col": 27
+  },
+  {
+   "id": "TYP-003",
+   "category": "TYP",
+   "file": "iryo-scheduling/src/iryo/scheduling/jobs.py",
+   "snippet": "slots = await fetch_schedule(day)",
+   "token": "fetch_schedule",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.scheduling.jobs.fetch_schedule",
+      "distribution": "iryo-scheduling",
+      "kind": "method",
+      "file": "iryo-scheduling/src/iryo/scheduling/jobs.py",
+      "module": "iryo.scheduling.jobs",
+      "qualname": "fetch_schedule",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "await される async 関数。呼び出しはコルーチンを作り、本体は await で走る",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 10,
+   "col": 18
+  },
+  {
+   "id": "TYP-004",
+   "category": "TYP",
+   "file": "iryo-reporting/src/iryo/reporting/karte.py",
+   "snippet": "return sink.write(text)",
+   "token": "write",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.reporting.karte.AuditLog.write",
+      "distribution": "iryo-reporting",
+      "kind": "method",
+      "file": "iryo-reporting/src/iryo/reporting/karte.py",
+      "module": "iryo.reporting.karte",
+      "qualname": "AuditLog.write",
+      "line": 12
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "G2: リポジトリ内の AuditLog.write と標準ライブラリの io.StringIO.write が混在 (mixed)。候補はリポジトリ内のものだけ",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 22,
+   "col": 16
+  },
+  {
+   "id": "TYP-005",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "make_repo_untyped().find(3)",
+   "token": "find",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.repository.SqlPatientRepository.find",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "SqlPatientRepository.find",
+      "line": 25
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "注釈のないファクトリでも return 文から戻り値の型が推論できる",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 79,
+   "col": 43
+  },
+  {
+   "id": "TYP-006",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "return either.find(key)",
+   "token": "find",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "iryo.data.repository.SqlPatientRepository.find",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "SqlPatientRepository.find",
+      "line": 25
+     },
+     {
+      "fq": "iryo.data.repository.MemoryStore.find",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "MemoryStore.find",
+      "line": 46
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "G1: 受け手が Union",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 17,
+   "col": 18
+  },
+  {
+   "id": "TYP-007",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "return source.ping()",
+   "token": "ping",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.repository.SqlPatientRepository.ping",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "SqlPatientRepository.ping",
+      "line": 33
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "isinstance による絞り込み",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 22,
+   "col": 22
+  },
+  {
+   "id": "TYP-008",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "logger.log(text)",
+   "token": "log",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.log",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.log",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "Optional の is not None 絞り込み",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 28,
+   "col": 15
+  },
+  {
+   "id": "TYP-009",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "cache.get().describe()",
+   "token": "describe",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.describe",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.describe",
+      "line": 25
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "ジェネリッククラス ChartCache[Patient] の get が Patient を返す",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 54,
+   "col": 20
+  },
+  {
+   "id": "TYP-010",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "first_of([Inpatient()]).describe()",
+   "token": "describe",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.domain.entity.Inpatient.describe",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Inpatient.describe",
+      "line": 49
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "PEP 695 のジェネリック関数",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 56,
+   "col": 32
+  },
+  {
+   "id": "TYP-011",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "stack.push(\"カルテ\")",
+   "token": "push",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.cache.Stack.push",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/cache.py",
+      "module": "iryo.data.cache",
+      "qualname": "Stack.push",
+      "line": 25
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "PEP 695 のジェネリッククラス",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 47,
+   "col": 10
+  },
+  {
+   "id": "TYP-012",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "return store.count()",
+   "token": "count",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.data.repository.Repository.count",
+      "distribution": "iryo-data",
+      "kind": "method",
+      "file": "iryo-data/src/iryo/data/repository.py",
+      "module": "iryo.data.repository",
+      "qualname": "Repository.count",
+      "line": 16
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "受け手は Union だが、二つの型は同じ継承メソッド Repository.count に行き着く。A1 の受け手の Union 検査は曖昧にしない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 34,
+   "col": 17
+  },
+  {
+   "id": "TYP-013",
+   "category": "TYP",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "journal.log(text)",
+   "token": "log",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.log",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.log",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "受け手は Logger | None。None を除くと型は一つなので A1 の検査は働かない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 38,
+   "col": 12
+  },
+  {
+   "id": "UNR-001",
+   "category": "UNR",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "return entity.describe()",
+   "token": "describe",
+   "site_kind": "call",
+   "expect": {
+    "status": "unresolved",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [
+     {
+      "fq": "iryo.domain.entity.Patient.describe",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Patient.describe",
+      "line": 25
+     },
+     {
+      "fq": "iryo.domain.entity.Inpatient.describe",
+      "distribution": "iryo-domain",
+      "kind": "method",
+      "file": "iryo-domain/src/iryo/domain/entity.py",
+      "module": "iryo.domain.entity",
+      "qualname": "Inpatient.describe",
+      "line": 49
+     }
+    ]
+   },
+   "why": "注釈のない引数。静的な答えはない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 41,
+   "col": 18
+  },
+  {
+   "id": "UNR-002",
+   "category": "UNR",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "snippet": "results.append(str(Patient.full_name))",
+   "token": "full_name",
+   "site_kind": "attribute_get",
+   "expect": {
+    "status": "unresolved",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "クラス経由のプロパティ参照は H1 を満たさない。getter は実行されない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 83,
+   "col": 31
+  },
+  {
+   "id": "UNR-003",
+   "category": "UNR",
+   "file": "reception-desk/src/iryo/reception/flows/report_flow.py",
+   "snippet": "alias = ChartCache[int]",
+   "token": "[",
+   "site_kind": "subscript",
+   "expect": {
+    "status": "unresolved",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "クラスオブジェクトの添字は __class_getitem__ (H1 不成立)。__getitem__ は実行されない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 50,
+   "col": 22
+  },
+  {
+   "id": "XPR-001",
+   "category": "XPR",
+   "file": "reception-desk/src/iryo/reception/flows/daily_close.py",
+   "snippet": "ledger = Logger()",
+   "token": "Logger",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.__init__",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.__init__",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-101 と 1 文字違わない行。このファイルの import では共通基盤 Logger で、R1 が __init__ に解決する",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 7,
+   "col": 13
+  },
+  {
+   "id": "XPR-002",
+   "category": "XPR",
+   "file": "reception-desk/src/iryo/reception/flows/daily_close.py",
+   "snippet": "ledger.log(\"日次点検\")",
+   "token": "log",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.kernel.logging.Logger.log",
+      "distribution": "iryo-kernel",
+      "kind": "method",
+      "file": "iryo-kernel/src/iryo/kernel/logging.py",
+      "module": "iryo.kernel.logging",
+      "qualname": "Logger.log",
+      "line": 10
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-102 と同じ行。共通基盤 Logger.log",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 8,
+   "col": 11
+  },
+  {
+   "id": "XPR-003",
+   "category": "XPR",
+   "file": "reception-desk/src/iryo/reception/flows/daily_close.py",
+   "snippet": "check = Validator()",
+   "token": "Validator",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.validator.Validator",
+      "distribution": "iryo-billing",
+      "kind": "class",
+      "file": "iryo-billing/src/iryo/billing/validator.py",
+      "module": "iryo.billing.validator",
+      "qualname": "Validator",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "会計 Validator は __init__ を持たない。クラスに解決し MethodCalls を作らない",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 10,
+   "col": 12
+  },
+  {
+   "id": "XPR-004",
+   "category": "XPR",
+   "file": "reception-desk/src/iryo/reception/flows/daily_close.py",
+   "snippet": "check.validate(\"H12345678\")",
+   "token": "validate",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.validator.Validator.validate",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/validator.py",
+      "module": "iryo.billing.validator",
+      "qualname": "Validator.validate",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "実行結果も分かれる: こちらは True、XPR-104 は False",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 11,
+   "col": 38
+  },
+  {
+   "id": "XPR-005",
+   "category": "XPR",
+   "file": "reception-desk/src/iryo/reception/flows/daily_close.py",
+   "snippet": "yen = PointMath.to_yen(15)",
+   "token": "to_yen",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.billing.pointmath.PointMath.to_yen",
+      "distribution": "iryo-billing",
+      "kind": "method",
+      "file": "iryo-billing/src/iryo/billing/pointmath.py",
+      "module": "iryo.billing.pointmath",
+      "qualname": "PointMath.to_yen",
+      "line": 3
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "150 円。XPR-105 は同じ行で 162 円",
+   "occurrence": 1,
+   "entry": "reception-desk-demo",
+   "line": 12,
+   "col": 20
+  },
+  {
+   "id": "XPR-101",
+   "category": "XPR",
+   "file": "admin-console/src/iryo/admin/daily_batch.py",
+   "snippet": "ledger = Logger()",
+   "token": "Logger",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_pharmacy.logger.Logger",
+      "distribution": "iryo-pharmacy",
+      "kind": "class",
+      "file": "iryo-pharmacy/iryo_pharmacy/logger.py",
+      "module": "iryo_pharmacy.logger",
+      "qualname": "Logger",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-001 と同じ行。import だけが薬局の Logger に変える。薬局 Logger は __init__ を持たない",
+   "occurrence": 1,
+   "entry": "admin-console-demo",
+   "line": 6,
+   "col": 13
+  },
+  {
+   "id": "XPR-102",
+   "category": "XPR",
+   "file": "admin-console/src/iryo/admin/daily_batch.py",
+   "snippet": "ledger.log(\"日次点検\")",
+   "token": "log",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_pharmacy.logger.Logger.log",
+      "distribution": "iryo-pharmacy",
+      "kind": "method",
+      "file": "iryo-pharmacy/iryo_pharmacy/logger.py",
+      "module": "iryo_pharmacy.logger",
+      "qualname": "Logger.log",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-002 と同じ行。薬局 Logger.log",
+   "occurrence": 1,
+   "entry": "admin-console-demo",
+   "line": 7,
+   "col": 11
+  },
+  {
+   "id": "XPR-103",
+   "category": "XPR",
+   "file": "admin-console/src/iryo/admin/daily_batch.py",
+   "snippet": "check = Validator()",
+   "token": "Validator",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_pharmacy.validator.Validator",
+      "distribution": "iryo-pharmacy",
+      "kind": "class",
+      "file": "iryo-pharmacy/iryo_pharmacy/validator.py",
+      "module": "iryo_pharmacy.validator",
+      "qualname": "Validator",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-003 と同じ行。薬局 Validator",
+   "occurrence": 1,
+   "entry": "admin-console-demo",
+   "line": 9,
+   "col": 12
+  },
+  {
+   "id": "XPR-104",
+   "category": "XPR",
+   "file": "admin-console/src/iryo/admin/daily_batch.py",
+   "snippet": "check.validate(\"H12345678\")",
+   "token": "validate",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_pharmacy.validator.Validator.validate",
+      "distribution": "iryo-pharmacy",
+      "kind": "method",
+      "file": "iryo-pharmacy/iryo_pharmacy/validator.py",
+      "module": "iryo_pharmacy.validator",
+      "qualname": "Validator.validate",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-004 と同じ行。処方箋の様式判定なので False",
+   "occurrence": 1,
+   "entry": "admin-console-demo",
+   "line": 10,
+   "col": 38
+  },
+  {
+   "id": "XPR-105",
+   "category": "XPR",
+   "file": "admin-console/src/iryo/admin/daily_batch.py",
+   "snippet": "yen = PointMath.to_yen(15)",
+   "token": "to_yen",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo_pharmacy.pointmath.PointMath.to_yen",
+      "distribution": "iryo-pharmacy",
+      "kind": "method",
+      "file": "iryo-pharmacy/iryo_pharmacy/pointmath.py",
+      "module": "iryo_pharmacy.pointmath",
+      "qualname": "PointMath.to_yen",
+      "line": 6
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-005 と同じ行。院内レートで 162 円",
+   "occurrence": 1,
+   "entry": "admin-console-demo",
+   "line": 11,
+   "col": 20
+  },
+  {
+   "id": "XPR-201",
+   "category": "XPR",
+   "file": "reception-desk/scripts/close_day.py",
+   "snippet": "print(format_total(1200))",
+   "token": "format_total",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "receipt_lines.format_total",
+      "distribution": "reception-desk",
+      "kind": "method",
+      "file": "reception-desk/scripts/receipt_lines.py",
+      "module": "receipt_lines",
+      "qualname": "format_total",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "スクリプトのディレクトリが sys.path[0]。隣の receipt_lines を読む (XPR-202 とファイルごと同一)",
+   "occurrence": 1,
+   "entry": "reception-close-day",
+   "line": 5,
+   "col": 10
+  },
+  {
+   "id": "XPR-202",
+   "category": "XPR",
+   "file": "admin-console/scripts/close_day.py",
+   "snippet": "print(format_total(1200))",
+   "token": "format_total",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "receipt_lines.format_total",
+      "distribution": "admin-console",
+      "kind": "method",
+      "file": "admin-console/scripts/receipt_lines.py",
+      "module": "receipt_lines",
+      "qualname": "format_total",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-201 とファイルごと同一。スクリプトのディレクトリが違うので隣の receipt_lines も違う",
+   "occurrence": 1,
+   "entry": "admin-close-day",
+   "line": 5,
+   "col": 10
+  },
+  {
+   "id": "XPR-203",
+   "category": "XPR",
+   "file": "admin-console/src/iryo/admin/badge.py",
+   "snippet": "return badge_text(name)",
+   "token": "badge_text",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.labels.badge_text",
+      "distribution": "iryo-reporting",
+      "kind": "method",
+      "file": "iryo-reporting/src/iryo/labels/__init__.py",
+      "module": "iryo.labels",
+      "qualname": "badge_text",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-204 とファイルごと同一。管理コンソールの依存は iryo-reporting だけが iryo.labels を持つ",
+   "occurrence": 1,
+   "entry": "admin-console-demo",
+   "line": 5,
+   "col": 11
+  },
+  {
+   "id": "XPR-204",
+   "category": "XPR",
+   "file": "patient-portal/src/iryo/portal/badge.py",
+   "snippet": "return badge_text(name)",
+   "token": "badge_text",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "iryo.labels.badge_text",
+      "distribution": "iryo-scheduling",
+      "kind": "method",
+      "file": "iryo-scheduling/src/iryo/labels/__init__.py",
+      "module": "iryo.labels",
+      "qualname": "badge_text",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "XPR-203 とファイルごと同一。患者ポータルの依存では iryo-scheduling だけが iryo.labels を持つ",
+   "occurrence": 1,
+   "entry": "patient-portal-demo",
+   "line": 5,
+   "col": 11
+  }
+ ],
+ "decl_pins": [
+  {
+   "fq": "iryo.kernel.logging.Logger",
+   "kind": "class",
+   "file": "iryo-kernel/src/iryo/kernel/logging.py",
+   "module": "iryo.kernel.logging",
+   "qualname": "Logger",
+   "line": 4
+  },
+  {
+   "fq": "iryo.kernel.logging.Logger.__init__",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/logging.py",
+   "module": "iryo.kernel.logging",
+   "qualname": "Logger.__init__",
+   "line": 5
+  },
+  {
+   "fq": "iryo.kernel.logging.Logger.log",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/logging.py",
+   "module": "iryo.kernel.logging",
+   "qualname": "Logger.log",
+   "line": 10
+  },
+  {
+   "fq": "iryo.kernel.logging.Logger.lines",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/logging.py",
+   "module": "iryo.kernel.logging",
+   "qualname": "Logger.lines",
+   "line": 16
+  },
+  {
+   "fq": "iryo.kernel.guard.require",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/guard.py",
+   "module": "iryo.kernel.guard",
+   "qualname": "require",
+   "line": 1
+  },
+  {
+   "fq": "iryo.kernel.notify.Notifier.send",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/notify.py",
+   "module": "iryo.kernel.notify",
+   "qualname": "Notifier.send",
+   "line": 7
+  },
+  {
+   "fq": "iryo.kernel.notify.MailNotifier.send",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/notify.py",
+   "module": "iryo.kernel.notify",
+   "qualname": "MailNotifier.send",
+   "line": 14
+  },
+  {
+   "fq": "iryo.kernel.policy.PaymentPolicy.fee",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/policy.py",
+   "module": "iryo.kernel.policy",
+   "qualname": "PaymentPolicy.fee",
+   "line": 5
+  },
+  {
+   "fq": "iryo.kernel.policy.UrgentPolicy.fee",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/policy.py",
+   "module": "iryo.kernel.policy",
+   "qualname": "UrgentPolicy.fee",
+   "line": 17
+  },
+  {
+   "fq": "iryo.kernel.tracing.traced",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/tracing.py",
+   "module": "iryo.kernel.tracing",
+   "qualname": "traced",
+   "line": 8
+  },
+  {
+   "fq": "iryo.kernel.tracing.traced.<locals>.wrapper",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/tracing.py",
+   "module": "iryo.kernel.tracing",
+   "qualname": "traced.<locals>.wrapper",
+   "line": 10
+  },
+  {
+   "fq": "iryo.kernel.tracing.retry.<locals>.decorate.<locals>.wrapper",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/tracing.py",
+   "module": "iryo.kernel.tracing",
+   "qualname": "retry.<locals>.decorate.<locals>.wrapper",
+   "line": 24
+  },
+  {
+   "fq": "iryo.kernel.tracing.AuditStep.__call__",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/tracing.py",
+   "module": "iryo.kernel.tracing",
+   "qualname": "AuditStep.__call__",
+   "line": 42
+  },
+  {
+   "fq": "iryo.kernel.compat.<module>",
+   "kind": "class",
+   "file": "iryo-kernel/src/iryo/kernel/compat.py",
+   "module": "iryo.kernel.compat",
+   "qualname": "<module>",
+   "line": 1
+  },
+  {
+   "fq": "iryo.kernel._pure.PathIndex.walk",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/_pure.py",
+   "module": "iryo.kernel._pure",
+   "qualname": "PathIndex.walk",
+   "line": 16
+  },
+  {
+   "fq": "iryo.kernel._accel.PathIndex.walk",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/_accel.py",
+   "module": "iryo.kernel._accel",
+   "qualname": "PathIndex.walk",
+   "line": 18
+  },
+  {
+   "fq": "iryo.kernel.osenv.describe_process",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/osenv.py",
+   "module": "iryo.kernel.osenv",
+   "qualname": "describe_process",
+   "line": 22
+  },
+  {
+   "fq": "iryo.kernel.registry.PluginMeta.__call__",
+   "kind": "method",
+   "file": "iryo-kernel/src/iryo/kernel/registry.py",
+   "module": "iryo.kernel.registry",
+   "qualname": "PluginMeta.__call__",
+   "line": 7
+  },
+  {
+   "fq": "iryo.domain.entity.Patient.full_name{get}",
+   "kind": "method",
+   "file": "iryo-domain/src/iryo/domain/entity.py",
+   "module": "iryo.domain.entity",
+   "qualname": "Patient.full_name{get}",
+   "line": 37
+  },
+  {
+   "fq": "iryo.domain.entity.Patient.full_name{set}",
+   "kind": "method",
+   "file": "iryo-domain/src/iryo/domain/entity.py",
+   "module": "iryo.domain.entity",
+   "qualname": "Patient.full_name{set}",
+   "line": 41
+  },
+  {
+   "fq": "iryo.domain.entity.Patient.create",
+   "kind": "method",
+   "file": "iryo-domain/src/iryo/domain/entity.py",
+   "module": "iryo.domain.entity",
+   "qualname": "Patient.create",
+   "line": 29
+  },
+  {
+   "fq": "iryo.domain.roles.ChiefResident",
+   "kind": "class",
+   "file": "iryo-domain/src/iryo/domain/roles.py",
+   "module": "iryo.domain.roles",
+   "qualname": "ChiefResident",
+   "line": 16
+  },
+  {
+   "fq": "iryo.domain.money.Money",
+   "kind": "class",
+   "file": "iryo-domain/src/iryo/domain/money.py",
+   "module": "iryo.domain.money",
+   "qualname": "Money",
+   "line": 7
+  },
+  {
+   "fq": "iryo.domain.money.Money.__add__",
+   "kind": "method",
+   "file": "iryo-domain/src/iryo/domain/money.py",
+   "module": "iryo.domain.money",
+   "qualname": "Money.__add__",
+   "line": 10
+  },
+  {
+   "fq": "iryo.domain.documents.Document.__new__",
+   "kind": "method",
+   "file": "iryo-domain/src/iryo/domain/documents.py",
+   "module": "iryo.domain.documents",
+   "qualname": "Document.__new__",
+   "line": 5
+  },
+  {
+   "fq": "iryo.domain.visit.VisitStatus.label",
+   "kind": "method",
+   "file": "iryo-domain/src/iryo/domain/visit.py",
+   "module": "iryo.domain.visit",
+   "qualname": "VisitStatus.label",
+   "line": 10
+  },
+  {
+   "fq": "iryo.domain.visit.VitalSign",
+   "kind": "class",
+   "file": "iryo-domain/src/iryo/domain/visit.py",
+   "module": "iryo.domain.visit",
+   "qualname": "VitalSign",
+   "line": 14
+  },
+  {
+   "fq": "iryo.data.repository.Repository",
+   "kind": "class",
+   "file": "iryo-data/src/iryo/data/repository.py",
+   "module": "iryo.data.repository",
+   "qualname": "Repository",
+   "line": 9
+  },
+  {
+   "fq": "iryo.data.repository.Repository.find",
+   "kind": "method",
+   "file": "iryo-data/src/iryo/data/repository.py",
+   "module": "iryo.data.repository",
+   "qualname": "Repository.find",
+   "line": 11
+  },
+  {
+   "fq": "iryo.data.repository.Repository.save",
+   "kind": "method",
+   "file": "iryo-data/src/iryo/data/repository.py",
+   "module": "iryo.data.repository",
+   "qualname": "Repository.save",
+   "line": 13
+  },
+  {
+   "fq": "iryo.data.repository.SqlPatientRepository.find",
+   "kind": "method",
+   "file": "iryo-data/src/iryo/data/repository.py",
+   "module": "iryo.data.repository",
+   "qualname": "SqlPatientRepository.find",
+   "line": 25
+  },
+  {
+   "fq": "iryo.data.repository.ReadOnlyRepository",
+   "kind": "class",
+   "file": "iryo-data/src/iryo/data/repository.py",
+   "module": "iryo.data.repository",
+   "qualname": "ReadOnlyRepository",
+   "line": 37
+  },
+  {
+   "fq": "iryo.data.repository.MemoryStore.find",
+   "kind": "method",
+   "file": "iryo-data/src/iryo/data/repository.py",
+   "module": "iryo.data.repository",
+   "qualname": "MemoryStore.find",
+   "line": 46
+  },
+  {
+   "fq": "iryo.data.cache.ChartCache.__getitem__",
+   "kind": "method",
+   "file": "iryo-data/src/iryo/data/cache.py",
+   "module": "iryo.data.cache",
+   "qualname": "ChartCache.__getitem__",
+   "line": 14
+  },
+  {
+   "fq": "iryo.data.cache.Stack.push",
+   "kind": "method",
+   "file": "iryo-data/src/iryo/data/cache.py",
+   "module": "iryo.data.cache",
+   "qualname": "Stack.push",
+   "line": 25
+  },
+  {
+   "fq": "iryo.data.cache.first_of",
+   "kind": "method",
+   "file": "iryo-data/src/iryo/data/cache.py",
+   "module": "iryo.data.cache",
+   "qualname": "first_of",
+   "line": 32
+  },
+  {
+   "fq": "iryo.data.factory.make_repo_untyped",
+   "kind": "method",
+   "file": "iryo-data/src/iryo/data/factory.py",
+   "module": "iryo.data.factory",
+   "qualname": "make_repo_untyped",
+   "line": 12
+  },
+  {
+   "fq": "iryo.billing.fee.FeeCalculator.calculate",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/fee.py",
+   "module": "iryo.billing.fee",
+   "qualname": "FeeCalculator.calculate",
+   "line": 14
+  },
+  {
+   "fq": "iryo.billing.fee.FeeCalculator.__call__",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/fee.py",
+   "module": "iryo.billing.fee",
+   "qualname": "FeeCalculator.__call__",
+   "line": 17
+  },
+  {
+   "fq": "iryo.billing.fee.FeeCalculator.scaled",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/fee.py",
+   "module": "iryo.billing.fee",
+   "qualname": "FeeCalculator.scaled",
+   "line": 21
+  },
+  {
+   "fq": "iryo.billing.fee.round_total",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/fee.py",
+   "module": "iryo.billing.fee",
+   "qualname": "round_total",
+   "line": 41
+  },
+  {
+   "fq": "iryo.billing.fee.render_amount",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/fee.py",
+   "module": "iryo.billing.fee",
+   "qualname": "render_amount",
+   "line": 51
+  },
+  {
+   "fq": "iryo.billing.validator.Validator.validate",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/validator.py",
+   "module": "iryo.billing.validator",
+   "qualname": "Validator.validate",
+   "line": 2
+  },
+  {
+   "fq": "iryo.billing.pointmath.PointMath.to_yen",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/pointmath.py",
+   "module": "iryo.billing.pointmath",
+   "qualname": "PointMath.to_yen",
+   "line": 3
+  },
+  {
+   "fq": "iryo.billing.text.ReceiptFormatter.format",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/text.py",
+   "module": "iryo.billing.text",
+   "qualname": "ReceiptFormatter.format",
+   "line": 2
+  },
+  {
+   "fq": "iryo.billing.points.BonusPoints.__radd__",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/points.py",
+   "module": "iryo.billing.points",
+   "qualname": "BonusPoints.__radd__",
+   "line": 17
+  },
+  {
+   "fq": "iryo.billing.points.CoverageSet.__contains__",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/points.py",
+   "module": "iryo.billing.points",
+   "qualname": "CoverageSet.__contains__",
+   "line": 54
+  },
+  {
+   "fq": "iryo.billing.session.BillingSession.__exit__",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/session.py",
+   "module": "iryo.billing.session",
+   "qualname": "BillingSession.__exit__",
+   "line": 14
+  },
+  {
+   "fq": "iryo.billing.session.checkout_scope",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/session.py",
+   "module": "iryo.billing.session",
+   "qualname": "checkout_scope",
+   "line": 22
+  },
+  {
+   "fq": "iryo.billing.dispatch.handle_card",
+   "kind": "method",
+   "file": "iryo-billing/src/iryo/billing/dispatch.py",
+   "module": "iryo.billing.dispatch",
+   "qualname": "handle_card",
+   "line": 5
+  },
+  {
+   "fq": "iryo_pharmacy.<module>",
+   "kind": "class",
+   "file": "iryo-pharmacy/iryo_pharmacy/__init__.py",
+   "module": "iryo_pharmacy",
+   "qualname": "<module>",
+   "line": 1
+  },
+  {
+   "fq": "iryo_pharmacy.logger.Logger.log",
+   "kind": "method",
+   "file": "iryo-pharmacy/iryo_pharmacy/logger.py",
+   "module": "iryo_pharmacy.logger",
+   "qualname": "Logger.log",
+   "line": 4
+  },
+  {
+   "fq": "iryo_pharmacy.validator.Validator.validate",
+   "kind": "method",
+   "file": "iryo-pharmacy/iryo_pharmacy/validator.py",
+   "module": "iryo_pharmacy.validator",
+   "qualname": "Validator.validate",
+   "line": 2
+  },
+  {
+   "fq": "iryo_pharmacy.pointmath.PointMath.to_yen",
+   "kind": "method",
+   "file": "iryo-pharmacy/iryo_pharmacy/pointmath.py",
+   "module": "iryo_pharmacy.pointmath",
+   "qualname": "PointMath.to_yen",
+   "line": 6
+  },
+  {
+   "fq": "iryo_pharmacy.dose.DoseCalculator.calculate",
+   "kind": "method",
+   "file": "iryo-pharmacy/iryo_pharmacy/dose.py",
+   "module": "iryo_pharmacy.dose",
+   "qualname": "DoseCalculator.calculate",
+   "line": 5
+  },
+  {
+   "fq": "iryo.scheduling.book.AppointmentBook.reserve",
+   "kind": "method",
+   "file": "iryo-scheduling/src/iryo/scheduling/book.py",
+   "module": "iryo.scheduling.book",
+   "qualname": "AppointmentBook.reserve",
+   "line": 11
+  },
+  {
+   "fq": "iryo.scheduling.sms.SmsNotifier.send",
+   "kind": "method",
+   "file": "iryo-scheduling/src/iryo/scheduling/sms.py",
+   "module": "iryo.scheduling.sms",
+   "qualname": "SmsNotifier.send",
+   "line": 5
+  },
+  {
+   "fq": "iryo.scheduling.service.BookingService.config{get}",
+   "kind": "method",
+   "file": "iryo-scheduling/src/iryo/scheduling/service.py",
+   "module": "iryo.scheduling.service",
+   "qualname": "BookingService.config{get}",
+   "line": 18
+  },
+  {
+   "fq": "iryo.scheduling.jobs.fetch_schedule",
+   "kind": "method",
+   "file": "iryo-scheduling/src/iryo/scheduling/jobs.py",
+   "module": "iryo.scheduling.jobs",
+   "qualname": "fetch_schedule",
+   "line": 4
+  },
+  {
+   "fq": "iryo.labels.badge_text",
+   "kind": "method",
+   "file": "iryo-scheduling/src/iryo/labels/__init__.py",
+   "module": "iryo.labels",
+   "qualname": "badge_text",
+   "line": 1
+  },
+  {
+   "fq": "iryo.labels.badge_text",
+   "kind": "method",
+   "file": "iryo-reporting/src/iryo/labels/__init__.py",
+   "module": "iryo.labels",
+   "qualname": "badge_text",
+   "line": 1
+  },
+  {
+   "fq": "iryo.reporting.vitals.VitalSequence.filter",
+   "kind": "method",
+   "file": "iryo-reporting/src/iryo/reporting/vitals.py",
+   "module": "iryo.reporting.vitals",
+   "qualname": "VitalSequence.filter",
+   "line": 12
+  },
+  {
+   "fq": "iryo.reporting.karte.AuditLog.write",
+   "kind": "method",
+   "file": "iryo-reporting/src/iryo/reporting/karte.py",
+   "module": "iryo.reporting.karte",
+   "qualname": "AuditLog.write",
+   "line": 12
+  },
+  {
+   "fq": "rezept.pointtable.PointTable.calculate",
+   "kind": "method",
+   "file": "iryo-legacy-claims/rezept/pointtable.py",
+   "module": "rezept.pointtable",
+   "qualname": "PointTable.calculate",
+   "line": 2
+  },
+  {
+   "fq": "rezept.text.ReceiptFormatter.format",
+   "kind": "method",
+   "file": "iryo-legacy-claims/rezept/text.py",
+   "module": "rezept.text",
+   "qualname": "ReceiptFormatter.format",
+   "line": 2
+  },
+  {
+   "fq": "rezept.codes.lookup",
+   "kind": "method",
+   "file": "iryo-legacy-claims/rezept/codes.py",
+   "module": "rezept.codes",
+   "qualname": "lookup",
+   "line": 4
+  },
+  {
+   "fq": "colorsys.rgb_to_hls",
+   "kind": "method",
+   "file": "iryo-legacy-claims/colorsys.py",
+   "module": "colorsys",
+   "qualname": "rgb_to_hls",
+   "line": 1
+  },
+  {
+   "fq": "iryo.interop.exporters.Exporter.export",
+   "kind": "method",
+   "file": "iryo-interop/src/iryo/interop/exporters.py",
+   "module": "iryo.interop.exporters",
+   "qualname": "Exporter.export",
+   "line": 6
+  },
+  {
+   "fq": "iryo.interop.exporters.XmlExporter.export",
+   "kind": "method",
+   "file": "iryo-interop/src/iryo/interop/exporters.py",
+   "module": "iryo.interop.exporters",
+   "qualname": "XmlExporter.export",
+   "line": 18
+  },
+  {
+   "fq": "iryo.interop.text.ReceiptFormatter.format",
+   "kind": "method",
+   "file": "iryo-interop/src/iryo/interop/text.py",
+   "module": "iryo.interop.text",
+   "qualname": "ReceiptFormatter.format",
+   "line": 2
+  },
+  {
+   "fq": "iryo.reception.helpers.today_label",
+   "kind": "method",
+   "file": "reception-desk/src/iryo/reception/helpers.py",
+   "module": "iryo.reception.helpers",
+   "qualname": "today_label",
+   "line": 5
+  },
+  {
+   "fq": "iryo.reception.flows.dispatch_flow.make_adder.<locals>.add",
+   "kind": "method",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "module": "iryo.reception.flows.dispatch_flow",
+   "qualname": "make_adder.<locals>.add",
+   "line": 14
+  },
+  {
+   "fq": "iryo.reception.flows.dispatch_flow.run.<locals>.<lambda@39>",
+   "kind": "method",
+   "file": "reception-desk/src/iryo/reception/flows/dispatch_flow.py",
+   "module": "iryo.reception.flows.dispatch_flow",
+   "qualname": "run.<locals>.<lambda@39>",
+   "line": 39
+  },
+  {
+   "fq": "iryo.reception.flows.daily_close.run",
+   "kind": "method",
+   "file": "reception-desk/src/iryo/reception/flows/daily_close.py",
+   "module": "iryo.reception.flows.daily_close",
+   "qualname": "run",
+   "line": 5
+  },
+  {
+   "fq": "iryo.reception.flows.check_in.describe_any",
+   "kind": "method",
+   "file": "reception-desk/src/iryo/reception/flows/check_in.py",
+   "module": "iryo.reception.flows.check_in",
+   "qualname": "describe_any",
+   "line": 40
+  },
+  {
+   "fq": "iryo.reception.flows.maintenance.<module>",
+   "kind": "method",
+   "file": "reception-desk/src/iryo/reception/flows/maintenance.py",
+   "module": "iryo.reception.flows.maintenance",
+   "qualname": "<module>",
+   "line": 1
+  },
+  {
+   "fq": "iryo.reception.desk.main",
+   "kind": "method",
+   "file": "reception-desk/src/iryo/reception/desk.py",
+   "module": "iryo.reception.desk",
+   "qualname": "main",
+   "line": 33
+  },
+  {
+   "fq": "receipt_lines.format_total",
+   "kind": "method",
+   "file": "reception-desk/scripts/receipt_lines.py",
+   "module": "receipt_lines",
+   "qualname": "format_total",
+   "line": 1
+  },
+  {
+   "fq": "iryo.admin.daily_batch.run",
+   "kind": "method",
+   "file": "admin-console/src/iryo/admin/daily_batch.py",
+   "module": "iryo.admin.daily_batch",
+   "qualname": "run",
+   "line": 4
+  },
+  {
+   "fq": "iryo.admin.digest.TimedPartial",
+   "kind": "class",
+   "file": "admin-console/src/iryo/admin/digest.py",
+   "module": "iryo.admin.digest",
+   "qualname": "TimedPartial",
+   "line": 11
+  },
+  {
+   "fq": "receipt_lines.format_total",
+   "kind": "method",
+   "file": "admin-console/scripts/receipt_lines.py",
+   "module": "receipt_lines",
+   "qualname": "format_total",
+   "line": 1
+  },
+  {
+   "fq": "iryo.portal.handlers.AccessLogMixin.__init__",
+   "kind": "method",
+   "file": "patient-portal/src/iryo/portal/handlers.py",
+   "module": "iryo.portal.handlers",
+   "qualname": "AccessLogMixin.__init__",
+   "line": 5
+  },
+  {
+   "fq": "iryo.portal.handlers.PortalHandler",
+   "kind": "class",
+   "file": "patient-portal/src/iryo/portal/handlers.py",
+   "module": "iryo.portal.handlers",
+   "qualname": "PortalHandler",
+   "line": 18
+  },
+  {
+   "fq": "iryo.portal.handlers.PortalError.__init__",
+   "kind": "method",
+   "file": "patient-portal/src/iryo/portal/handlers.py",
+   "module": "iryo.portal.handlers",
+   "qualname": "PortalError.__init__",
+   "line": 24
+  },
+  {
+   "fq": "iryo.portal.server.PortalRequestHandler.do_GET",
+   "kind": "method",
+   "file": "patient-portal/src/iryo/portal/server.py",
+   "module": "iryo.portal.server",
+   "qualname": "PortalRequestHandler.do_GET",
+   "line": 15
+  }
+ ],
+ "cross_repo_edges": [],
+ "xpr_pairs": [
+  {
+   "kind": "line",
+   "cases": [
+    "XPR-001",
+    "XPR-101"
+   ]
+  },
+  {
+   "kind": "line",
+   "cases": [
+    "XPR-002",
+    "XPR-102"
+   ]
+  },
+  {
+   "kind": "line",
+   "cases": [
+    "XPR-003",
+    "XPR-103"
+   ]
+  },
+  {
+   "kind": "line",
+   "cases": [
+    "XPR-004",
+    "XPR-104"
+   ]
+  },
+  {
+   "kind": "line",
+   "cases": [
+    "XPR-005",
+    "XPR-105"
+   ]
+  },
+  {
+   "kind": "file",
+   "files": [
+    "reception-desk/scripts/close_day.py",
+    "admin-console/scripts/close_day.py"
+   ]
+  },
+  {
+   "kind": "file",
+   "files": [
+    "admin-console/src/iryo/admin/badge.py",
+    "patient-portal/src/iryo/portal/badge.py",
+    "reception-desk/src/iryo/reception/badge.py"
+   ]
+  }
+ ]
+}

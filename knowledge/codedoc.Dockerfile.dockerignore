@@ -1,0 +1,4 @@
+.venv
+**/__pycache__
+output_docs_pipeline
+webapp/frontend/node_modules

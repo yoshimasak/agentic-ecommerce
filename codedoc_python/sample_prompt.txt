@@ -1,0 +1,8 @@
+fee.py と pointmath.py では、どちらを変更したときの影響が大きい？
+Repository を継承するクラスは？
+iryo-billing/src/iryo/billing/fee.py は何をするファイルですか？
+循環依存はあるか？
+FeeCalculator のメソッド一覧
+FeeCalculator.calculate を呼んでいるのはどこ？
+iryo-billing の関数を、別の配布物から呼んでいるのはどこ？
+shared リポジトリの関数を呼んでいる、ほかのリポジトリのメソッドは？

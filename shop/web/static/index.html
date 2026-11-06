@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cymbal Store — Modern Apparel &amp; Everyday Essentials</title>
+  <meta name="description" content="Cymbal Store | Modern Apparel &amp; Everyday Essentials. 上質な素材と洗練されたシルエットの日常着。">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:,">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#products">商品一覧へ移動</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-row header-row--top">
+      <a class="brand" href="/" aria-label="Cymbal Store トップ">
+        <span class="brand__name">Cymbal Store</span>
+        <span class="brand__tagline">Modern Apparel &amp; Everyday Essentials</span>
+      </a>
+
+      <div class="header-tools">
+        <label class="search">
+          <span class="visually-hidden">商品名・素材で検索</span>
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input type="search" id="search-input" placeholder="商品名・素材で検索" autocomplete="off">
+        </label>
+
+        <div class="member" id="member">
+          <label class="member__select-wrap">
+            <span class="visually-hidden">会員を切り替える</span>
+            <select id="member-select" aria-label="会員を切り替える"></select>
+          </label>
+          <div class="member__meta">
+            <span class="tier-badge" id="member-tier">—</span>
+            <span class="member__points"><strong id="member-points">0</strong> pt</span>
+          </div>
+        </div>
+
+        <button type="button" class="icon-button" id="orders-button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l1 4H5z"></path><path d="M5 7v14h14V7"></path><path d="M9 11h6M9 15h4"></path></svg>
+          <span class="icon-button__label">注文履歴</span>
+        </button>
+
+        <button type="button" class="icon-button icon-button--cart" id="cart-button" aria-haspopup="dialog" aria-label="カートを開く">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+          <span class="icon-button__label">カート</span>
+          <span class="cart-badge" id="cart-badge" hidden>0</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="category-nav" aria-label="カテゴリ">
+      <ul id="category-nav">
+        <li><button type="button" class="category-nav__item is-active" data-category="all">All</button></li>
+        <li><button type="button" class="category-nav__item" data-category="outerwear">Outerwear</button></li>
+        <li><button type="button" class="category-nav__item" data-category="tops">Tops</button></li>
+        <li><button type="button" class="category-nav__item" data-category="bottoms">Bottoms</button></li>
+        <li><button type="button" class="category-nav__item" data-category="accessories">Accessories</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero__eyebrow">Autumn / Winter Collection</p>
+      <h1 class="hero__title" id="hero-title">The Quiet Wardrobe</h1>
+      <p class="hero__lead">上質な素材と、時間をかけて磨いたシルエット。<br>日常に静かに寄り添う、長く着られる定番を。</p>
+    </section>
+
+    <section class="promo" aria-label="クーポンのお知らせ">
+      <ul class="promo__list">
+        <li><span class="promo__code">AUTUMN10</span><span class="promo__text">オータムコレクション 10% OFF</span></li>
+        <li><span class="promo__code">VIP20</span><span class="promo__text">VIP メンバー限定 20% OFF</span></li>
+        <li><span class="promo__code">BUNDLE30</span><span class="promo__text">2 点以上まとめ買い 30% OFF</span></li>
+        <li class="promo__note">税抜 ¥30,000 以上で送料無料</li>
+      </ul>
+    </section>
+
+    <section class="catalog" id="products" aria-labelledby="catalog-title">
+      <div class="catalog__head">
+        <h2 class="catalog__title" id="catalog-title">All Items</h2>
+        <p class="catalog__count" id="catalog-count"></p>
+      </div>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      <p class="catalog__empty" id="catalog-empty" hidden>該当する商品が見つかりませんでした。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p class="site-footer__brand">Cymbal Store</p>
+      <p class="site-footer__copy">© Cymbal Store. デモ用のアパレル EC サイトです。実際の決済・配送は行われません。</p>
+    </div>
+    <button type="button" class="demo-fab" id="demo-fab" hidden aria-label="デモ操作パネルを開く" title="デモ操作パネル">⚡</button>
+  </footer>
+
+  <!-- オーバーレイ（ドロワー・モーダル共通） -->
+  <div class="overlay" id="overlay" hidden></div>
+
+  <!-- カート＆チェックアウト ドロワー -->
+  <aside class="drawer drawer--right" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true">
+    <div class="drawer__head">
+      <h2 class="drawer__title" id="cart-title">ショッピングバッグ</h2>
+      <button type="button" class="close-button" data-close="cart-drawer" aria-label="閉じる">×</button>
+    </div>
+
+    <div class="drawer__body" id="cart-body">
+      <p class="cart-empty" id="cart-empty">バッグに商品はありません。</p>
+      <ul class="cart-lines" id="cart-lines"></ul>
+
+      <section class="checkout" id="checkout" hidden>
+        <div class="field">
+          <label class="field__label" for="coupon-input">クーポンコード</label>
+          <div class="field__row">
+            <input type="text" id="coupon-input" placeholder="例: AUTUMN10" autocomplete="off" maxlength="32" spellcheck="false">
+            <button type="button" class="button button--ghost" id="coupon-apply">適用</button>
+          </div>
+          <div class="chips" id="coupon-chips">
+            <button type="button" class="chip" data-coupon="AUTUMN10">AUTUMN10</button>
+            <button type="button" class="chip" data-coupon="VIP20">VIP20</button>
+            <button type="button" class="chip" data-coupon="BUNDLE30">BUNDLE30</button>
+          </div>
+          <p class="field__hint" id="coupon-status"></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="points-input">ポイント利用 <span class="field__sub">（保有 <span id="points-available">0</span> pt）</span></label>
+          <div class="field__row field__row--points">
+            <input type="range" id="points-range" min="0" max="0" step="100" value="0">
+            <input type="number" id="points-input" min="0" max="0" step="100" value="0" inputmode="numeric">
+            <span class="field__unit">pt</span>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend class="field__label">お支払い方法</legend>
+          <div class="pay-options" id="pay-options">
+            <label class="pay-option"><input type="radio" name="payment" value="credit_card" checked><span>クレジットカード</span><small>VISA •••• 4242</small></label>
+            <label class="pay-option"><input type="radio" name="payment" value="apple_pay"><span>Apple Pay</span><small>•••• 4242</small></label>
+            <label class="pay-option"><input type="radio" name="payment" value="paypay"><span>PayPay</span><small>残高払い</small></label>
+          </div>
+        </fieldset>
+
+        <div class="field field--address">
+          <span class="field__label">お届け先</span>
+          <p class="address" id="shipping-address">東京都渋谷区神宮前 X-X-X（自宅）</p>
+        </div>
+
+        <div class="summary" id="summary" aria-live="polite">
+          <dl class="summary__list">
+            <div class="summary__row"><dt>小計</dt><dd id="sum-subtotal">—</dd></div>
+            <div class="summary__row summary__row--discount" id="row-coupon" hidden><dt id="sum-coupon-label">クーポン割引</dt><dd id="sum-coupon">—</dd></div>
+            <div class="summary__row summary__row--discount" id="row-points" hidden><dt>ポイント利用</dt><dd id="sum-points">—</dd></div>
+            <div class="summary__row"><dt>送料</dt><dd id="sum-shipping">—</dd></div>
+            <div class="summary__row"><dt>消費税</dt><dd id="sum-tax">—</dd></div>
+            <div class="summary__row summary__row--total"><dt>合計</dt><dd id="sum-total">—</dd></div>
+          </dl>
+          <p class="summary__earn">獲得予定ポイント <strong id="sum-earn">—</strong> pt</p>
+          <p class="summary__error" id="quote-error" role="alert" hidden></p>
+          <p class="summary__pending" id="quote-pending" hidden>金額を計算しています…</p>
+        </div>
+
+        <button type="button" class="button button--primary button--block" id="place-order" disabled>注文を確定する</button>
+      </section>
+
+      <section class="order-done" id="order-done" hidden aria-live="polite">
+        <div class="order-done__status" id="order-done-status">
+          <span class="spinner" id="order-spinner" aria-hidden="true"></span>
+          <span class="order-done__status-text" id="order-status-text">決済を処理しています…</span>
+        </div>
+        <h3 class="order-done__title">ご注文を受け付けました</h3>
+        <dl class="order-done__list">
+          <div><dt>注文番号</dt><dd id="done-order-id">—</dd></div>
+          <div><dt>合計</dt><dd id="done-total">—</dd></div>
+          <div><dt>獲得予定ポイント</dt><dd id="done-earn">—</dd></div>
+        </dl>
+        <p class="order-done__note" id="order-done-note"></p>
+        <button type="button" class="button button--ghost button--block" id="order-done-close">買い物を続ける</button>
+      </section>
+    </div>
+  </aside>
+
+  <!-- 注文履歴モーダル -->
+  <section class="modal" id="orders-modal" role="dialog" aria-modal="true" aria-labelledby="orders-title" aria-hidden="true">
+    <div class="modal__panel">
+      <div class="drawer__head">
+        <h2 class="drawer__title" id="orders-title">注文履歴</h2>
+        <button type="button" class="close-button" data-close="orders-modal" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal__body" id="orders-body">
+        <p class="muted" id="orders-empty" hidden>まだご注文はありません。</p>
+        <ul class="orders" id="orders-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Drawer（プレゼンター操作） -->
+  <aside class="drawer drawer--left drawer--demo" id="demo-drawer" role="dialog" aria-modal="true" aria-labelledby="demo-title" aria-hidden="true">
+    <div class="drawer__head">
+      <h2 class="drawer__title" id="demo-title">Demo Control</h2>
+      <button type="button" class="close-button" data-close="demo-drawer" aria-label="閉じる">×</button>
+    </div>
+    <div class="drawer__body">
+      <p class="demo__lead">インシデントシナリオを注入し、バースト注文で実トラフィックを発生させます。</p>
+      <section class="demo__section">
+        <h3 class="demo__heading">シナリオ</h3>
+        <div class="demo-scenarios" id="demo-scenarios"></div>
+      </section>
+      <section class="demo__section">
+        <h3 class="demo__heading">実行状況</h3>
+        <div class="demo-job" id="demo-job"><p class="muted">まだ実行していません。</p></div>
+      </section>
+      <section class="demo__section">
+        <div class="demo__heading-row">
+          <h3 class="demo__heading">フォルト設定</h3>
+          <button type="button" class="button button--ghost button--small" id="faults-reload">再読込</button>
+        </div>
+        <form class="faults" id="faults-form">
+          <label class="switch"><input type="checkbox" name="coupon_bug_enabled"><span class="switch__track"></span><span class="switch__label">coupon_bug_enabled<small>クーポン計算で 500（Scenario 1）</small></span></label>
+          <label class="switch"><input type="checkbox" name="bypass_idempotency_lock"><span class="switch__track"></span><span class="switch__label">bypass_idempotency_lock<small>べき等性ロック無視 → 二重決済（Scenario 2）</small></span></label>
+          <label class="switch"><input type="checkbox" name="silent_loyalty_bug"><span class="switch__track"></span><span class="switch__label">silent_loyalty_bug<small>VIP の獲得ポイントが無言で 0（Scenario 3）</small></span></label>
+          <label class="faults__number"><span class="switch__label">payment_latency_ms<small>決済ワーカーに注入する遅延（Scenario 2）</small></span><input type="number" name="payment_latency_ms" min="0" max="120000" step="500" value="0" inputmode="numeric"></label>
+          <div class="faults__actions">
+            <button type="submit" class="button button--primary button--small" id="faults-save">保存</button>
+            <button type="button" class="button button--ghost button--small" id="faults-reset">すべてリセット</button>
+          </div>
+          <p class="field__hint" id="faults-status"></p>
+        </form>
+      </section>
+    </div>
+  </aside>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

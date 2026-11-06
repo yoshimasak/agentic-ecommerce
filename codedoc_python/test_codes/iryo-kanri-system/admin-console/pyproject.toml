@@ -1,0 +1,16 @@
+[project]
+name = "admin-console"
+version = "1.0.0"
+description = "医療管理システム 管理コンソール"
+requires-python = ">=3.12"
+dependencies = ["iryo-kernel", "iryo-domain", "iryo-billing", "iryo-pharmacy", "iryo-reporting"]
+
+[project.scripts]
+iryo-admin = "iryo.admin.console:main"
+
+[build-system]
+requires = ["flit_core>=3.12,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.flit.module]
+name = "iryo.admin"

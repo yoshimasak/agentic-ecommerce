@@ -1,0 +1,162 @@
+{
+  "summary_ja": "PR #7 のデプロイ後、shop-worker のログ整形で例外が発生し、チャット応答の一部が 5xx になっています。",
+  "since": "2026-11-02T09:30:12Z",
+  "judgments": {
+    "impact": {
+      "kind": "customer_impact",
+      "affected_conversations": 12,
+      "retries_absorbed": 3,
+      "faq_fallbacks": 0,
+      "duplicate_replies": 0,
+      "explanation_ja": "再試行でも同じ例外が出るため、12 件の会話で応答が返っていません。3 件は再試行で応答できました。"
+    },
+    "trend": {
+      "kind": "ongoing",
+      "first_seen": "2026-11-02T09:28:40Z",
+      "still_happening": true,
+      "explanation_ja": "デプロイ直後から同じ例外が 1 分あたり数件続いています。"
+    },
+    "repro": {
+      "replayed": true,
+      "checkpoint": {
+        "thread_id": "conv-1",
+        "checkpoint_ns": "",
+        "checkpoint_id": "1ef9a",
+        "node": "",
+        "summary_ja": "リプレイを始めたチェックポイントです。"
+      },
+      "result_ja": "リプレイで同じ例外を再現できました。",
+      "effort_ja": "チェックポイントからリプレイすれば、数分で再現できます。"
+    }
+  },
+  "hypotheses": [
+    {
+      "rank": 1,
+      "title_ja": "PR #7 のログ整形の変更による回帰",
+      "confidence": 0.9,
+      "kind": "deploy_regression",
+      "lg_node": "brain/answer",
+      "caused_by_pr": 7,
+      "caused_by_commit": "0123456789abcdef0123456789abcdef01234567",
+      "error_signature": "TypeError: Object of type bytes is not JSON serializable",
+      "explanation_ja": "PR #7 で _JsonFormatter.format が追加フィールドをそのまま JSON にするようになり、bytes の値で例外になります。例外はデプロイ直後から始まっています。"
+    },
+    {
+      "rank": 2,
+      "title_ja": "Cloud Tasks の再試行による負荷の増加",
+      "confidence": 0.2,
+      "kind": "cloud_tasks_retry",
+      "lg_node": "",
+      "caused_by_pr": null,
+      "caused_by_commit": null,
+      "error_signature": "",
+      "explanation_ja": "再試行は増えていますが、例外の結果であり原因ではないと考えます。"
+    }
+  ],
+  "evidence": {
+    "alerts": [
+      {
+        "alert_key": "cloud_monitoring:0.abc123",
+        "summary_ja": "shop-worker の 5xx の割合がしきい値を超えました。"
+      }
+    ],
+    "slos": [
+      {
+        "service": "shop-worker",
+        "slo_id": "availability",
+        "summary_ja": "可用性 SLO のエラーバジェットを消費しています。"
+      }
+    ],
+    "logs": [
+      {
+        "insert_id": "abc123",
+        "timestamp": "2026-11-02T09:31:05.123456Z",
+        "summary_ja": "回答ノードのログ出力で TypeError が発生しています。"
+      }
+    ],
+    "traces": [
+      {
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "observation_name": "shop-turn",
+        "summary_ja": "ターンが例外で終わっています。"
+      }
+    ],
+    "checkpoints": [
+      {
+        "thread_id": "conv-1",
+        "checkpoint_ns": "brain:7c1e",
+        "checkpoint_id": "1ef9a",
+        "node": "brain/answer",
+        "summary_ja": "例外が起きたノードのチェックポイントです。"
+      }
+    ],
+    "code": [
+      {
+        "path": "shop/common/src/shop_common/logging.py",
+        "line": 64,
+        "sha": "0123456789abcdef0123456789abcdef01234567",
+        "qualname": "_JsonFormatter.format",
+        "graph_path": "",
+        "role": "cause",
+        "summary_ja": "追加フィールドを JSON にする処理です。"
+      }
+    ],
+    "prs": [
+      {
+        "number": 7,
+        "summary_ja": "ログ整形を変更した PR です。"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "0123456789abcdef0123456789abcdef01234567",
+        "summary_ja": "PR #7 のマージコミットです。"
+      }
+    ],
+    "revisions": [
+      {
+        "service": "shop-worker",
+        "revision": "shop-worker-00012-abc",
+        "summary_ja": "PR #7 を含むリビジョンです。"
+      }
+    ],
+    "state_diff": null
+  },
+  "example_request_id": "7d1c2b3a4e5f60718293a4b5c6d7e8f9",
+  "execution_path": [
+    {
+      "timestamp": "2026-11-02T09:31:04.900000Z",
+      "service": "shop-api",
+      "hop_ja": "チャット要求を受け付け、Cloud Tasks に投入しました。",
+      "attempt": 1,
+      "status": "200",
+      "log": null
+    },
+    {
+      "timestamp": "2026-11-02T09:31:05.123456Z",
+      "service": "shop-worker",
+      "hop_ja": "回答ノードのログ出力で例外になりました。",
+      "attempt": 1,
+      "status": "500",
+      "log": {
+        "insert_id": "abc123",
+        "timestamp": "2026-11-02T09:31:05.123456Z",
+        "summary_ja": "回答ノードの例外です。"
+      }
+    },
+    {
+      "timestamp": "2026-11-02T09:31:35.000000Z",
+      "service": "shop-worker",
+      "hop_ja": "再試行でも同じ例外になりました。",
+      "attempt": 2,
+      "status": "500",
+      "log": null
+    }
+  ],
+  "next_checks_ja": [
+    "PR #7 の差分で _JsonFormatter.format の変更点を確認する",
+    "ロールバック後に 5xx が収まるかを確認する"
+  ],
+  "recommendation": "hotfix",
+  "recommendation_note_ja": "_JsonFormatter.format が bytes を文字列にしてから JSON にするよう直し、回帰テストを追加します。"
+}

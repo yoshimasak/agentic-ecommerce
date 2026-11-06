@@ -1,0 +1,19 @@
+[tool.poetry]
+name = "iryo-scheduling"
+version = "1.0.0"
+description = "医療管理システム 予約"
+authors = ["Iryo Kanri <dev@iryo.example>"]
+packages = [
+    { include = "iryo/scheduling", from = "src" },
+    { include = "iryo/labels", from = "src" },
+]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+iryo-kernel = { path = "../iryo-kernel", develop = true }
+iryo-domain = { path = "../iryo-domain", develop = true }
+python-dateutil = "^2.9"
+
+[build-system]
+requires = ["poetry-core>=1.9,<3"]
+build-backend = "poetry.core.masonry.api"

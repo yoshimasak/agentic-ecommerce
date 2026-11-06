@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__spanner__execute_sql",
+      "mcp__spanner__commit",
+      "mcp__spanner__update_database_schema",
+      "mcp__spanner__create_database",
+      "mcp__spanner__create_instance",
+      "mcp__spanner__update_instance"
+    ]
+  }
+}

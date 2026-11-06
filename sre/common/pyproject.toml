@@ -1,0 +1,27 @@
+[project]
+name = "sre-common"
+version = "0.1.0"
+description = "SRE Agent common library"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2",
+    "httpx==0.28.1",
+    "google-auth[requests]>=2.62.0",
+    "google-cloud-firestore==2.34.1",
+    "google-cloud-tasks==2.26.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sre_common"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

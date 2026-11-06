@@ -1,0 +1,17 @@
+[project]
+name = "iryo-data"
+version = "1.0.0"
+description = "医療管理システム データアクセス"
+requires-python = ">=3.12"
+dependencies = ["iryo-kernel", "iryo-domain"]
+
+[build-system]
+requires = ["pdm-backend>=2.4,<3"]
+build-backend = "pdm.backend"
+
+[tool.pdm]
+distribution = true
+
+[tool.pdm.build]
+package-dir = "src"
+includes = ["src/iryo"]

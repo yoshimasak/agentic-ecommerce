@@ -1,0 +1,7 @@
+[
+ {"id": "web-demo", "repo": "web", "cwd": "web", "argv": ["-m", "web_app.main"],
+  "pythonpath": ["web/src"], "sitepath": ["shared/src"],
+  "requirements": ["pyyaml==6.0.3", "six==1.17.0"]},
+ {"id": "api-demo", "repo": "api", "cwd": "api/service", "argv": ["-m", "api_service.main"],
+  "pythonpath": ["api/service/src", "api/forks/iryo-shared/src"], "sitepath": ["shared/src"]}
+]

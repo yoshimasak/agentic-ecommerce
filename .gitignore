@@ -1,0 +1,15 @@
+/architecture.png
+/problems.png
+/spikes/
+.venv/
+__pycache__/
+.pytest_cache/
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+.env
+
+# Credentials file written into the workspace by google-github-actions/auth.
+gha-creds-*.json
+/docs/superpowers/plans/

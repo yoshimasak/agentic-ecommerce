@@ -1,0 +1,13 @@
+[project]
+name = "iryo-web"
+version = "1.0.0"
+description = "医療管理システム Web 受付"
+requires-python = ">=3.12"
+dependencies = ["iryo-shared", "PyYAML>=6.0", "six>=1.16"]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/web_app", "src/textkit"]

@@ -1,0 +1,22 @@
+[
+ {"id": "reception-desk-demo", "repo": ".", "cwd": "reception-desk",
+  "argv": ["-m", "iryo.reception.desk", "--demo"],
+  "pythonpath": ["reception-desk/src", "iryo-kernel/src", "iryo-domain/src", "iryo-data/src",
+                 "iryo-billing/src", "iryo-pharmacy", "iryo-scheduling/src", "iryo-reporting/src",
+                 "iryo-legacy-claims", "iryo-interop/src"],
+  "requirements": ["pyyaml==6.0.3", "python-dateutil==2.9.0.post0", "six==1.17.0"]},
+ {"id": "admin-console-demo", "repo": ".", "cwd": "admin-console",
+  "argv": ["-m", "iryo.admin.console", "--demo"],
+  "pythonpath": ["admin-console/src", "iryo-kernel/src", "iryo-domain/src", "iryo-billing/src",
+                 "iryo-pharmacy", "iryo-reporting/src"],
+  "requirements": ["pyyaml==6.0.3", "python-dateutil==2.9.0.post0"]},
+ {"id": "patient-portal-demo", "repo": ".", "cwd": "patient-portal",
+  "argv": ["-m", "iryo.portal.server", "--demo"],
+  "pythonpath": ["patient-portal/src", "iryo-kernel/src", "iryo-domain/src", "iryo-scheduling/src",
+                 "iryo-billing/src"],
+  "requirements": ["pyyaml==6.0.3", "python-dateutil==2.9.0.post0"]},
+ {"id": "reception-close-day", "repo": ".", "cwd": "reception-desk",
+  "argv": ["scripts/close_day.py"], "pythonpath": []},
+ {"id": "admin-close-day", "repo": ".", "cwd": "admin-console",
+  "argv": ["scripts/close_day.py"], "pythonpath": []}
+]

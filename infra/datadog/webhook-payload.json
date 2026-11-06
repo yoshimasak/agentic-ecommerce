@@ -1,0 +1,1 @@
+{"schema": "sre-datadog-v1", "monitor_id": "$ALERT_ID", "cycle_key": "$ALERT_CYCLE_KEY", "transition": "$ALERT_TRANSITION", "alert_title": "$ALERT_TITLE", "event_title": "$EVENT_TITLE", "scope": "$ALERT_SCOPE", "metric": "$ALERT_METRIC", "query": "$ALERT_QUERY", "tags": "$TAGS", "date_ms": "$DATE", "link": "$LINK", "org_id": "$ORG_ID"}

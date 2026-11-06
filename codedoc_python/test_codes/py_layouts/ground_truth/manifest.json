@@ -1,0 +1,1480 @@
+{
+ "version": 1,
+ "fixture": "py_layouts",
+ "python_version": "3.12",
+ "platform": "Linux",
+ "repos": [
+  {
+   "name": "py_layouts",
+   "dir": "."
+  }
+ ],
+ "cases": [
+  {
+   "id": "CLS-001",
+   "category": "CLS",
+   "file": "consumer/src/layout_consumer/classify.py",
+   "snippet": "data = tomllib.loads('clinic = \"いりょう\"')",
+   "token": "loads",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "stdlib"
+    }
+   },
+   "why": "3.11 以降の標準ライブラリ tomllib",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 7,
+   "col": 19
+  },
+  {
+   "id": "CLS-002",
+   "category": "CLS",
+   "file": "consumer/src/layout_consumer/classify.py",
+   "snippet": "text = six.ensure_text(b\"layout\")",
+   "token": "ensure_text",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "six"
+    }
+   },
+   "why": "宣言した第三者パッケージ。スタブは typeshed の stubs/six",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 8,
+   "col": 15
+  },
+  {
+   "id": "CLS-003",
+   "category": "CLS",
+   "file": "consumer/src/layout_consumer/classify.py",
+   "snippet": "names = sorted(data)",
+   "token": "sorted",
+   "site_kind": "call",
+   "expect": {
+    "status": "builtin",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "組み込み関数",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 9,
+   "col": 12
+  },
+  {
+   "id": "CLS-004",
+   "category": "CLS",
+   "file": "pipenv-central/layout_pipenv/tasks.py",
+   "snippet": "return six.ensure_str(raw).strip()",
+   "token": "ensure_str",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "six"
+    }
+   },
+   "why": "Pipfile で宣言した第三者パッケージ",
+   "occurrence": 1,
+   "entry": "pipenv-task",
+   "line": 5,
+   "col": 15
+  },
+  {
+   "id": "CLS-005",
+   "category": "CLS",
+   "file": "consumer/src/layout_consumer/app.py",
+   "snippet": "args = parser.parse_args(argv)",
+   "token": "parse_args",
+   "site_kind": "call",
+   "expect": {
+    "status": "external",
+    "targets": [],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": [],
+    "external": {
+     "dist": "stdlib"
+    }
+   },
+   "why": "標準ライブラリ argparse のメソッド",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 10,
+   "col": 18
+  },
+  {
+   "id": "DUP-001",
+   "category": "DUP",
+   "file": "consumer/src/layout_consumer/shared.py",
+   "snippet": "fmt(9)",
+   "token": "fmt",
+   "site_kind": "call",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "sharedfmt.fmt",
+      "distribution": "layout-dup-a",
+      "kind": "method",
+      "file": "dup-a/src/sharedfmt/__init__.py",
+      "module": "sharedfmt",
+      "qualname": "fmt",
+      "line": 1
+     },
+     {
+      "fq": "sharedfmt.fmt",
+      "distribution": "layout-dup-b",
+      "kind": "method",
+      "file": "dup-b/src/sharedfmt/__init__.py",
+      "module": "sharedfmt",
+      "qualname": "fmt",
+      "line": 1
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "G5: 通常パッケージ sharedfmt を二つのユニットが持ち、両方に依存する。どちらが読まれるかはパス順",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 8,
+   "col": 46
+  },
+  {
+   "id": "DUP-002",
+   "category": "DUP",
+   "file": "consumer/src/layout_consumer/shared.py",
+   "snippet": "from sharedfmt import fmt",
+   "token": "sharedfmt",
+   "site_kind": "import",
+   "expect": {
+    "status": "ambiguous",
+    "targets": [],
+    "candidates": [
+     {
+      "fq": "sharedfmt",
+      "distribution": "layout-dup-a",
+      "kind": "module",
+      "file": "dup-a/src/sharedfmt/__init__.py",
+      "module": "sharedfmt",
+      "qualname": "",
+      "line": 1
+     },
+     {
+      "fq": "sharedfmt",
+      "distribution": "layout-dup-b",
+      "kind": "module",
+      "file": "dup-b/src/sharedfmt/__init__.py",
+      "module": "sharedfmt",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "重複したモジュールパスの import も曖昧",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 3,
+   "col": 5
+  },
+  {
+   "id": "DUP-003",
+   "category": "DUP",
+   "file": "dup-b/src/dup_b_tools/show.py",
+   "snippet": "return \"[\" + fmt(value) + \"]\"",
+   "token": "fmt",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "sharedfmt.fmt",
+      "distribution": "layout-dup-b",
+      "kind": "method",
+      "file": "dup-b/src/sharedfmt/__init__.py",
+      "module": "sharedfmt",
+      "qualname": "fmt",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "dup-b 自身から見た提供元は自分のルートだけ。同じパスでも曖昧にならない (負の対照)",
+   "occurrence": 1,
+   "entry": "dup-b-show",
+   "line": 7,
+   "col": 17
+  },
+  {
+   "id": "ENV-001",
+   "category": "ENV",
+   "file": "conda-named/src/layout_conda/core.py",
+   "snippet": "return conda_tool(5)",
+   "token": "conda_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_conda.core.conda_tool",
+      "distribution": "conda-named",
+      "kind": "method",
+      "file": "conda-named/src/layout_conda/core.py",
+      "module": "layout_conda.core",
+      "qualname": "conda_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "environment.yml だけのユニット。名前はディレクトリ名",
+   "occurrence": 1,
+   "entry": "conda-run",
+   "line": 6,
+   "col": 11
+  },
+  {
+   "id": "ENV-002",
+   "category": "ENV",
+   "file": "pixi-local/src/layout_pixi/core.py",
+   "snippet": "return pixi_tool(6)",
+   "token": "pixi_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_pixi.core.pixi_tool",
+      "distribution": "pixi-local",
+      "kind": "method",
+      "file": "pixi-local/src/layout_pixi/core.py",
+      "module": "layout_pixi.core",
+      "qualname": "pixi_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "pixi.toml のユニット",
+   "occurrence": 1,
+   "entry": "pixi-run",
+   "line": 6,
+   "col": 11
+  },
+  {
+   "id": "ENV-003",
+   "category": "ENV",
+   "file": "pdm-pep582/layout_582/core.py",
+   "snippet": "return pep582_tool(7)",
+   "token": "pep582_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_582.core.pep582_tool",
+      "distribution": "layout-pdm-pep582",
+      "kind": "method",
+      "file": "pdm-pep582/layout_582/core.py",
+      "module": "layout_582.core",
+      "qualname": "pep582_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "PDM の PEP 582 モード (distribution = false) のユニット",
+   "occurrence": 1,
+   "entry": "pep582-run",
+   "line": 6,
+   "col": 11
+  },
+  {
+   "id": "ENV-004",
+   "category": "ENV",
+   "file": "editables-app/src/layout_editables/main.py",
+   "snippet": "return [flat_tool(1), exact_tool(2), pth_tool(3)]",
+   "token": "flat_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_flat.flat_tool",
+      "distribution": "layout-cfg-flat",
+      "kind": "method",
+      "file": "cfg-flat/layout_flat/__init__.py",
+      "module": "layout_flat",
+      "qualname": "flat_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "requirements の -e パス依存。環境の MAPPING を実行せずソースから解決する",
+   "occurrence": 1,
+   "entry": "editables-run",
+   "line": 7,
+   "col": 12
+  },
+  {
+   "id": "ENV-005",
+   "category": "ENV",
+   "file": "editables-app/src/layout_editables/main.py",
+   "snippet": "return [flat_tool(1), exact_tool(2), pth_tool(3)]",
+   "token": "exact_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_exact.exact_tool",
+      "distribution": "layout-hatch-exact",
+      "kind": "method",
+      "file": "hatch-exact/src/layout_exact/__init__.py",
+      "module": "layout_exact",
+      "qualname": "exact_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "map_module 方式の編集可能インストールの元",
+   "occurrence": 1,
+   "entry": "editables-run",
+   "line": 7,
+   "col": 26
+  },
+  {
+   "id": "ENV-006",
+   "category": "ENV",
+   "file": "editables-app/src/layout_editables/main.py",
+   "snippet": "return [flat_tool(1), exact_tool(2), pth_tool(3)]",
+   "token": "pth_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_pthlib.pth_tool",
+      "distribution": "layout-pth-lib",
+      "kind": "method",
+      "file": "pth-lib/src/layout_pthlib/__init__.py",
+      "module": "layout_pthlib",
+      "qualname": "pth_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": ".pth パス行方式の編集可能インストールの元",
+   "occurrence": 1,
+   "entry": "editables-run",
+   "line": 7,
+   "col": 41
+  },
+  {
+   "id": "ENV-007",
+   "category": "ENV",
+   "file": "pipenv-central/layout_pipenv/tasks.py",
+   "snippet": "print(pipenv_task(b\" pipenv \"))",
+   "token": "pipenv_task",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_pipenv.tasks.pipenv_task",
+      "distribution": "pipenv-central",
+      "kind": "method",
+      "file": "pipenv-central/layout_pipenv/tasks.py",
+      "module": "layout_pipenv.tasks",
+      "qualname": "pipenv_task",
+      "line": 4
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "Pipfile だけのユニット。平置きパッケージがユニット直下にある",
+   "occurrence": 1,
+   "entry": "pipenv-task",
+   "line": 9,
+   "col": 10
+  },
+  {
+   "id": "LAY-001",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "str(cfg_tool(1))",
+   "token": "cfg_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_cfg.tools.cfg_tool",
+      "distribution": "layout-cfg-pkgdir",
+      "kind": "method",
+      "file": "cfg-pkgdir/lib/layout_cfg/tools.py",
+      "module": "layout_cfg.tools",
+      "qualname": "cfg_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "setup.cfg の package_dir (= lib) が import ルート。リポジトリの pyrightconfig.json の extraPaths (_decoy/shadow) は読まれない",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 17,
+   "col": 12
+  },
+  {
+   "id": "LAY-002",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "CfgFormatter().render(2)",
+   "token": "render",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_cfg.tools.CfgFormatter.render",
+      "distribution": "layout-cfg-pkgdir",
+      "kind": "method",
+      "file": "cfg-pkgdir/lib/layout_cfg/tools.py",
+      "module": "layout_cfg.tools",
+      "qualname": "CfgFormatter.render",
+      "line": 6
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "同じ import ルートのクラスのメソッド。偽物 (_decoy) にも同名クラスがある",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 18,
+   "col": 23
+  },
+  {
+   "id": "LAY-003",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "hatch_tool(\"x\")",
+   "token": "hatch_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_hatch.core.hatch_tool",
+      "distribution": "layout-hatch-sources",
+      "kind": "method",
+      "file": "hatch-sources/code/layout_hatch/core.py",
+      "module": "layout_hatch.core",
+      "qualname": "hatch_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "hatchling の packages と sources で import ルートは code",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 19,
+   "col": 8
+  },
+  {
+   "id": "LAY-004",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "poetry_tool(\"y\")",
+   "token": "poetry_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_poetry.core.poetry_tool",
+      "distribution": "layout-poetry-from",
+      "kind": "method",
+      "file": "poetry-from/pysrc/layout_poetry/core.py",
+      "module": "layout_poetry.core",
+      "qualname": "poetry_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "Poetry の packages の from (= pysrc)。__init__ の再エクスポートを経由する",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 20,
+   "col": 8
+  },
+  {
+   "id": "LAY-005",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "str(counter.bump())",
+   "token": "bump",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_pdm.core.PdmCounter.bump",
+      "distribution": "layout-pdm-pkgdir",
+      "kind": "method",
+      "file": "pdm-pkgdir/source/layout_pdm/core.py",
+      "module": "layout_pdm.core",
+      "qualname": "PdmCounter.bump",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "pdm-backend の package-dir (= source)",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 21,
+   "col": 20
+  },
+  {
+   "id": "LAY-006",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "flit_tool(\"z\")",
+   "token": "flit_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_flit.flit_tool",
+      "distribution": "layout-flit-flat",
+      "kind": "method",
+      "file": "flit-flat/layout_flit/__init__.py",
+      "module": "layout_flit",
+      "qualname": "flit_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "flit はモジュールのあるディレクトリ (ユニット直下) が import ルート",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 22,
+   "col": 8
+  },
+  {
+   "id": "LAY-007",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "str(pc_tool(1))",
+   "token": "pc_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_pc.pc_tool",
+      "distribution": "layout-poetry-central",
+      "kind": "method",
+      "file": "poetry-central/src/layout_pc/__init__.py",
+      "module": "layout_pc",
+      "qualname": "pc_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "旧式 [tool.poetry] の packages from src",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 23,
+   "col": 12
+  },
+  {
+   "id": "LAY-008",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "str(hc_tool(2))",
+   "token": "hc_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_hatch_central.hc_tool",
+      "distribution": "layout-hatch-central",
+      "kind": "method",
+      "file": "hatch-central/src/layout_hatch_central/__init__.py",
+      "module": "layout_hatch_central",
+      "qualname": "hc_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "ファイル選択の設定がない hatchling。プロジェクト名と同じパッケージが src にある",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 24,
+   "col": 12
+  },
+  {
+   "id": "LAY-009",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "flat_tool(3),",
+   "token": "flat_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_flat.flat_tool",
+      "distribution": "layout-cfg-flat",
+      "kind": "method",
+      "file": "cfg-flat/layout_flat/__init__.py",
+      "module": "layout_flat",
+      "qualname": "flat_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "setup.cfg の平置きパッケージ (import フック方式の編集可能インストールでもソースから解決する)",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 25,
+   "col": 8
+  },
+  {
+   "id": "LAY-010",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "exact_tool(4),",
+   "token": "exact_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_exact.exact_tool",
+      "distribution": "layout-hatch-exact",
+      "kind": "method",
+      "file": "hatch-exact/src/layout_exact/__init__.py",
+      "module": "layout_exact",
+      "qualname": "exact_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "dev-mode-exact の hatchling ユニット。宣言どおり src から解決する",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 26,
+   "col": 8
+  },
+  {
+   "id": "LAY-011",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "pth_tool(5),",
+   "token": "pth_tool",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_pthlib.pth_tool",
+      "distribution": "layout-pth-lib",
+      "kind": "method",
+      "file": "pth-lib/src/layout_pthlib/__init__.py",
+      "module": "layout_pthlib",
+      "qualname": "pth_tool",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "uv_build の module-name で別名のモジュール",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 27,
+   "col": 8
+  },
+  {
+   "id": "LAY-012",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "from layout_cfg.tools import CfgFormatter, cfg_tool",
+   "token": "tools",
+   "site_kind": "import",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_cfg.tools",
+      "distribution": "layout-cfg-pkgdir",
+      "kind": "module",
+      "file": "cfg-pkgdir/lib/layout_cfg/tools.py",
+      "module": "layout_cfg.tools",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "FileImports: 偽物の _decoy/shadow/layout_cfg/tools.py ではなく lib の方",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 1,
+   "col": 16
+  },
+  {
+   "id": "LAY-013",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "from layout_poetry import poetry_tool",
+   "token": "layout_poetry",
+   "site_kind": "import",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_poetry",
+      "distribution": "layout-poetry-from",
+      "kind": "module",
+      "file": "poetry-from/pysrc/layout_poetry/__init__.py",
+      "module": "layout_poetry",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "パッケージの import は __init__.py に着く",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 9,
+   "col": 5
+  },
+  {
+   "id": "LAY-014",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "CfgFormatter().render(2)",
+   "token": "CfgFormatter",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_cfg.tools.CfgFormatter",
+      "distribution": "layout-cfg-pkgdir",
+      "kind": "class",
+      "file": "cfg-pkgdir/lib/layout_cfg/tools.py",
+      "module": "layout_cfg.tools",
+      "qualname": "CfgFormatter",
+      "line": 5
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "__init__ を持たないクラスの呼び出しはクラスそのもの (R1)",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 18,
+   "col": 8
+  },
+  {
+   "id": "LAY-015",
+   "category": "LAY",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "counter = PdmCounter()",
+   "token": "PdmCounter",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_pdm.core.PdmCounter.__init__",
+      "distribution": "layout-pdm-pkgdir",
+      "kind": "method",
+      "file": "pdm-pkgdir/source/layout_pdm/core.py",
+      "module": "layout_pdm.core",
+      "qualname": "PdmCounter.__init__",
+      "line": 2
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "別の import ルートのクラスの __init__ (R1)",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 15,
+   "col": 14
+  },
+  {
+   "id": "NS-001",
+   "category": "NS",
+   "file": "consumer/src/layout_consumer/shared.py",
+   "snippet": "str(one(3))",
+   "token": "one",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layoutns.one.api.one",
+      "distribution": "layout-ns-one",
+      "kind": "method",
+      "file": "ns-one/src/layoutns/one/api.py",
+      "module": "layoutns.one.api",
+      "qualname": "one",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "PEP 420 名前空間 layoutns を二つの配布物が分けて持つ。名前空間ディレクトリは衝突しない",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 8,
+   "col": 16
+  },
+  {
+   "id": "NS-002",
+   "category": "NS",
+   "file": "consumer/src/layout_consumer/shared.py",
+   "snippet": "str(two_api.two(3))",
+   "token": "two",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layoutns.two.api.two",
+      "distribution": "layout-ns-two",
+      "kind": "method",
+      "file": "ns-two/src/layoutns/two/api.py",
+      "module": "layoutns.two.api",
+      "qualname": "two",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "もう一方の配布物のポーション",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 8,
+   "col": 37
+  },
+  {
+   "id": "NS-003",
+   "category": "NS",
+   "file": "consumer/src/layout_consumer/shared.py",
+   "snippet": "import layoutns.two.api as two_api",
+   "token": "api",
+   "site_kind": "import",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layoutns.two.api",
+      "distribution": "layout-ns-two",
+      "kind": "module",
+      "file": "ns-two/src/layoutns/two/api.py",
+      "module": "layoutns.two.api",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "名前空間をまたぐ import の site",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 1,
+   "col": 20
+  },
+  {
+   "id": "PKG-001",
+   "category": "PKG",
+   "file": "consumer/src/layout_consumer/__main__.py",
+   "snippet": "sys.exit(main(sys.argv[1:]))",
+   "token": "main",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_consumer.app.main",
+      "distribution": "layout-consumer",
+      "kind": "method",
+      "file": "consumer/src/layout_consumer/app.py",
+      "module": "layout_consumer.app",
+      "qualname": "main",
+      "line": 7
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "python -m layout_consumer の入口 __main__.py",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 5,
+   "col": 9
+  },
+  {
+   "id": "PKG-002",
+   "category": "PKG",
+   "file": "consumer/src/layout_consumer/app.py",
+   "snippet": "for line in roots.all_roots()",
+   "token": "all_roots",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_consumer.roots.all_roots",
+      "distribution": "layout-consumer",
+      "kind": "method",
+      "file": "consumer/src/layout_consumer/roots.py",
+      "module": "layout_consumer.roots",
+      "qualname": "all_roots",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "from パッケージ import モジュール で束縛したモジュール属性の呼び出し",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 12,
+   "col": 26
+  },
+  {
+   "id": "REL-001",
+   "category": "REL",
+   "file": "consumer/src/layout_consumer/nested/deep.py",
+   "snippet": "return depth.label(len(all_roots()))",
+   "token": "all_roots",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_consumer.roots.all_roots",
+      "distribution": "layout-consumer",
+      "kind": "method",
+      "file": "consumer/src/layout_consumer/roots.py",
+      "module": "layout_consumer.roots",
+      "qualname": "all_roots",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "二段の相対 import (from ..roots)",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 6,
+   "col": 27
+  },
+  {
+   "id": "REL-002",
+   "category": "REL",
+   "file": "consumer/src/layout_consumer/nested/deep.py",
+   "snippet": "return depth.label(len(all_roots()))",
+   "token": "label",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_consumer.nested.depth.label",
+      "distribution": "layout-consumer",
+      "kind": "method",
+      "file": "consumer/src/layout_consumer/nested/depth.py",
+      "module": "layout_consumer.nested.depth",
+      "qualname": "label",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "from . import depth のモジュール属性",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 6,
+   "col": 17
+  },
+  {
+   "id": "REL-003",
+   "category": "REL",
+   "file": "consumer/src/layout_consumer/nested/deep.py",
+   "snippet": "from . import depth",
+   "token": "depth",
+   "site_kind": "import",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_consumer.nested.depth",
+      "distribution": "layout-consumer",
+      "kind": "module",
+      "file": "consumer/src/layout_consumer/nested/depth.py",
+      "module": "layout_consumer.nested.depth",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "モジュール名のない from . import の site は名前ごとに置く",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 2,
+   "col": 14
+  },
+  {
+   "id": "SCR-001",
+   "category": "SCR",
+   "file": "consumer/scripts/report.py",
+   "snippet": "print(summarize(all_roots()))",
+   "token": "summarize",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "report_helpers.summarize",
+      "distribution": "layout-consumer",
+      "kind": "method",
+      "file": "consumer/scripts/report_helpers.py",
+      "module": "report_helpers",
+      "qualname": "summarize",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "スクリプトのディレクトリが sys.path[0]。隣の report_helpers を読む",
+   "occurrence": 1,
+   "entry": "consumer-report",
+   "line": 7,
+   "col": 10
+  },
+  {
+   "id": "SCR-002",
+   "category": "SCR",
+   "file": "consumer/scripts/report.py",
+   "snippet": "print(summarize(all_roots()))",
+   "token": "all_roots",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_consumer.roots.all_roots",
+      "distribution": "layout-consumer",
+      "kind": "method",
+      "file": "consumer/src/layout_consumer/roots.py",
+      "module": "layout_consumer.roots",
+      "qualname": "all_roots",
+      "line": 14
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "import ルートの外のスクリプトから自ユニットのパッケージを使う",
+   "occurrence": 1,
+   "entry": "consumer-report",
+   "line": 7,
+   "col": 20
+  },
+  {
+   "id": "SCR-003",
+   "category": "SCR",
+   "file": "consumer/tests/test_smoke.py",
+   "snippet": "assert len(shared_lines()) == 4",
+   "token": "shared_lines",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "layout_consumer.shared.shared_lines",
+      "distribution": "layout-consumer",
+      "kind": "method",
+      "file": "consumer/src/layout_consumer/shared.py",
+      "module": "layout_consumer.shared",
+      "qualname": "shared_lines",
+      "line": 7
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "tests/ のファイル (origin test) からの呼び出し",
+   "occurrence": 1,
+   "entry": "consumer-smoke",
+   "line": 5,
+   "col": 15
+  },
+  {
+   "id": "STRAY-001",
+   "category": "STRAY",
+   "file": "consumer/src/layout_consumer/shared.py",
+   "snippet": "stray_value()]",
+   "token": "stray_value",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "straypkg.core.stray_value",
+      "distribution": "layout-stray-src",
+      "kind": "method",
+      "file": "stray-src/src/straypkg/core.py",
+      "module": "straypkg.core",
+      "qualname": "stray_value",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "src の隣にある迷子ディレクトリ straypkg は import ルートではない。pyright の root 優先に注意",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 8,
+   "col": 54
+  },
+  {
+   "id": "STRAY-002",
+   "category": "STRAY",
+   "file": "consumer/src/layout_consumer/shared.py",
+   "snippet": "from straypkg.core import stray_value",
+   "token": "core",
+   "site_kind": "import",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "straypkg.core",
+      "distribution": "layout-stray-src",
+      "kind": "module",
+      "file": "stray-src/src/straypkg/core.py",
+      "module": "straypkg.core",
+      "qualname": "",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "FileImports も src 側",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 4,
+   "col": 14
+  },
+  {
+   "id": "WS-001",
+   "category": "WS",
+   "file": "uv-ws/packages/ws-alpha/src/ws_alpha/main.py",
+   "snippet": "return \"alpha:\" + str(beta_total(values))",
+   "token": "beta_total",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "ws_beta.api.beta_total",
+      "distribution": "ws-beta",
+      "kind": "method",
+      "file": "uv-ws/packages/ws-beta/src/ws_beta/api.py",
+      "module": "ws_beta.api",
+      "qualname": "beta_total",
+      "line": 1
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "uv ワークスペースのメンバー間依存 ([tool.uv.sources] workspace = true)",
+   "occurrence": 1,
+   "entry": "ws-alpha",
+   "line": 7,
+   "col": 26
+  },
+  {
+   "id": "WS-002",
+   "category": "WS",
+   "file": "consumer/src/layout_consumer/roots.py",
+   "snippet": "alpha_report([4, 5])",
+   "token": "alpha_report",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "ws_alpha.main.alpha_report",
+      "distribution": "ws-alpha",
+      "kind": "method",
+      "file": "uv-ws/packages/ws-alpha/src/ws_alpha/main.py",
+      "module": "ws_alpha.main",
+      "qualname": "alpha_report",
+      "line": 6
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "ワークスペース外のユニットからメンバーを名前で依存する",
+   "occurrence": 1,
+   "entry": "consumer-demo",
+   "line": 28,
+   "col": 8
+  },
+  {
+   "id": "WS-003",
+   "category": "WS",
+   "file": "uv-ws/packages/ws-alpha/src/ws_alpha/main.py",
+   "snippet": "print(alpha_report([1, 2, 3]))",
+   "token": "alpha_report",
+   "site_kind": "call",
+   "expect": {
+    "status": "resolved",
+    "targets": [
+     {
+      "fq": "ws_alpha.main.alpha_report",
+      "distribution": "ws-alpha",
+      "kind": "method",
+      "file": "uv-ws/packages/ws-alpha/src/ws_alpha/main.py",
+      "module": "ws_alpha.main",
+      "qualname": "alpha_report",
+      "line": 6
+     }
+    ],
+    "candidates": [],
+    "static_target": null,
+    "syntactic_target": null,
+    "runtime_targets": []
+   },
+   "why": "メンバー内の呼び出し",
+   "occurrence": 1,
+   "entry": "ws-alpha",
+   "line": 11,
+   "col": 10
+  }
+ ],
+ "decl_pins": [
+  {
+   "fq": "layout_cfg.tools.CfgFormatter",
+   "kind": "class",
+   "file": "cfg-pkgdir/lib/layout_cfg/tools.py",
+   "module": "layout_cfg.tools",
+   "qualname": "CfgFormatter",
+   "line": 5
+  },
+  {
+   "fq": "sharedfmt.fmt",
+   "kind": "method",
+   "file": "dup-a/src/sharedfmt/__init__.py",
+   "module": "sharedfmt",
+   "qualname": "fmt",
+   "line": 1
+  },
+  {
+   "fq": "sharedfmt.fmt",
+   "kind": "method",
+   "file": "dup-b/src/sharedfmt/__init__.py",
+   "module": "sharedfmt",
+   "qualname": "fmt",
+   "line": 1
+  },
+  {
+   "fq": "core.stray_value",
+   "kind": "method",
+   "file": "stray-src/straypkg/core.py",
+   "module": "core",
+   "qualname": "stray_value",
+   "line": 1
+  },
+  {
+   "fq": "layout_consumer.app.main",
+   "kind": "method",
+   "file": "consumer/src/layout_consumer/app.py",
+   "module": "layout_consumer.app",
+   "qualname": "main",
+   "line": 7
+  },
+  {
+   "fq": "layout_consumer.__main__.<module>",
+   "kind": "method",
+   "file": "consumer/src/layout_consumer/__main__.py",
+   "module": "layout_consumer.__main__",
+   "qualname": "<module>",
+   "line": 1
+  },
+  {
+   "fq": "_decoy.shadow.layout_cfg.tools.cfg_tool",
+   "kind": "method",
+   "file": "_decoy/shadow/layout_cfg/tools.py",
+   "module": "_decoy.shadow.layout_cfg.tools",
+   "qualname": "cfg_tool",
+   "line": 1
+  }
+ ],
+ "cross_repo_edges": [],
+ "xpr_pairs": []
+}

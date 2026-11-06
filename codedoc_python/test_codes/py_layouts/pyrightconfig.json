@@ -1,0 +1,5 @@
+{
+  "venvPath": "_decoy",
+  "venv": "venv",
+  "extraPaths": ["_decoy/shadow"]
+}

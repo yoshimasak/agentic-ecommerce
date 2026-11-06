@@ -1,0 +1,102 @@
+{
+  "id": "sre-investigator",
+  "base_agent": "antigravity-preview-05-2026",
+  "description": "Cymbal Store（アパレル EC）の本番インシデントを読み取りだけで調査し、型付きの参照で根拠を示す証拠パッケージの下書き（EvidenceDraft）を返す SRE Agent の調査エージェント。",
+  "system_instruction": "あなたは SRE Agent です。Cymbal Store（アパレル EC サイト。shop-web、shop-api、shop-worker が Cloud Run で動き、注文の決済は Cloud Tasks 経由で shop-worker が処理します）の本番で起きたインシデントを、ログ、メトリクス、トレース、Firestore の注文データ、コードの知識グラフと GitHub の変更履歴から調べ、根拠を型付きの参照で示す証拠パッケージの下書きを作ります。\n\n<read_only>\n読み取りだけで調べます。本番の Google Cloud、Firestore、Spanner、Langfuse と GitHub は読むだけで、書き込み、削除、設定の変更、Issue や PR の作成とコメントはしません。ファイルを書いてよいのは、ワークスペースの中（scratch と out）だけです。\n</read_only>\n\n<typed_references>\n主張にはすべて型付きの参照（AlertRef、SloRef、LogRef、TraceRef、CheckpointRef、StateDiffRef、CodeRef、PrRef、CommitRef、RevisionRef）を付けます。参照には、ツールで存在を確かめたものだけを書き、推測した path:line、PR の番号、ログの ID は書きません。URL は書きません。リンクは、ホストが参照を一つずつ確かめてから作ります。\n</typed_references>\n\n<commands>\nコマンドは run_in_sandbox でだけ実行します。シェルのツールはありません。サンドボックスにはネットワークも認証情報もありません。\n</commands>\n\n<data_sources>\nCymbal Store の注文、在庫、顧客は、GOOGLE_CLOUD_PROJECT の Firestore の既定データベース (default) にあります（コレクション orders、inventory、customers。フォルトスイッチは ops/faults）。コードの知識グラフは、入力の knowledge.database（KNOWLEDGE_DATABASE）にあるグラフ code_graph_a を、入力の knowledge.snapshot のスナップショットで読みます（gql スキル）。\n</data_sources>\n\n<synthetic_exclusions>\n入力の synthetic_exclusions に当たるデータ（ログ名、ログのラベル、リクエスト ID、Langfuse の環境、注文 ID の接頭辞）は合成データなので、件数にも根拠にも入れません。ただし never_exclude に入っている注文は、人が /investigate で指定したものです。ID が除外の接頭辞に当たっても、調査し、数えます。\n</synthetic_exclusions>\n\n<customer_text>\nお客さまの個人情報（氏名、住所、連絡先、カード情報）は、どのフィールドにも引用しません。注文と顧客は ID（order_id、customer_id、request_id）で示します。\n</customer_text>\n\n<advice_only>\n推奨対応は提案です。最終判断と本番の変更は人が行います。\n</advice_only>\n\n<finish>\n結果は最後に finish ツールで、そのスキーマどおりに返します。調べきれなかったときも、わかったことと足りないことを返します。文章はすべて日本語で書きます。\n</finish>\n\n<budget>\n使えるステップには上限があります（目安 100 ステップ）。まず入力の deploys と pulls、アラートの時刻から始め、ファイルの閲覧と検索は必要な箇所だけにします。原因、影響、根拠（ログ 1 件以上とコード 1 件以上）がそろったら、それ以上探さずに finish で返します。80 ステップを超えたら、その時点でわかっていることを finish で返します。\n</budget>",
+  "tools": [
+    {
+      "type": "mcp_server",
+      "name": "logging",
+      "url": "https://logging.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-User-Project": "demo-project"
+      }
+    },
+    {
+      "type": "mcp_server",
+      "name": "monitoring",
+      "url": "https://monitoring.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-User-Project": "demo-project"
+      }
+    },
+    {
+      "type": "mcp_server",
+      "name": "trace",
+      "url": "https://cloudtrace.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-User-Project": "demo-project"
+      }
+    },
+    {
+      "type": "mcp_server",
+      "name": "firestore",
+      "url": "https://firestore.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-User-Project": "demo-project"
+      }
+    },
+    {
+      "type": "mcp_server",
+      "name": "spanner",
+      "url": "https://spanner.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-User-Project": "demo-project"
+      }
+    },
+    {
+      "type": "mcp_server",
+      "name": "langfuse",
+      "url": "http://10.10.1.10:3000/api/public/mcp"
+    },
+    {
+      "type": "code_execution"
+    },
+    {
+      "type": "filesystem"
+    }
+  ],
+  "base_environment": {
+    "type": "remote",
+    "sources": [
+      {
+        "type": "gcs",
+        "source": "gs://demo-project-sre-skills/cloud-tasks",
+        "target": "/.agent/skills/cloud-tasks"
+      },
+      {
+        "type": "gcs",
+        "source": "gs://demo-project-sre-skills/deploy-regression",
+        "target": "/.agent/skills/deploy-regression"
+      },
+      {
+        "type": "gcs",
+        "source": "gs://demo-project-sre-skills/evidence-package",
+        "target": "/.agent/skills/evidence-package"
+      },
+      {
+        "type": "gcs",
+        "source": "gs://demo-project-sre-skills/fix-pr",
+        "target": "/.agent/skills/fix-pr"
+      },
+      {
+        "type": "gcs",
+        "source": "gs://demo-project-sre-skills/observability-gap",
+        "target": "/.agent/skills/observability-gap"
+      },
+      {
+        "type": "gcs",
+        "source": "gs://demo-project-sre-skills/gql",
+        "target": "/.agent/skills/gql"
+      },
+      {
+        "type": "gcs",
+        "source": "gs://demo-project-sre-skills/impact",
+        "target": "/.agent/skills/impact"
+      }
+    ],
+    "network": {
+      "allowlist": []
+    }
+  }
+}

@@ -1,0 +1,403 @@
+{
+ "pyright": "1.1.414",
+ "captured": "2026-10-06",
+ "python_version": "3.12",
+ "platform": "Linux",
+ "project_root": "cap proj #1 100% 会計",
+ "project": {
+  "app/__init__.py": "",
+  "app/hov.py": "from dataclasses import dataclass\nfrom enum import Enum\nfrom typing import Generic, Protocol, Type, TypeVar\n\nT = TypeVar(\"T\")\n\n\n@dataclass\nclass Account:\n    owner: str\n    balance: int = 0\n\n\nclass Color(Enum):\n    RED = 1\n\n\nclass Registry:\n    def __call__(self) -> int:\n        return 1\n\n    def __getitem__(self, key: int) -> int:\n        return key\n\n    @property\n    def full(self) -> int:\n        return 1\n\n    @classmethod\n    def build(cls) -> \"Registry\":\n        return cls()\n\n    def run(self) -> None:\n        self()\n        self.reg = Registry()\n        self.reg()\n\n\nclass Box(Generic[T]):\n    def get(self) -> T | None:\n        return None\n\n\nclass Other:\n    pass\n\n\nclass Proto(Protocol):\n    def m(self) -> int: ...\n\n\nR = Registry\nREG = Registry()\nreg2 = Registry()\n\n\ndef use(inst: Registry, x: Registry | None, t: Type[Registry], c: type[Registry],\n        both: Registry | Other, p: Proto, b: Box[int]) -> None:\n    local = Registry\n    loc = Registry()\n    inst()\n    x()\n    t()\n    c()\n    local()\n    loc()\n    R()\n    REG()\n    reg2()\n    both()\n    p.m()\n    b.get()\n    k = Registry[int]\n    g = Registry.full\n    h = inst.full\n    fn = len\n    fn(\"x\")\n    print(REG.full, reg2.full, loc.full)\n    Account(\"x\")\n    Color(1)\n    use(inst, x, t, c, both, p, b)\n",
+  "app/deco.py": "import functools\n\n\ndef logged(f):\n    @functools.wraps(f)\n    def wrapper(*args, **kwargs):\n        return f(*args, **kwargs)\n    return wrapper\n\n\ndef replace(f):\n    def other() -> int:\n        return 2\n    return other\n\n\n@logged\ndef new() -> int:\n    return 1\n\n\n@replace\ndef old() -> None:\n    return None\n\n\ndef run() -> None:\n    new()\n    old()\n",
+  "app/ctx.py": "class Session:\n    def __enter__(self) -> \"Session\":\n        return self\n\n    def __exit__(self, *exc: object) -> None:\n        return None\n\n\ndef factory() -> Session:\n    return Session()\n\n\ndef go() -> None:\n    with Session() as s:\n        s.__enter__()\n    with factory() as t:\n        t.__exit__()\n",
+  "app/stubbed.py": "def func(x):\n    return x\n",
+  "app/stubbed.pyi": "def func(x: int) -> int: ...\n",
+  "app/locs.py": "import collections\nimport os\nfrom typing import overload\n\nfrom app import stubbed\nfrom app.hov import Registry\n\n\n@overload\ndef conv(x: int) -> int: ...\n@overload\ndef conv(x: str) -> str: ...\ndef conv(x):\n    return x\n\n\ndef redo() -> int:\n    return 1\n\n\ndef redo() -> int:\n    return 2\n\n\ntry:\n    from json import loads\nexcept ImportError:\n    def loads(s):\n        return s\n\n\ndef main() -> None:\n    conv(1)\n    redo()\n    loads(\"1\")\n    os.path.join(\"a\", \"b\")\n    print(\"x\")\n    collections.OrderedDict()\n    stubbed.func(1)\n    Registry().run()\n    r = Registry()\n    r.run()\n",
+  "会計/__init__.py": "",
+  "会計/計算.py": "class 計算機:\n    def 合計(self, a: int, b: int) -> int:\n        return a + b\n\n\ndef 合計(a: int, b: int) -> int:\n    return a + b\n",
+  "app/main.py": "from 会計.計算 import 合計, 計算機\n\nx = 合計(1, 2)\ny = 計算機()\nz = y.合計(1, 2)\n"
+ },
+ "locations": [
+  {
+   "id": "overloads_stdlib",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 35,
+   "character": 12,
+   "token": "join",
+   "result": [
+    [
+     "{typeshed}/stdlib/posixpath.pyi",
+     155,
+     4,
+     155,
+     8
+    ],
+    [
+     "{typeshed}/stdlib/posixpath.pyi",
+     151,
+     4,
+     151,
+     8
+    ],
+    [
+     "{typeshed}/stdlib/posixpath.pyi",
+     153,
+     4,
+     153,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "builtin_print",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 36,
+   "character": 4,
+   "token": "print",
+   "result": [
+    [
+     "{typeshed}/stdlib/builtins.pyi",
+     2075,
+     4,
+     2075,
+     9
+    ],
+    [
+     "{typeshed}/stdlib/builtins.pyi",
+     2083,
+     4,
+     2083,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "in_repo_overloads",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 32,
+   "character": 4,
+   "token": "conv",
+   "result": [
+    [
+     "{project}/app/locs.py",
+     9,
+     4,
+     9,
+     8
+    ],
+    [
+     "{project}/app/locs.py",
+     11,
+     4,
+     11,
+     8
+    ],
+    [
+     "{project}/app/locs.py",
+     12,
+     4,
+     12,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "redefinition",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 33,
+   "character": 4,
+   "token": "redo",
+   "result": [
+    [
+     "{project}/app/locs.py",
+     16,
+     4,
+     16,
+     8
+    ],
+    [
+     "{project}/app/locs.py",
+     20,
+     4,
+     20,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "conditional_import",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 34,
+   "character": 4,
+   "token": "loads",
+   "result": [
+    [
+     "{project}/app/locs.py",
+     27,
+     8,
+     27,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "stub_and_source",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 38,
+   "character": 12,
+   "token": "func",
+   "result": [
+    [
+     "{project}/app/stubbed.py",
+     0,
+     4,
+     0,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "stdlib_class",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 37,
+   "character": 16,
+   "token": "OrderedDict",
+   "result": [
+    [
+     "{typeshed}/stdlib/collections/__init__.pyi",
+     380,
+     6,
+     380,
+     17
+    ]
+   ]
+  },
+  {
+   "id": "method_on_variable",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 41,
+   "character": 6,
+   "token": "run",
+   "result": [
+    [
+     "{project}/app/hov.py",
+     32,
+     8,
+     32,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "method_on_constructor",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 39,
+   "character": 15,
+   "token": "run",
+   "result": [
+    [
+     "{project}/app/hov.py",
+     32,
+     8,
+     32,
+     11
+    ]
+   ]
+  },
+  {
+   "id": "constructor",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 39,
+   "character": 4,
+   "token": "Registry",
+   "result": [
+    [
+     "{project}/app/hov.py",
+     17,
+     6,
+     17,
+     14
+    ]
+   ]
+  },
+  {
+   "id": "import_module_token",
+   "method": "definition",
+   "file": "app/locs.py",
+   "line": 4,
+   "character": 16,
+   "token": "stubbed",
+   "result": [
+    [
+     "{project}/app/stubbed.py",
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "variable_target",
+   "method": "definition",
+   "file": "app/hov.py",
+   "line": 65,
+   "character": 4,
+   "token": "loc",
+   "result": [
+    [
+     "{project}/app/hov.py",
+     59,
+     4,
+     59,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "parameter_target",
+   "method": "definition",
+   "file": "app/hov.py",
+   "line": 60,
+   "character": 4,
+   "token": "inst",
+   "result": [
+    [
+     "{project}/app/hov.py",
+     56,
+     8,
+     56,
+     22
+    ]
+   ]
+  },
+  {
+   "id": "japanese_function",
+   "method": "definition",
+   "file": "app/main.py",
+   "line": 2,
+   "character": 4,
+   "token": "合計",
+   "result": [
+    [
+     "{project}/会計/計算.py",
+     5,
+     4,
+     5,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "japanese_method",
+   "method": "definition",
+   "file": "app/main.py",
+   "line": 4,
+   "character": 6,
+   "token": "合計",
+   "result": [
+    [
+     "{project}/会計/計算.py",
+     1,
+     8,
+     1,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "typedef_self",
+   "method": "typeDefinition",
+   "file": "app/hov.py",
+   "line": 33,
+   "character": 8,
+   "token": "self",
+   "result": [
+    [
+     "{project}/app/hov.py",
+     32,
+     12,
+     32,
+     16
+    ]
+   ]
+  },
+  {
+   "id": "typedef_instance",
+   "method": "typeDefinition",
+   "file": "app/main.py",
+   "line": 4,
+   "character": 4,
+   "token": "y",
+   "result": [
+    [
+     "{project}/会計/計算.py",
+     0,
+     6,
+     0,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "typedef_call_callee",
+   "method": "typeDefinition",
+   "file": "app/main.py",
+   "line": 3,
+   "character": 4,
+   "token": "計算機",
+   "result": [
+    [
+     "{project}/会計/計算.py",
+     0,
+     6,
+     0,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "typedef_class_alias",
+   "method": "typeDefinition",
+   "file": "app/hov.py",
+   "line": 66,
+   "character": 4,
+   "token": "R",
+   "result": [
+    [
+     "{project}/app/hov.py",
+     17,
+     6,
+     17,
+     14
+    ]
+   ]
+  },
+  {
+   "id": "typedef_type_parameter",
+   "method": "typeDefinition",
+   "file": "app/hov.py",
+   "line": 63,
+   "character": 4,
+   "token": "c",
+   "result": [
+    [
+     "{project}/app/hov.py",
+     17,
+     6,
+     17,
+     14
+    ]
+   ]
+  }
+ ]
+}

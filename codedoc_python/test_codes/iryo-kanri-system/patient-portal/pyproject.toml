@@ -1,0 +1,13 @@
+[project]
+name = "patient-portal"
+version = "1.0.0"
+description = "医療管理システム 患者ポータル"
+requires-python = ">=3.12"
+dependencies = ["iryo-kernel", "iryo-domain", "iryo-scheduling", "iryo-billing"]
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.dependencies]
+python = "3.12.*"

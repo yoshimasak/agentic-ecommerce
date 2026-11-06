@@ -1,0 +1,11 @@
+[project]
+name = "layout-poetry-from"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[tool.poetry]
+packages = [{ include = "layout_poetry", from = "pysrc" }]
+
+[build-system]
+requires = ["poetry-core>=2.0,<3"]
+build-backend = "poetry.core.masonry.api"

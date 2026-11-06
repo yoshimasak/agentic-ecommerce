@@ -66,17 +66,25 @@
 
   <main>
     <section class="hero-strip" aria-labelledby="hero-title">
-      <div class="hero-strip__inner">
-        <div class="hero-strip__media">
-          <img class="hero-strip__img" src="/static/images/hero-aw26.png" alt="秋冬ニット＆アウター">
+      <h1 class="visually-hidden" id="hero-title">Cymbal Store 秋冬コレクション</h1>
+      <div class="hero-split">
+        <div class="hero-split__item">
+          <div class="hero-split__media" data-jump-gender="women">
+            <img class="hero-split__img" src="/static/images/hero-women.png" alt="WOMEN 秋冬コレクション — ダブルフェイスコートとリブタートルニット">
+          </div>
+          <div class="hero-split__bar">
+            <span class="hero-split__gender">WOMEN</span>
+            <button type="button" class="text-action" data-jump-gender="women">レディース一覧を見る</button>
+          </div>
         </div>
-        <div class="hero-strip__copy">
-          <h1 class="hero-strip__title" id="hero-title">秋冬ニット &amp; アウター</h1>
-          <p class="hero-strip__lead">メリノウール、キッドモヘア、カシミヤ、ベビーアルパカなど、暖かく肌触りの良いニットとアウターをレディース・メンズともに揃えています。</p>
-          <div class="hero-strip__links">
-            <button type="button" class="text-action" data-jump-gender="knit">ニット一覧を見る</button>
-            <button type="button" class="text-action" data-jump-gender="women">WOMEN（レディース）</button>
-            <button type="button" class="text-action" data-jump-gender="men">MEN（メンズ）</button>
+
+        <div class="hero-split__item">
+          <div class="hero-split__media" data-jump-gender="men">
+            <img class="hero-split__img" src="/static/images/hero-men.png" alt="MEN 秋冬コレクション — バルマカーンコートとメリノニット">
+          </div>
+          <div class="hero-split__bar">
+            <span class="hero-split__gender">MEN</span>
+            <button type="button" class="text-action" data-jump-gender="men">メンズ一覧を見る</button>
           </div>
         </div>
       </div>

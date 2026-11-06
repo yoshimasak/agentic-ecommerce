@@ -1,7 +1,7 @@
 /* =====================================================================
    Cymbal Store — 公式オンラインストア スタイルシート
-   国内アパレル EC（Tomorrowland / United Arrows / Margaret Howell 等）の
-   フラットで清潔感のあるカタログ組版。ピル型バッジ・Bento Box 枠線を排した設計。
+   国内アパレル EC のフラットで清潔感のあるカタログ組版。
+   ピル型バッジ・Bento Box 枠線を排した設計。
    ===================================================================== */
 
 :root {
@@ -187,6 +187,7 @@ ol {
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .global-nav {
@@ -355,73 +356,73 @@ ol {
 }
 
 /* ---------------------------------------------------------------------
-   Editorial Strip Banner (Bento Box ではないフラットな横長バナー)
+   Editorial Split Hero (WOMEN / MEN 2分割ルックブック)
    --------------------------------------------------------------------- */
 .hero-strip {
   border-bottom: 1px solid var(--line);
-  background: var(--bg-soft);
+  background: var(--bg);
 }
 
-.hero-strip__inner {
+.hero-split {
   max-width: 1360px;
   margin: 0 auto;
+  padding: 20px 28px 24px;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
 
-.hero-strip__media {
-  height: 300px;
+.hero-split__item {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-split__media {
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #e6ddd0;
+  background: #e8e2d9;
+  cursor: pointer;
 }
 
-.hero-strip__img {
+.hero-split__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 18%;
+  transition: transform 420ms var(--ease);
 }
 
-.hero-strip__copy {
-  padding: 36px 48px;
+.hero-split__media:hover .hero-split__img {
+  transform: scale(1.015);
+}
+
+.hero-split__bar {
+  padding-top: 10px;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.hero-strip__title {
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--ink);
-}
-
-.hero-strip__lead {
+.hero-split__gender {
   font-size: 13px;
-  line-height: 1.8;
-  color: var(--ink-soft);
-  max-width: 46ch;
-}
-
-.hero-strip__links {
-  margin-top: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
 }
 
 .text-action {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--ink);
-  padding-bottom: 3px;
-  border-bottom: 1px solid var(--ink);
-  transition: opacity 140ms var(--ease);
+  font-weight: 400;
+  color: var(--ink-soft);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line-strong);
+  transition: color 140ms var(--ease), border-color 140ms var(--ease);
 }
 
 .text-action:hover {
-  opacity: 0.65;
+  color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 /* ---------------------------------------------------------------------
@@ -457,6 +458,7 @@ ol {
   color: var(--ink-soft);
   border-bottom: 1px solid var(--line-strong);
   padding-bottom: 2px;
+  white-space: nowrap;
 }
 
 .section-bar__more:hover {
@@ -1528,14 +1530,10 @@ ol {
 }
 
 @media (max-width: 860px) {
-  .hero-strip__inner {
+  .hero-split {
     grid-template-columns: 1fr;
-  }
-  .hero-strip__media {
-    height: 220px;
-  }
-  .hero-strip__copy {
-    padding: 24px 20px;
+    padding: 16px 20px 20px;
+    gap: 16px;
   }
   .catalog-layout {
     grid-template-columns: 1fr;
@@ -1556,28 +1554,35 @@ ol {
   .header-row {
     padding: 10px 16px;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
   .header-left {
     width: 100%;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
   .global-nav {
-    gap: 14px;
+    gap: 12px;
     overflow-x: auto;
   }
   .global-nav__link {
-    height: 36px;
+    height: 34px;
+    font-size: 11px;
   }
   .header-tools {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px 10px;
   }
   .search input {
-    width: 120px;
+    width: 110px;
   }
+  .member {
+    padding-left: 8px;
+    gap: 6px;
+  }
+  .hero-split,
   .knit-feature__inner,
   .catalog-section {
     padding-left: 16px;

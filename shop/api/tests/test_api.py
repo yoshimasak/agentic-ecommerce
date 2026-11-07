@@ -229,3 +229,65 @@ def test_pricing_shipping_threshold() -> None:
     assert q.shipping_jpy == 800 and q.earned_points == 210
     with pytest.raises(PricingValidationError):
         calculate_order_pricing(cheap, "regular", "BUNDLE30", 0, Faults())
+
+
+def test_firestore_order_store_list_orders_sorts_without_composite_index() -> None:
+    from datetime import UTC, datetime
+    from shop_common.models import CartItem, OrderRecord
+    from shop_api.store import FirestoreOrderStore
+
+    class _FakeDoc:
+        def __init__(self, data: dict[str, Any]) -> None:
+            self._data = data
+
+        def to_dict(self) -> dict[str, Any]:
+            return self._data
+
+    class _FakeQuery:
+        def __init__(self, docs: list[_FakeDoc]) -> None:
+            self._docs = docs
+
+        def where(self, *, filter: Any) -> "_FakeQuery":
+            return self
+
+        def stream(self) -> list[_FakeDoc]:
+            return self._docs
+
+    class _FakeClient:
+        def __init__(self, docs: list[_FakeDoc]) -> None:
+            self._query = _FakeQuery(docs)
+
+        def collection(self, name: str) -> _FakeQuery:
+            assert name == "orders"
+            return self._query
+
+    quote = calculate_order_pricing(
+        [CartItem(product_id="prd-broadcloth-shirt", sku="SHT-WHT-M", quantity=1)], "regular", "", 0, Faults()
+    )
+    older = OrderRecord(
+        order_id="ord-older",
+        request_id="req-1",
+        customer_id="cust-tanaka-vip",
+        member_tier="vip",
+        items=[],
+        quote=quote,
+        payment_method="credit_card",
+        masked_payment_ref="VISA **** 4242",
+        shipping_address_label="東京都港区南青山 5-10-1",
+        status="completed",
+        created_at=datetime(2026, 11, 6, 10, 0, tzinfo=UTC),
+        updated_at=datetime(2026, 11, 6, 10, 0, tzinfo=UTC),
+    )
+    newer = older.model_copy(
+        update={
+            "order_id": "ord-newer",
+            "created_at": datetime(2026, 11, 6, 11, 0, tzinfo=UTC),
+            "updated_at": datetime(2026, 11, 6, 11, 0, tzinfo=UTC),
+        }
+    )
+    store = FirestoreOrderStore(
+        _FakeClient([_FakeDoc(older.model_dump(mode="json")), _FakeDoc(newer.model_dump(mode="json"))])
+    )
+    result = store.list_orders("cust-tanaka-vip", limit=1)
+    assert [o.order_id for o in result] == ["ord-newer"]
+

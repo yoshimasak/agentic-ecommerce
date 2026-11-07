@@ -161,13 +161,11 @@ class FirestoreOrderStore:
     def list_orders(self, customer_id: str, limit: int = 20) -> list[OrderRecord]:
         from google.cloud.firestore_v1.base_query import FieldFilter
 
-        query = (
-            self._orders()
-            .where(filter=FieldFilter("customer_id", "==", customer_id))
-            .order_by("created_at", direction="DESCENDING")
-            .limit(limit)
-        )
-        return [OrderRecord.model_validate(doc.to_dict()) for doc in query.stream()]
+        # 複合インデックス不要にするため単一フィールド条件で取得し、created_at 降順ソートはアプリ側で行う
+        query = self._orders().where(filter=FieldFilter("customer_id", "==", customer_id))
+        orders = [OrderRecord.model_validate(doc.to_dict()) for doc in query.stream()]
+        orders.sort(key=lambda o: o.created_at, reverse=True)
+        return orders[:limit]
 
     def update_order_status(
         self,

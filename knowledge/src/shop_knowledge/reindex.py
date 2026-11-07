@@ -112,7 +112,7 @@ def _execute(step: Step, run: Callable, env: dict[str, str], src: str) -> int:
             shutil.rmtree(dest)           # fails loudly rather than mix two revisions
         os.makedirs(dest)
         archive = f"{dest}.tar"
-        code = run(["git", "-C", src, "archive", "-o", archive, sha], env=env).returncode
+        code = run(["git", "-C", src, "archive", "-o", archive, sha, "shop"], env=env).returncode
         return code or run(["tar", "-x", "-f", archive, "-C", dest], env=env).returncode
     if kind == "clear":
         shutil.rmtree(step[1], ignore_errors=True)

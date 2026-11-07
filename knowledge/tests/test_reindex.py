@@ -69,7 +69,7 @@ def test_main_stops_at_first_failing_step(tmp_path, monkeypatch):
 
     assert run.calls == [
         PY + list(history()[1:]),
-        ["git", "-C", "/src", "archive", "-o", f"{work}/src.tar", SHA],
+        ["git", "-C", "/src", "archive", "-o", f"{work}/src.tar", SHA, "shop"],
         ["tar", "-x", "-f", f"{work}/src.tar", "-C", f"{work}/src"],
         PY + ["forget", SNAP, "--yes"],
         PY + ["generate", "graph", f"{work}/src", "--repo-name", "agentic-ecommerce", "--revision", SHA],
@@ -92,7 +92,7 @@ def test_subcommands_and_child_environment(tmp_path, capsys):
     assert calls(["setup"]) == [PY + ["setup", "spanner", "--skip-instance"]]
     assert calls(["check"]) == [["git", "-C", "/src", "rev-parse", "HEAD"]]
     assert calls(["wiki", SHA]) == [
-        ["git", "-C", "/src", "archive", "-o", f"{work}/src.tar", SHA],
+        ["git", "-C", "/src", "archive", "-o", f"{work}/src.tar", SHA, "shop"],
         ["tar", "-x", "-f", f"{work}/src.tar", "-C", f"{work}/src"],
         PY + ["generate", "wiki", f"{work}/src", "--repo-name", "agentic-ecommerce"],
     ]

@@ -11,6 +11,7 @@ Scenario 2（非同期決済ワーカーの遅延とリトライ嵐 / 二重決�
 """
 
 import logging
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -20,6 +21,7 @@ from shop_common import (
     FaultStore,
     InMemoryFaultStore,
     configure_logging,
+    id_token_headers_provider,
     log_context,
     trace_from_headers,
 )
@@ -41,12 +43,20 @@ logger = logging.getLogger(__name__)
 class ApiNotifier:
     """決済結果を shop-api の ``/internal/complete`` に通知する。"""
 
-    def __init__(self, api_url: str, http: httpx.Client | None = None) -> None:
+    def __init__(
+        self,
+        api_url: str,
+        http: httpx.Client | None = None,
+        auth_headers: Callable[[], dict[str, str]] | None = None,
+    ) -> None:
         self._api_url = api_url.rstrip("/")
         self._http = http or httpx.Client(timeout=10.0)
+        self._auth_headers = auth_headers or id_token_headers_provider(self._api_url)
 
     def complete(self, payload: dict[str, Any], trace_header: str | None) -> None:
-        headers = {"traceparent": trace_header} if trace_header else {}
+        headers = {**self._auth_headers()}
+        if trace_header:
+            headers["traceparent"] = trace_header
         response = self._http.post(f"{self._api_url}/internal/complete", json=payload, headers=headers)
         response.raise_for_status()
 

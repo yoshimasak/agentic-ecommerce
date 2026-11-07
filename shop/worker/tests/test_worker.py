@@ -18,9 +18,11 @@ from shop_worker.payment import InMemoryChargeLedger, MockPaymentGateway
 class RecordingTransport(httpx.BaseTransport):
     def __init__(self) -> None:
         self.calls: list[dict[str, Any]] = []
+        self.headers: list[httpx.Headers] = []
 
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         self.calls.append(json.loads(request.content))
+        self.headers.append(request.headers)
         return httpx.Response(200, json={"status": "ok"})
 
 
@@ -109,3 +111,16 @@ def test_scenario2_bypass_lock_causes_duplicate_charge(env: dict[str, Any], caps
     assert dup and dup[0]["severity"] == "ERROR" and dup[0]["charge_count"] == 2 and dup[0]["attempt"] == 1
     assert env["api"].calls[-1]["charge_count"] == 2
     assert "claim_skipped" in env["api"].calls[-1]["step_path"]
+
+
+def test_api_notifier_attaches_id_token_and_trace_header() -> None:
+    transport = RecordingTransport()
+    notifier = ApiNotifier(
+        "https://shop-api.run.app",
+        httpx.Client(transport=transport),
+        auth_headers=lambda: {"Authorization": "Bearer worker-oidc-token"},
+    )
+    notifier.complete({"order_id": "ord-1", "status": "completed"}, "00-trace-span-01")
+    assert transport.headers[0]["Authorization"] == "Bearer worker-oidc-token"
+    assert transport.headers[0]["traceparent"] == "00-trace-span-01"
+

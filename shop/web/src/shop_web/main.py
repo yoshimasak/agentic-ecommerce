@@ -23,7 +23,12 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from shop_common import configure_logging, log_context, trace_from_headers
+from shop_common import (
+    configure_logging,
+    id_token_headers_provider,
+    log_context,
+    trace_from_headers,
+)
 from shop_common.models import BRAND_NAME
 from shop_scenarios import burst
 
@@ -106,10 +111,12 @@ def create_app(
     http_client: httpx.AsyncClient | None = None,
     *,
     burst_runner: BurstRunner | None = None,
+    auth_headers: Callable[[], dict[str, str]] | None = None,
 ) -> FastAPI:
     """依存を注入してアプリを組み立てる（テストでは ``http_client`` に MockTransport を渡す）。"""
     owns_client = http_client is None
     client = http_client or httpx.AsyncClient(timeout=settings.proxy_timeout_s)
+    get_auth_headers = auth_headers or id_token_headers_provider(settings.api_url)
     jobs = JobRegistry()
 
     @asynccontextmanager
@@ -145,6 +152,7 @@ def create_app(
     async def proxy(request: Request, upstream_path: str, extra_headers: dict[str, str] | None = None) -> Response:
         """リクエストを shop-api へ転送し、ステータスコードとボディをそのまま返す。"""
         headers = {name: request.headers[name] for name in _FORWARD_HEADERS if name in request.headers}
+        headers.update(get_auth_headers())
         if extra_headers:
             headers.update(extra_headers)
         body = await request.body()

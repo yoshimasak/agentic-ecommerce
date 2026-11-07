@@ -10,6 +10,7 @@ from shop_common import (
     Faults,
     InMemoryFaultStore,
     configure_logging,
+    id_token_headers_provider,
     log_context,
     trace_from_headers,
     trace_id_from_headers,
@@ -117,3 +118,28 @@ def test_lookup_helpers() -> None:
     assert get_variant(product, "NOPE") is None
     assert get_product("missing") is None
     assert get_demo_customer(DEMO_CUSTOMERS[0].customer_id) == DEMO_CUSTOMERS[0]
+
+
+def test_id_token_headers_provider_skips_http_and_caches_https() -> None:
+    calls: list[str] = []
+
+    def fake_fetch(audience: str) -> str:
+        calls.append(audience)
+        return f"tok-{len(calls)}"
+
+    # http:// ではフェッチを実行せず空 dict を返す
+    http_provider = id_token_headers_provider("http://127.0.0.1:8081/", fetcher=fake_fetch)
+    assert http_provider() == {}
+    assert calls == []
+
+    # https:// では末尾スラッシュを落とした audience でフェッチし TTL 内はキャッシュを返す
+    https_provider = id_token_headers_provider("https://shop-api.run.app/", fetcher=fake_fetch, ttl_s=60.0)
+    assert https_provider() == {"Authorization": "Bearer tok-1"}
+    assert https_provider() == {"Authorization": "Bearer tok-1"}
+    assert calls == ["https://shop-api.run.app"]
+
+    # TTL=0 なら毎回再取得する
+    expiring_provider = id_token_headers_provider("https://shop-api.run.app", fetcher=fake_fetch, ttl_s=0.0)
+    assert expiring_provider() == {"Authorization": "Bearer tok-2"}
+    assert expiring_provider() == {"Authorization": "Bearer tok-3"}
+

@@ -142,6 +142,15 @@ def test_proxy_returns_503_when_upstream_unreachable(fake: FakeShopApi) -> None:
     assert res.headers["X-Frame-Options"] == "DENY"
 
 
+def test_proxy_attaches_id_token_authorization_header(fake: FakeShopApi) -> None:
+    settings = Settings(api_url="https://shop-api.test", static_dir=STATIC_DIR)
+    client = make_client(fake, settings, auth_headers=lambda: {"Authorization": "Bearer oidc-id-token"})
+    res = client.get("/api/customers/cust-tanaka-vip")
+    assert res.status_code == 200
+    assert fake.requests[-1].headers["Authorization"] == "Bearer oidc-id-token"
+
+
+
 # ---- Demo Drawer -------------------------------------------------------------------------
 
 

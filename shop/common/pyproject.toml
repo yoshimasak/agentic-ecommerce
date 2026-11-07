@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Cymbal Store（アパレル EC）各サービス共通の構造化ログ・フォルトスイッチ・ドメインモデル"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "google-auth>=2.35.0",
     "pydantic>=2.10.0",
+    "requests>=2.32.0",
 ]
 
 [dependency-groups]

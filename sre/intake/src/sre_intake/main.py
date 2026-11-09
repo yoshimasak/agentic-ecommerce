@@ -38,8 +38,14 @@ from sre_common.incidents import (
     Rejection,
     RunTicket,
 )
-from sre_common.markers import incident_from_branch
+from sre_common.markers import incident_from_branch, swe_task_id
 from sre_common.orchestrator_api import OrchestratorClient, id_token_provider
+from sre_common.swe_tasks import (
+    FirestoreSweTaskStore,
+    SweRejection,
+    SweTaskStore,
+    SweTaskTicket,
+)
 from sre_common.tasks import CloudTasksEnqueuer, TaskEnqueuer
 
 from sre_intake import messages
@@ -251,6 +257,8 @@ def create_app(
     *,
     datadog: DatadogSource | None = None,
     datadog_events: EventLog | None = None,
+    swe_store: SweTaskStore | None = None,
+    swe_enqueuer: TaskEnqueuer | None = None,
 ) -> FastAPI:
     """The app. ``POST /datadog/poll`` polls only when the settings enable Datadog and
     both ``datadog`` (the API) and ``datadog_events`` (the event-id log) are given."""
@@ -426,6 +434,51 @@ def create_app(
             )
         return CommandResult(status="enqueued", incident_id=incident_id)
 
+    def start_swe_implement(command: Command) -> CommandResult:
+        assert command.issue_number is not None
+        task_id = swe_task_id(command.issue_number)
+        if swe_store is None or swe_enqueuer is None:
+            if command.trigger_source == "comment":
+                orchestrator.comment(command.issue_number, messages.swe_disabled(task_id))
+            return CommandResult(
+                status="rejected", incident_id=task_id, reason="swe_disabled"
+            )
+        source = command.trigger_source or "comment"
+        outcome = swe_store.request_implement(
+            issue_number=command.issue_number,
+            issue_url=command.issue_url,
+            requested_by=command.author,
+            trigger_source=source,
+        )
+        with log_context(swe_task_id=task_id, issue_number=command.issue_number):
+            if isinstance(outcome, SweRejection):
+                if outcome.reason == "in_progress":
+                    orchestrator.comment(
+                        command.issue_number, messages.swe_in_progress(task_id)
+                    )
+                    return CommandResult(
+                        status="rejected", incident_id=task_id, reason=outcome.reason
+                    )
+                return CommandResult(
+                    status="ignored", incident_id=task_id, reason=outcome.reason
+                )
+            assert isinstance(outcome, SweTaskTicket)
+            result = swe_enqueuer.enqueue(
+                queue=settings.swe_tasks_queue,
+                path=outcome.path,
+                body={
+                    "task_id": outcome.task_id,
+                    "issue_number": outcome.issue_number,
+                    "attempt": outcome.attempt,
+                },
+                task_id=outcome.cloud_task_id,
+            )
+            logger.info(
+                "swe_run_enqueued",
+                extra={"cloud_task_id": outcome.cloud_task_id, "result": result},
+            )
+            return CommandResult(status="enqueued", incident_id=task_id)
+
     def run_command(command: Command, key: str) -> CommandResult:
         if command.repo.casefold() != settings.github_repo.casefold():
             return CommandResult(status="ignored", reason="wrong_repo")
@@ -436,6 +489,8 @@ def create_app(
             return CommandResult(status="duplicate")
         if command.kind == "pr_merged":
             return schedule_resolution(command)
+        if command.kind == "implement":
+            return start_swe_implement(command)
         if command.kind == "investigate" and command.conversation_id is not None:
             return investigate_conversation(command)
         incident_id = store.incident_for_issue(command.issue_number)
@@ -499,13 +554,25 @@ def build_app() -> FastAPI:
         project=settings.google_cloud_project, database=settings.firestore_database
     )
     store = FirestoreIncidentStore(firestore_client, window_s=settings.group_window_s)
+    tasks_client = tasks_v2.CloudTasksClient()
     enqueuer = CloudTasksEnqueuer(
-        tasks_v2.CloudTasksClient(),
+        tasks_client,
         project=settings.google_cloud_project,
         region=settings.region,
         target_url=settings.agent_url,
         sa_email=settings.tasks_sa_email,
     )
+    swe_store: SweTaskStore | None = None
+    swe_enqueuer: TaskEnqueuer | None = None
+    if settings.swe_agent_url:
+        swe_store = FirestoreSweTaskStore(firestore_client)
+        swe_enqueuer = CloudTasksEnqueuer(
+            tasks_client,
+            project=settings.google_cloud_project,
+            region=settings.region,
+            target_url=settings.swe_agent_url,
+            sa_email=settings.tasks_sa_email,
+        )
     orchestrator = OrchestratorClient(
         settings.orchestrator_url,
         httpx.Client(timeout=ORCHESTRATOR_TIMEOUT_S),
@@ -527,4 +594,6 @@ def build_app() -> FastAPI:
         settings,
         datadog=datadog,
         datadog_events=datadog_events,
+        swe_store=swe_store,
+        swe_enqueuer=swe_enqueuer,
     )

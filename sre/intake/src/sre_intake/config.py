@@ -37,6 +37,9 @@ class IntakeSettings:
     firestore_database: str = "sre-state"
     tasks_queue: str = "sre-work"
     resolve_queue: str = "sre-resolve"
+    # SWE エージェント（別 Cloud Run サービス）の URL と Cloud Tasks キュー名。
+    swe_agent_url: str = ""
+    swe_tasks_queue: str = "swe-work"
     # Alerts received within this many seconds of the incident's last one join it.
     group_window_s: int = 1800
     # Pub/Sub messages published longer ago are acknowledged and ignored.

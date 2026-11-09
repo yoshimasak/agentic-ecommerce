@@ -54,6 +54,7 @@ def test_defaults_and_model_modes(base_env):
         "shop_venv": "/opt/shop-venv",
         "auto_fix_min_confidence": 0.8,
         "auto_fix_max_pr_age_h": 24,
+        "auto_fix_require_pr": False,
         "datadog_site": "",
         "datadog_api_key": "",
         "datadog_app_key": "",

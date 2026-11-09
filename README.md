@@ -1,6 +1,9 @@
-# agentic-ecommerce — Cymbal Store × SRE Agent デモ
+# agentic-ecommerce — Cymbal Store × SRE & SWE Agent デモ
 
-アパレル EC サイト **Cymbal Store** を監視対象として、SRE エージェント（アラート検知 → 証拠収集 → 原因特定 → 修正 PR 作成）を Google Cloud 上でエンドツーエンドに実演するリポジトリです。SRE エージェント基盤は [tayzar-tznw/agentic-sre](https://github.com/tayzar-tznw/agentic-sre) をベースにしています。
+アパレル EC サイト **Cymbal Store** を対象として、以下の **2 つの自律エージェント** を Google Cloud 上でエンドツーエンドに実演するリポジトリです（基盤は [tayzar-tznw/agentic-sre](https://github.com/tayzar-tznw/agentic-sre) をベースに拡張）。
+
+1. **SRE Agent（`sre-agent`）**: アラート検知 → 証拠収集（Logging / Monitoring / Trace / Firestore / Spanner Graph） → 原因特定 → **自動で修正 Draft PR 作成** まで一気通貫で実行します。
+2. **SWE Agent（`swe-agent`）**: GitHub Issue（`swe-agent` ラベル付与または `/implement` コメント）の要件をもとに、Spanner Graph のコード知識グラフで影響範囲を解析し、機能実装・単体テスト追加・隔離サンドボックス検証・**機能実装 Draft PR 作成** まで自律実行します。
 
 > [!IMPORTANT]
 > SRE エージェントの調査レポートと修正提案はすべて **GitHub Issue / Pull Request** 上に出力されます。EC サイト画面は通常のストアフロント 1 画面のみで、管理画面やログビューアとの画面分割は行いません。
@@ -27,13 +30,16 @@ flowchart LR
     MON["Cloud Monitoring<br/>アラートポリシー"]
   end
 
-  subgraph SRE["SRE Agent（agentic-sre 基盤）"]
-    INTAKE["sre-intake"]
-    AGENT["sre-agent<br/>証拠収集 / 再現 / 修正"]
+  subgraph SRE["SRE & SWE Agent 基盤"]
+    INTAKE["sre-intake / sre-webhooks"]
+    AGENT["sre-agent<br/>障害調査 + 自動修正 PR"]
+    SWE["swe-agent<br/>Issue 機能実装 + テスト"]
     ORCH["sre-orchestrator<br/>GitHub 書き込み役"]
     KG[("Spanner Graph<br/>CodeDoc 知識グラフ")]
     INTAKE --> AGENT --> ORCH
+    INTAKE --> SWE --> ORCH
     AGENT <--> KG
+    SWE <--> KG
   end
 
   GH[("GitHub<br/>Issue / PR")]
@@ -83,7 +89,8 @@ flowchart LR
 | `shop/worker` | 決済ワーカー（FastAPI: `POST /invoke`、べき等性クレーム、モック決済、ポイント確定） |
 | `shop/web` | ストアフロント（50 商品・6 カテゴリ・左サイドバー絞り込み・WOMEN/MEN ルックブック）+ BFF・デモドロワー ⚡ |
 | `scenarios/` | シナリオ実行 CLI（`faults` / `burst` / `smoke`） |
-| `sre/` | SRE Agent 基盤（`sre-intake` / `sre-agent` / `sre-orchestrator` / 調査・修正スキル） |
+| `sre/` | SRE Agent 基盤（`sre-intake` / `sre-webhooks` / `sre-agent` / `sre-orchestrator` / 調査・修正スキル） |
+| `swe/` | SWE Agent 基盤（独立 Cloud Run サービス `swe-agent` / `swe-work` キュー / 機能設計・実装スキル・PyPI wheel 同期） |
 | `knowledge/` | Spanner Graph 上の CodeDoc 知識グラフ構築・検索クックブック |
 | `codedoc_python/` | Python リポジトリの AST / pyright 解析・Spanner Graph インデクサ |
 | `infra/` | Terraform 一式（Cloud Run `min_instance_count=0`、Spanner `FREE_INSTANCE` 既定、任意 Datadog 連携） |

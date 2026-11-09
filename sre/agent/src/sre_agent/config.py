@@ -66,6 +66,8 @@ class Settings:
     shop_venv: str = "/opt/shop-venv"
     auto_fix_min_confidence: float = 0.8
     auto_fix_max_pr_age_h: int = 24
+    # false（既定）のとき、直近マージ PR が特定できなくても hotfix 推奨かつ検証済み原因コードが shop/ にあれば自動で修正 PR を起票する。
+    auto_fix_require_pr: bool = False
     # The optional datadog MCP server (DATADOG_ENV): all three set, or none.
     datadog_site: str = ""
     datadog_api_key: str = field(default="", repr=False)
@@ -107,6 +109,15 @@ def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
             values[f.name] = raw
         elif raw:
             kind = type(f.default)
+            if kind is bool:
+                lowered = raw.strip().lower()
+                if lowered in ("true", "1", "yes"):
+                    values[f.name] = True
+                elif lowered in ("false", "0", "no"):
+                    values[f.name] = False
+                else:
+                    raise ValueError(f"{name} must be bool, got {raw!r}")
+                continue
             try:
                 values[f.name] = kind(raw)
             except ValueError:

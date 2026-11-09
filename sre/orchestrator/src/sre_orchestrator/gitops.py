@@ -37,7 +37,10 @@ from sre_common.github import git_auth_env
 
 # check_patch's own allowlist test (an allowed prefix, no "", "." or ".." part, no
 # backslash), so both gates agree; sre_common exports no public name for it.
-from sre_common.patch_policy import _allowed as path_allowed
+from sre_common.patch_policy import (
+    _allowed as path_allowed,
+    check_pyproject_toml,
+)
 
 _SHA = re.compile(r"[0-9a-f]{40}")
 # Starts with an alphanumeric, so it can never be read as an option or a refspec.
@@ -202,8 +205,16 @@ def staged_violations(git: _Git) -> list[str]:
         regular_file = entry.status in ("A", "M") and (
             entry.new_mode in _REGULAR_FILE_MODES
         )
-        if regular_file and b"\0" in git.check("cat-file", "blob", entry.new_sha):
-            found.append(f"binary patch: {entry.paths[-1]}")
+        if regular_file:
+            blob = git.check("cat-file", "blob", entry.new_sha)
+            if b"\0" in blob:
+                found.append(f"binary patch: {entry.paths[-1]}")
+            elif entry.paths[-1].endswith("/pyproject.toml"):
+                found.extend(
+                    check_pyproject_toml(
+                        blob.decode("utf-8", "replace"), path=entry.paths[-1]
+                    )
+                )
     paths = dict.fromkeys(names + [path for entry in entries for path in entry.paths])
     outside = [f"path not allowed: {path}" for path in paths if not path_allowed(path)]
     return list(dict.fromkeys(outside + found))

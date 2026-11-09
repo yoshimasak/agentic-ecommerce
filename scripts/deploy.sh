@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cloud Run サービス 1 つをビルド・push・デプロイし、ビルド元コミットのラベルを付ける。
 #
-#   scripts/deploy.sh <web|api|worker|sre-intake|sre-agent|sre-orchestrator|sre-webhooks> [sha]
+#   scripts/deploy.sh <web|api|worker|sre-intake|sre-agent|swe-agent|sre-orchestrator|sre-webhooks> [sha]
 #
 # - sha の既定は HEAD。イメージは作業ツリーからビルドするため、sha はチェックアウト中の
 #   コミットでなければならず、作業ツリーが汚れていると ALLOW_DIRTY=1 が無い限り拒否する。
@@ -22,12 +22,12 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-使い方: scripts/deploy.sh <web|api|worker|sre-intake|sre-agent|sre-orchestrator|sre-webhooks> [sha]
+使い方: scripts/deploy.sh <web|api|worker|sre-intake|sre-agent|swe-agent|sre-orchestrator|sre-webhooks> [sha]
 
   web / api / worker            Cymbal Store（shop/<svc>/Dockerfile → Artifact Registry "shop"）
   sre-intake / sre-agent /
-  sre-orchestrator / sre-webhooks
-                                SRE Agent（sre/<svc>/Dockerfile → Artifact Registry "sre"）
+  swe-agent / sre-orchestrator / sre-webhooks
+                                SRE & SWE Agent（sre/・swe/ → Artifact Registry "sre"）
 
 環境変数: PROJECT_ID, REGION(既定 asia-northeast1), ALLOW_DIRTY=1, DRY_RUN=1
 EOF
@@ -85,6 +85,13 @@ case "$target" in
     services=(sre-agent)
     gcloud_run=(gcloud beta run)
     ;;
+  swe-agent)
+    dockerfile="swe/agent/Dockerfile"
+    repo=sre
+    image_name="swe-agent"
+    services=(swe-agent)
+    gcloud_run=(gcloud beta run)
+    ;;
   sre-orchestrator)
     dockerfile="sre/orchestrator/Dockerfile"
     repo=sre
@@ -118,7 +125,7 @@ fi
 image="${REGION}-docker.pkg.dev/${PROJECT_ID}/${repo}/${image_name}:${sha}"
 
 build_args=(--build-arg "SHOP_SHA=${sha}")
-if [[ "$target" == sre-agent ]]; then
+if [[ "$target" == sre-agent || "$target" == swe-agent ]]; then
   # codedoc イメージが gql / impact スキルを提供する
   codedoc_image=$(cat knowledge/codedoc-image.txt)
   build_args+=(--build-arg "CODEDOC_IMAGE=${codedoc_image}")

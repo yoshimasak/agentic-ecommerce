@@ -445,6 +445,7 @@ class _Investigation:
             now=self.deps.clock(),
             min_confidence=settings.auto_fix_min_confidence,
             max_pr_age_h=settings.auto_fix_max_pr_age_h,
+            require_pr=settings.auto_fix_require_pr,
         )
         logger.info(
             "auto_fix_decision",

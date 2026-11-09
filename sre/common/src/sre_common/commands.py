@@ -12,13 +12,14 @@ CONVERSATION_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_-]*$"
 class Command(BaseModel):
     """A command from GitHub (issue comment or PR merge)."""
 
-    kind: Literal["investigate", "draft_fix", "pr_merged"]
+    kind: Literal["investigate", "draft_fix", "implement", "pr_merged"]
     repo: str
     issue_number: int | None = None
     issue_url: str = ""
     comment_id: int | None = None
     author: str = ""
     conversation_id: str | None = None
+    trigger_source: Literal["comment", "label"] | None = None
     pr_number: int | None = None
     head_ref: str = ""
     merged_at: datetime | None = None

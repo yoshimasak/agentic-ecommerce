@@ -92,13 +92,19 @@ output "sre_webhook_secret_name" {
 }
 
 output "sre_services" {
-  description = "SRE Agent の各 Cloud Run サービスの決定的な run.app URL。"
+  description = "SRE / SWE Agent の各 Cloud Run サービスの決定的な run.app URL。"
   value = {
     (google_cloud_run_v2_service.sre_webhooks.name)     = local.sre_webhooks_url
     (google_cloud_run_v2_service.sre_intake.name)       = local.sre_intake_url
     (google_cloud_run_v2_service.sre_agent.name)        = local.sre_agent_url
+    (google_cloud_run_v2_service.swe_agent.name)        = local.swe_agent_url
     (google_cloud_run_v2_service.sre_orchestrator.name) = local.sre_orchestrator_url
   }
+}
+
+output "swe_agent_url" {
+  description = "SWE Agent の Cloud Run サービスの決定的な run.app URL。"
+  value       = local.swe_agent_url
 }
 
 output "datadog_integration_sa" {

@@ -1,7 +1,7 @@
 """Orchestrator API client."""
 
 import time
-from typing import Callable
+from typing import Callable, Literal
 
 import httpx
 from pydantic import BaseModel
@@ -51,6 +51,7 @@ class PullRequestCreate(BaseModel):
     title: str
     body: str
     patch: str
+    agent_kind: Literal["sre", "swe"] = "sre"
 
 
 class PullRequestRef(BaseModel):
@@ -151,7 +152,9 @@ class OrchestratorClient:
     def create_pull_request(self, req: PullRequestCreate) -> PullRequestRef:
         """Create a pull request."""
         response = self._request(
-            "POST", "/v1/pull-requests", json=req.model_dump()
+            "POST",
+            "/v1/pull-requests",
+            json=req.model_dump(exclude_defaults=True),
         )
         data = response.json()
         return PullRequestRef(**data)

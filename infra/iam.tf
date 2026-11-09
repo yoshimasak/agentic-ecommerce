@@ -22,6 +22,7 @@ locals {
     "sre-webhooks"     = ["roles/logging.logWriter"]
     "sre-intake"       = ["roles/logging.logWriter", "roles/cloudtasks.enqueuer"]
     "sre-agent"        = ["roles/logging.logWriter", "roles/aiplatform.user", "roles/run.viewer", "roles/cloudtasks.enqueuer"]
+    "swe-agent"        = ["roles/logging.logWriter", "roles/aiplatform.user"]
     "sre-orchestrator" = ["roles/logging.logWriter"]
     "sre-reader"       = ["roles/mcp.toolUser", "roles/logging.viewer", "roles/monitoring.viewer", "roles/cloudtrace.user", "roles/datastore.viewer"]
 
@@ -34,7 +35,7 @@ locals {
 resource "google_service_account" "sa" {
   for_each = toset(concat(local.shop_runtime_accounts, [
     "shop-tasks", "gha-deployer",
-    "sre-webhooks", "sre-intake", "sre-agent", "sre-orchestrator", "sre-reader", "sre-tasks", "sre-push",
+    "sre-webhooks", "sre-intake", "sre-agent", "swe-agent", "sre-orchestrator", "sre-reader", "sre-tasks", "sre-push",
     # Datadog: 連携の身元と、sre-intake の POST /datadog/poll を呼ぶ Cloud Scheduler の OIDC 身元
     "datadog-integration", "sre-scheduler",
   ]))

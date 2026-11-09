@@ -38,6 +38,7 @@ import os
 import re
 import subprocess
 import tempfile
+import tomllib
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -45,6 +46,19 @@ from dataclasses import dataclass
 ALLOWED_PREFIXES = ("shop/",)
 MAX_FILES = 20
 MAX_BYTES = 200_000
+SWE_MAX_FILES = 30
+SWE_MAX_BYTES = 400_000
+
+_PEP508_PYPI_REQ = re.compile(
+    r"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"
+    r"(?:\[[A-Za-z0-9_.,\s-]+\])?"
+    r"(?:\s*(?:===|==|~=|!=|<=|>=|<|>)\s*[A-Za-z0-9*+!._-]+(?:\s*,\s*(?:===|==|~=|!=|<=|>=|<|>)\s*[A-Za-z0-9*+!._-]+)*)?"
+    r"(?:\s*;\s*[^@:/\\]+)?$"
+)
+_ALLOWED_UV_SOURCES: dict[str, dict[str, object]] = {
+    "shop-common": {"path": "../common"},
+    "shop-scenarios": {"path": "../../scenarios"},
+}
 
 _GIT_TIMEOUT_S = 10
 _REGULAR_FILE_MODES = ("100644", "100755")
@@ -191,7 +205,12 @@ def changed_paths(patch: str) -> list[str]:
     return _paths(_records(patch.encode("utf-8")))
 
 
-def check_patch(patch: str) -> list[str]:
+def check_patch(
+    patch: str,
+    *,
+    max_files: int = MAX_FILES,
+    max_bytes: int = MAX_BYTES,
+) -> list[str]:
     """Return the policy violations of ``patch``; an empty list means it may apply."""
     if not patch.strip():
         return ["empty patch"]
@@ -199,8 +218,8 @@ def check_patch(patch: str) -> list[str]:
         data = patch.encode("utf-8")
     except UnicodeEncodeError:
         return ["unparseable patch: not valid UTF-8"]
-    if len(data) > MAX_BYTES:
-        return [f"patch too large: {len(data)} bytes > {MAX_BYTES}"]
+    if len(data) > max_bytes:
+        return [f"patch too large: {len(data)} bytes > {max_bytes}"]
     if b"\0" in data:
         # Rejected whatever git reads; git only names the record holding the byte.
         try:
@@ -223,6 +242,104 @@ def check_patch(patch: str) -> list[str]:
     found += [
         f"mode change: {p}" for p in special + mode_lines + _touched_twice(records)
     ]
-    if len(records) > MAX_FILES:
-        found.append(f"too many files: {len(records)} > {MAX_FILES}")
+    if len(records) > max_files:
+        found.append(f"too many files: {len(records)} > {max_files}")
     return list(dict.fromkeys(found))
+
+
+def _check_req_list(items: object, *, label: str, path: str) -> list[str]:
+    if not isinstance(items, list):
+        return [f"invalid pyproject ({path}): {label} must be a list"]
+    violations: list[str] = []
+    for item in items:
+        if not isinstance(item, str):
+            violations.append(f"invalid dependency in {path} ({label}): {item!r}")
+            continue
+        spec = item.strip()
+        if (
+            not spec
+            or "@" in spec
+            or "://" in spec
+            or "git+" in spec.lower()
+            or "file:" in spec.lower()
+            or "\\" in spec
+            or "/" in spec
+            or not _PEP508_PYPI_REQ.fullmatch(spec)
+        ):
+            violations.append(f"disallowed dependency specifier in {path}: {item!r}")
+    return violations
+
+
+def check_pyproject_toml(content: str, *, path: str) -> list[str]:
+    """変更された ``shop/*/pyproject.toml`` が安全な PyPI パッケージ指定のみを含むか検証する。
+
+    任意コード実行や外部不正リポジトリ参照を防ぐため、以下を強制する:
+    1. 有効な TOML であり ``shop/<pkg>/pyproject.toml`` に配置されていること
+    2. ``[build-system]`` が ``hatchling`` のままであること（カスタムビルドフック禁止）
+    3. ``[tool.uv.sources]`` が既存のモノレポ内相対パス以外を指していないこと
+    4. 全依存指定子が URL / git / file 参照を含まない標準 PEP 508 PyPI パッケージ指定であること
+    """
+    parts = path.split("/")
+    if len(parts) != 3 or parts[0] != "shop" or parts[2] != "pyproject.toml":
+        return [f"pyproject not allowed at path: {path}"]
+    try:
+        doc = tomllib.loads(content)
+    except tomllib.TOMLDecodeError as exc:
+        return [f"invalid pyproject ({path}): {exc}"]
+
+    violations: list[str] = []
+    build_sys = doc.get("build-system")
+    if not isinstance(build_sys, dict) or (
+        build_sys.get("requires") != ["hatchling"]
+        or build_sys.get("build-backend") != "hatchling.build"
+    ):
+        violations.append(
+            f"invalid build-system in {path}: must remain hatchling.build"
+        )
+
+    project = doc.get("project")
+    if not isinstance(project, dict):
+        violations.append(f"invalid pyproject ({path}): missing [project]")
+    else:
+        deps = project.get("dependencies", [])
+        violations.extend(_check_req_list(deps, label="project.dependencies", path=path))
+        opt_deps = project.get("optional-dependencies", {})
+        if not isinstance(opt_deps, dict):
+            violations.append(
+                f"invalid pyproject ({path}): optional-dependencies must be a table"
+            )
+        else:
+            for group_name, group_items in opt_deps.items():
+                violations.extend(
+                    _check_req_list(
+                        group_items,
+                        label=f"optional-dependencies.{group_name}",
+                        path=path,
+                    )
+                )
+
+    dep_groups = doc.get("dependency-groups", {})
+    if not isinstance(dep_groups, dict):
+        violations.append(
+            f"invalid pyproject ({path}): dependency-groups must be a table"
+        )
+    else:
+        for group_name, group_items in dep_groups.items():
+            violations.extend(
+                _check_req_list(
+                    group_items, label=f"dependency-groups.{group_name}", path=path
+                )
+            )
+
+    uv_sources = ((doc.get("tool") or {}).get("uv") or {}).get("sources")
+    if uv_sources is not None:
+        if not isinstance(uv_sources, dict):
+            violations.append(f"invalid pyproject ({path}): tool.uv.sources must be a table")
+        else:
+            for name, src in uv_sources.items():
+                if _ALLOWED_UV_SOURCES.get(name) != src:
+                    violations.append(
+                        f"disallowed tool.uv.sources entry in {path}: {name}={src!r}"
+                    )
+
+    return list(dict.fromkeys(violations))

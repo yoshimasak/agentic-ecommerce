@@ -23,6 +23,7 @@ from sre_intake.config import WebhookSettings, load_webhook_settings
 from sre_intake.github_events import (
     Ignored,
     command_from_issue_comment,
+    command_from_issues,
     command_from_pull_request,
     verify_signature,
 )
@@ -83,7 +84,7 @@ def create_app(settings: WebhookSettings, forwarder: IntakeForwarder) -> FastAPI
         if event == "ping":
             logger.info("github_ping", extra={"delivery_id": delivery_id})
             return {"status": "pong"}
-        if event not in ("issue_comment", "pull_request"):
+        if event not in ("issue_comment", "pull_request", "issues"):
             return _ignored(event, "unsupported_event", delivery_id)
         # A signed body that is not the JSON GitHub sends (for example a webhook set
         # to form encoding) is a configuration error: 400 shows it under Recent
@@ -94,6 +95,8 @@ def create_app(settings: WebhookSettings, forwarder: IntakeForwarder) -> FastAPI
                 raise TypeError("the body is not a JSON object")
             if event == "issue_comment":
                 result = command_from_issue_comment(payload, repo=settings.github_repo)
+            elif event == "issues":
+                result = command_from_issues(payload, repo=settings.github_repo)
             else:
                 result = command_from_pull_request(payload, repo=settings.github_repo)
         except (ValueError, TypeError) as exc:

@@ -14,6 +14,30 @@ class AutoFixDecision(NamedTuple):
     reason: str
 
 
+def _has_verified_cause_code(verified: VerifiedEvidence) -> bool:
+    """shop/ 配下に実在検証済みの原因コード参照（role == 'cause'）が 1 件以上あるか判定する。"""
+    for index, ref in enumerate(verified.draft.evidence.code):
+        check = verified.checks.get(("code", index))
+        if (
+            ref.role == "cause"
+            and ref.path.startswith("shop/")
+            and check is not None
+            and check.verified
+        ):
+            return True
+    return False
+
+
+def _has_competing_pr_hypothesis(verified: VerifiedEvidence, top_pr: int | None) -> bool:
+    """確信度 0.5 以上の別仮説が異なる原因 PR を指しているか判定する。"""
+    return any(
+        h.confidence >= COMPETING_CONFIDENCE
+        and h.caused_by_pr is not None
+        and h.caused_by_pr != top_pr
+        for h in verified.draft.hypotheses[1:]
+    )
+
+
 def should_auto_fix(
     incident: Mapping[str, Any],
     verified: VerifiedEvidence,
@@ -21,23 +45,14 @@ def should_auto_fix(
     now: datetime,
     min_confidence: float = 0.8,
     max_pr_age_h: int = 24,
+    require_pr: bool = False,
 ) -> AutoFixDecision:
-    """Fire only for a single recent PR. The first failing check gives the reason:
+    """調査完了後に人間コメント（/draft-fix）無しで修正 PR を自動作成するか判定する。
 
-    1. the incident already has a fix PR (``fix_exists``): one per incident, even
-       after a human closed it unmerged;
-    2. a human or a drill started it (``manual_trigger``);
-    3. the top hypothesis is not a deploy regression (``not_deploy_regression``);
-    4. its confidence is below *min_confidence* (``low_confidence``);
-    5. its ``caused_by_pr`` is not a verified PR (``no_verified_pr``);
-    6. that PR is not merged (``pr_not_merged``);
-    7. it merged more than *max_pr_age_h* hours before the incident opened, or
-       after (``pr_too_old``);
-    8. another hypothesis with confidence of at least 0.5 names a different PR
-       (``competing_hypothesis``).
-
-    Otherwise it fires with ``single_recent_pr``. Ages count from ``opened_at``,
-    not *now*, so a rerun decides as the first run did.
+    - ``require_pr=True``（厳格モード）: 直近 *max_pr_age_h* 時間以内にマージされた単一 PR による
+      ``deploy_regression`` のみ自動発火する（``single_recent_pr``）。
+    - ``require_pr=False``（既定）: 上記に加え、推奨対応が ``hotfix`` かつ ``shop/`` 配下に検証済みの
+      原因コード参照（``CodeRef.role == 'cause'``）がある場合も ``verified_code_cause`` で自動発火する。
     """
     if (incident.get("fix") or {}).get("pr_number") is not None:
         return AutoFixDecision(False, "fix_exists")
@@ -45,26 +60,48 @@ def should_auto_fix(
         return AutoFixDecision(False, "manual_trigger")
     hypotheses = verified.draft.hypotheses
     top = hypotheses[0] if hypotheses else None
-    if top is None or top.kind != "deploy_regression":
-        return AutoFixDecision(False, "not_deploy_regression")
+
+    if require_pr:
+        if top is None or top.kind != "deploy_regression":
+            return AutoFixDecision(False, "not_deploy_regression")
+        if top.confidence < min_confidence:
+            return AutoFixDecision(False, "low_confidence")
+        check = verified.checks.get(("hypothesis_pr", 0))
+        pull = (
+            verified.pulls.get(top.caused_by_pr) if top.caused_by_pr is not None else None
+        )
+        if check is None or not check.verified or pull is None:
+            return AutoFixDecision(False, "no_verified_pr")
+        if pull.merged_at is None:
+            return AutoFixDecision(False, "pr_not_merged")
+        opened_at = incident["opened_at"]
+        if not opened_at - timedelta(hours=max_pr_age_h) <= pull.merged_at <= opened_at:
+            return AutoFixDecision(False, "pr_too_old")
+        if _has_competing_pr_hypothesis(verified, top.caused_by_pr):
+            return AutoFixDecision(False, "competing_hypothesis")
+        return AutoFixDecision(True, "single_recent_pr")
+
+    if top is None:
+        return AutoFixDecision(False, "no_hypothesis")
     if top.confidence < min_confidence:
         return AutoFixDecision(False, "low_confidence")
-    check = verified.checks.get(("hypothesis_pr", 0))
-    pull = (
-        verified.pulls.get(top.caused_by_pr) if top.caused_by_pr is not None else None
-    )
-    if check is None or not check.verified or pull is None:
-        return AutoFixDecision(False, "no_verified_pr")
-    if pull.merged_at is None:
-        return AutoFixDecision(False, "pr_not_merged")
-    opened_at = incident["opened_at"]
-    if not opened_at - timedelta(hours=max_pr_age_h) <= pull.merged_at <= opened_at:
-        return AutoFixDecision(False, "pr_too_old")
-    if any(
-        h.confidence >= COMPETING_CONFIDENCE
-        and h.caused_by_pr is not None
-        and h.caused_by_pr != top.caused_by_pr
-        for h in hypotheses[1:]
-    ):
+    if _has_competing_pr_hypothesis(verified, top.caused_by_pr):
         return AutoFixDecision(False, "competing_hypothesis")
-    return AutoFixDecision(True, "single_recent_pr")
+
+    # 原因 PR が指定され検証できている場合は、マージ済み＆直近であれば single_recent_pr で発火
+    if top.kind == "deploy_regression" and top.caused_by_pr is not None:
+        check = verified.checks.get(("hypothesis_pr", 0))
+        pull = verified.pulls.get(top.caused_by_pr)
+        if check is not None and check.verified and pull is not None:
+            if pull.merged_at is None:
+                return AutoFixDecision(False, "pr_not_merged")
+            opened_at = incident["opened_at"]
+            if opened_at - timedelta(hours=max_pr_age_h) <= pull.merged_at <= opened_at:
+                return AutoFixDecision(True, "single_recent_pr")
+
+    # PR が無くても、hotfix 推奨かつ shop/ 配下に検証済みの原因コードがあれば自動 PR 起票する
+    if verified.draft.recommendation != "hotfix":
+        return AutoFixDecision(False, "not_hotfix")
+    if not _has_verified_cause_code(verified):
+        return AutoFixDecision(False, "no_verified_code_cause")
+    return AutoFixDecision(True, "verified_code_cause")

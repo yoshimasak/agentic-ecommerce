@@ -28,7 +28,7 @@ LOCAL_API_PORT=${LOCAL_API_PORT:-8081}
 LOCAL_WORKER_PORT=${LOCAL_WORKER_PORT:-8082}
 
 # Cloud Tasks キュー（pause / resume の対象）
-TASK_QUEUES=(payments sre-work sre-resolve)
+TASK_QUEUES=(payments sre-work swe-work sre-resolve)
 
 DRY_RUN=0
 ASSUME_YES=0

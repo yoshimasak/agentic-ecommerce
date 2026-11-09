@@ -13,13 +13,21 @@ import unicodedata
 from typing import Any, Literal, NamedTuple
 
 from sre_common.commands import CONVERSATION_ID_PATTERN, Command
-from sre_common.markers import AGENT_MARKER, incident_from_branch
+from sre_common.markers import (
+    AGENT_MARKER,
+    LABEL_AGENT,
+    LABEL_INCIDENT,
+    LABEL_SWE,
+    SWE_MARKER,
+    incident_from_branch,
+)
 
 COLLABORATORS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
 MAX_CONVERSATION_ID = 128
 
 _INVESTIGATE = re.compile(r"^/investigate(?:\s+conversationId=(\S+))?(?:\s.*)?$")
 _DRAFT_FIX = re.compile(r"^/draft-fix(?:\s.*)?$")
+_IMPLEMENT = re.compile(r"^/implement(?:\s.*)?$")
 _CONVERSATION_ID = re.compile(CONVERSATION_ID_PATTERN)
 
 
@@ -35,7 +43,7 @@ def verify_signature(secret: str, body: bytes, header: str | None) -> bool:
 
 
 class ParsedCommand(NamedTuple):
-    kind: Literal["investigate", "draft_fix"]
+    kind: Literal["investigate", "draft_fix", "implement"]
     conversation_id: str | None
 
 
@@ -65,6 +73,8 @@ def parse_command_text(body: str) -> ParsedCommand | None:
         return ParsedCommand("investigate", conversation_id)
     if _DRAFT_FIX.match(line):
         return ParsedCommand("draft_fix", None)
+    if _IMPLEMENT.match(line):
+        return ParsedCommand("implement", None)
     return None
 
 
@@ -90,7 +100,7 @@ def command_from_issue_comment(payload: dict, *, repo: str) -> Command | Ignored
         return Ignored("wrong_repo")
     body = _get(payload, "comment", "body")
     body = body if isinstance(body, str) else ""
-    if AGENT_MARKER in body:
+    if AGENT_MARKER in body or SWE_MARKER in body:
         return Ignored("agent_marker")
     if "Bot" in (
         _get(payload, "sender", "type"),
@@ -112,6 +122,64 @@ def command_from_issue_comment(payload: dict, *, repo: str) -> Command | Ignored
         comment_id=_get(payload, "comment", "id"),
         author=_get(payload, "comment", "user", "login") or "",
         conversation_id=parsed.conversation_id,
+        trigger_source="comment" if parsed.kind == "implement" else None,
+    )
+
+
+def command_from_issues(payload: dict, *, repo: str) -> Command | Ignored:
+    """``issues`` イベント（``swe-agent`` ラベル付き新規作成／ラベル付与）から ``implement`` コマンドを生成する。"""
+    if not _from_repo(payload, repo):
+        return Ignored("wrong_repo")
+    action = payload.get("action")
+    if action not in ("opened", "labeled"):
+        return Ignored("action_not_supported")
+    body = _get(payload, "issue", "body")
+    body = body if isinstance(body, str) else ""
+    if AGENT_MARKER in body or SWE_MARKER in body:
+        return Ignored("agent_marker")
+    if "Bot" in (
+        _get(payload, "sender", "type"),
+        _get(payload, "issue", "user", "type"),
+    ):
+        return Ignored("bot_sender")
+    if _get(payload, "issue", "pull_request"):
+        return Ignored("pull_request_issue")
+
+    raw_labels = _get(payload, "issue", "labels")
+    issue_labels = {
+        lbl.get("name")
+        for lbl in (raw_labels if isinstance(raw_labels, list) else [])
+        if isinstance(lbl, dict) and isinstance(lbl.get("name"), str)
+    }
+    if LABEL_AGENT in issue_labels or LABEL_INCIDENT in issue_labels:
+        return Ignored("sre_incident_issue")
+
+    if action == "labeled":
+        added_label = _get(payload, "label", "name")
+        if added_label != LABEL_SWE:
+            return Ignored("not_swe_label")
+    elif LABEL_SWE not in issue_labels:
+        return Ignored("not_swe_label")
+
+    owner = repo.split("/", 1)[0].casefold()
+    sender_login = _get(payload, "sender", "login") or ""
+    issue_assoc = _get(payload, "issue", "author_association")
+    if (
+        issue_assoc not in COLLABORATORS
+        and sender_login.casefold() != owner
+    ):
+        return Ignored("not_collaborator")
+
+    issue_number = _get(payload, "issue", "number")
+    if not isinstance(issue_number, int) or issue_number < 1:
+        return Ignored("missing_issue_number")
+    return Command(
+        kind="implement",
+        repo=repo,
+        issue_number=issue_number,
+        issue_url=_get(payload, "issue", "html_url") or "",
+        author=sender_login or (_get(payload, "issue", "user", "login") or ""),
+        trigger_source="label",
     )
 
 

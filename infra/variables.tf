@@ -65,7 +65,7 @@ variable "sre_model_mode" {
 variable "sre_webhooks_public" {
   description = "sre-webhooks（GitHub Webhook 中継）に allUsers の roles/run.invoker を付与するか。GitHub からの配信を受けるには true が必要（全リクエストは HMAC 検証を通る）。"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "spanner_instance_type" {

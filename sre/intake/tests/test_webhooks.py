@@ -153,7 +153,29 @@ def test_ignored_event_returns_reason(client, intake, json_logs):
         DELIVERY,
     )
     # Events the relay does not handle are ignored with their own reason.
-    response = post_event(client, "issues", {"action": "opened"}, delivery="d-issue")
+    response = post_event(client, "push", {"ref": "refs/heads/main"}, delivery="d-push")
     assert response.json() == {"status": "ignored", "reason": "unsupported_event"}
     assert json_logs("github_event_ignored")[-1]["reason"] == "unsupported_event"
     assert intake.requests == []
+
+    # issues イベント（swe-agent ラベル付与）は /commands に転送される
+    swe_issue = {
+        "action": "labeled",
+        "repository": {"full_name": "yoshimasak/agentic-ecommerce"},
+        "sender": {"login": "yoshimasak", "type": "User"},
+        "label": {"name": "swe-agent"},
+        "issue": {
+            "number": 25,
+            "html_url": "https://github.com/yoshimasak/agentic-ecommerce/issues/25",
+            "body": "お気に入り機能",
+            "author_association": "OWNER",
+            "user": {"login": "yoshimasak", "type": "User"},
+            "labels": [{"name": "swe-agent"}],
+        },
+    }
+    response = post_event(client, "issues", swe_issue, delivery="d-swe")
+    assert response.status_code == 200
+    assert len(intake.requests) == 1
+    forwarded = json.loads(intake.requests[0].content)
+    assert forwarded["kind"] == "implement"
+    assert forwarded["issue_number"] == 25

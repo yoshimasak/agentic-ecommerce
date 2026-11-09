@@ -316,6 +316,11 @@ def test_issue_create_is_idempotent_by_marker():
             "color": "5319e7",
             "description": "SREエージェントが作成",
         },
+        {
+            "name": "swe-agent",
+            "color": "0e8a16",
+            "description": "SWEエージェントが作成",
+        },
         {"name": "incident", "color": "d73a4a", "description": "インシデント"},
         {
             "name": "agent-draft",
@@ -345,7 +350,32 @@ def test_issue_create_is_idempotent_by_marker():
             "labels": ["incident", "sre-agent"],
         }
     ]
-    assert len(gh.posts("/labels")) == 4
+    assert len(gh.posts("/labels")) == 5
+
+
+def test_swe_pull_request_creates_feat_branch_and_labels():
+    gh, apply = FakeGitHub(), FakeApply()
+    req = pr_request(
+        incident_id="swe-issue-12",
+        issue_number=12,
+        title="商品お気に入り機能を追加",
+        body="## 概要\n機能実装案です。",
+        agent_kind="swe",
+    )
+
+    ref = make(gh, apply=apply).create_pull_request(req)
+
+    assert ref.branch == "swe-agent/issue-12"
+    assert apply.calls[0]["branch"] == "swe-agent/issue-12"
+    assert (
+        apply.calls[0]["message"]
+        == "feat: 商品お気に入り機能を追加\n\nCloses #12\nTask: swe-issue-12"
+    )
+    [pull] = gh.posts("/pulls")
+    assert pull["title"] == "feat: 商品お気に入り機能を追加"
+    assert pull["head"] == "swe-agent/issue-12"
+    assert "SWEエージェントが作成した機能実装案" in pull["body"]
+    assert gh.posts("/issues/42/labels") == [{"labels": ["agent-draft", "swe-agent"]}]
 
 
 def test_policy_violation_never_pushes():

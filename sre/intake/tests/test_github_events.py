@@ -8,6 +8,7 @@ from sre_common.commands import Command
 from sre_intake.github_events import (
     Ignored,
     command_from_issue_comment,
+    command_from_issues,
     command_from_pull_request,
     parse_command_text,
     verify_signature,
@@ -36,6 +37,9 @@ def test_signature_matches_github_vector():
         ("/investigate", ("investigate", None)),
         ("/draft-fix", ("draft_fix", None)),
         ("/draft-fix お願いします", ("draft_fix", None)),
+        ("/implement", ("implement", None)),
+        ("/implement フロントにも追加して", ("implement", None)),
+        ("／implement", ("implement", None)),
         ("please /draft-fix", None),
         ("/investigate conversationId=../x", None),
         ("\n\n/draft-fix", ("draft_fix", None)),
@@ -144,3 +148,61 @@ def test_pull_request_merged_agent_branch():
     assert command_from_pull_request(feature, repo=REPO) == Ignored("not_agent_branch")
     other_repo = pr_payload(repo="someone-else/agentic-ecommerce")
     assert command_from_pull_request(other_repo, repo=REPO) == Ignored("wrong_repo")
+
+
+def _issues_payload(
+    *,
+    action: str = "labeled",
+    labels: tuple[str, ...] = ("swe-agent",),
+    added_label: str = "swe-agent",
+    association: str = "OWNER",
+    sender_login: str = "yoshimasak",
+    sender_type: str = "User",
+    body: str = "お気に入り機能を追加したい",
+) -> dict:
+    payload: dict = {
+        "action": action,
+        "repository": {"full_name": REPO},
+        "sender": {"login": sender_login, "type": sender_type},
+        "issue": {
+            "number": 21,
+            "html_url": f"https://github.com/{REPO}/issues/21",
+            "body": body,
+            "author_association": association,
+            "user": {"login": sender_login, "type": sender_type},
+            "labels": [{"name": name} for name in labels],
+        },
+    }
+    if action == "labeled":
+        payload["label"] = {"name": added_label}
+    return payload
+
+
+def test_issues_event_triggers_swe_implement_and_filters_noise():
+    expected = Command(
+        kind="implement",
+        repo=REPO,
+        issue_number=21,
+        issue_url=f"https://github.com/{REPO}/issues/21",
+        author="yoshimasak",
+        trigger_source="label",
+    )
+    assert command_from_issues(_issues_payload(action="labeled"), repo=REPO) == expected
+    assert command_from_issues(_issues_payload(action="opened"), repo=REPO) == expected
+
+    # 無関係なラベル・SRE インシデント・Bot・非コラボレーターは除外
+    assert command_from_issues(
+        _issues_payload(action="labeled", labels=("bug",), added_label="bug"), repo=REPO
+    ) == Ignored("not_swe_label")
+    assert command_from_issues(
+        _issues_payload(action="opened", labels=("enhancement",)), repo=REPO
+    ) == Ignored("not_swe_label")
+    assert command_from_issues(
+        _issues_payload(labels=("swe-agent", "incident")), repo=REPO
+    ) == Ignored("sre_incident_issue")
+    assert command_from_issues(
+        _issues_payload(sender_type="Bot"), repo=REPO
+    ) == Ignored("bot_sender")
+    assert command_from_issues(
+        _issues_payload(association="NONE", sender_login="stranger"), repo=REPO
+    ) == Ignored("not_collaborator")

@@ -476,6 +476,51 @@ class GitHubClient:
 
         return issues
 
+    def get_issue(self, number: int) -> IssueInfo | None:
+        """指定した番号の GitHub Issue を取得する（存在しない場合や PR の場合は None）。"""
+        try:
+            response = self._request("GET", f"/repos/{self.repo}/issues/{number}")
+        except GitHubError as e:
+            if e.status == 404:
+                return None
+            raise
+        data = response.json()
+        if "pull_request" in data:
+            return None
+        return IssueInfo(
+            number=data["number"],
+            url=data["html_url"],
+            title=data["title"],
+            body=data.get("body") or "",
+            state=data["state"],
+        )
+
+    def list_issue_comments(
+        self, number: int, *, limit: int = 30
+    ) -> list[dict[str, str]]:
+        """指定した Issue のコメント一覧（author, body, created_at）を取得する。"""
+        per_page = max(1, min(limit, 100))
+        response = self._request(
+            "GET",
+            f"/repos/{self.repo}/issues/{number}/comments",
+            params={"per_page": str(per_page)},
+        )
+        items = response.json()
+        results: list[dict[str, str]] = []
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict):
+                continue
+            user = item.get("user") or {}
+            results.append(
+                {
+                    "author": str(user.get("login") or ""),
+                    "user_type": str(user.get("type") or ""),
+                    "body": str(item.get("body") or ""),
+                    "created_at": str(item.get("created_at") or ""),
+                }
+            )
+        return results[:limit]
+
     def create_issue(
         self, title: str, body: str, labels: list[str]
     ) -> IssueInfo:

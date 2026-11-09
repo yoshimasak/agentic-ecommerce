@@ -15,11 +15,16 @@ flowchart LR
     O --> W["決済ワーカー完了<br/>（注文履歴に反映）"]
   end
 
-  subgraph Demo["2. デモ発火と自律調査（右下 ⚡ Demo Drawer → GitHub）"]
+  subgraph Demo["2. デモ発火と自律調査・自動修正（右下 ⚡ Demo Drawer → GitHub）"]
     D1["シナリオ選択<br/>（フォルト ON）"] --> D2["注文バースト送信<br/>（正常 15 件 + 異常 5 件）"]
     D2 --> D3["sre-intake へ<br/>即時アラート Push"]
     D3 --> D4["GitHub Issue 作成<br/>（証拠パッケージ投稿）"]
-    D4 --> D5["/draft-fix 実行<br/>→ 修正 PR 作成"]
+    D4 --> D5["自動で修正検証実行<br/>→ 修正 Draft PR 作成"]
+  end
+
+  subgraph SWE["3. 機能開発デモ（GitHub Issue → SWE Agent → GitHub PR）"]
+    S1["機能要望 Issue 作成<br/>（swe-agent ラベル付与<br/>または /implement コメント）"] --> S2["swe-agent が知識グラフ解析<br/>＋実装＋pytest 実行"]
+    S2 --> S3["機能実装 Draft PR 作成<br/>（swe-agent/issue-N）"]
   end
 ```
 
@@ -51,7 +56,7 @@ scripts/demo-ctl.sh faults clear  # フォルトスイッチをすべて OFF に
 | **1:30** | カートで再度 `VIP20` を適用 → エラー表示を確認 | 顧客視点での実害（HTTP 500）。Cloud Logging には本物のスタックトレースが記録される |
 | **2:00** | GitHub Issues タブを更新し、起票された Issue を開く | アラート受信 → インシデント起票 → 調査開始まで人手ゼロで自動実行される |
 | **3:30** | Issue 内の「証拠パッケージ」を確認 | `pricing_calculation_failed` のログ・`sha` / `revision`・CodeDoc 知識グラフで特定した `_apply_discount_cap` を確認 |
-| **5:00** | Issue に `/draft-fix` とコメント（または自動起票 PR を確認） | 隔離サンドボックスで再現テスト作成 → 最小差分修正 → pytest 通過後に Draft PR が作成される |
+| **5:00** | GitHub Pull Requests タブで自動起票された修正 PR を確認（手動再実行は `/draft-fix`） | 調査完了後に自動で隔離サンドボックスでの再現テスト作成 → 最小差分修正 → pytest 通過を経て Draft PR が作成される |
 | **6:30** | 右下 ⚡ →「すべてリセット」→ カートで `VIP20` が通ることを確認 | フォルト解除後の正常復旧を確認 |
 
 ### Scenario 2: 決済ワーカーの遅延とリトライ嵐による二重決済

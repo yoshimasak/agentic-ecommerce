@@ -132,8 +132,10 @@ resource "google_cloud_run_v2_service" "sre_intake" {
           FIRESTORE_DATABASE   = "sre-state"
           TASKS_QUEUE          = google_cloud_tasks_queue.sre_work.name
           RESOLVE_QUEUE        = google_cloud_tasks_queue.sre_resolve.name
+          SWE_TASKS_QUEUE      = google_cloud_tasks_queue.swe_work.name
           TASKS_SA_EMAIL       = google_service_account.sa["sre-tasks"].email
           AGENT_URL            = local.sre_agent_url
+          SWE_AGENT_URL        = local.swe_agent_url
           ORCHESTRATOR_URL     = local.sre_orchestrator_url
           GITHUB_REPO          = var.github_repository
           GROUP_WINDOW_S       = "1800"
@@ -243,6 +245,7 @@ resource "google_cloud_run_v2_service" "sre_agent" {
           SHOP_VENV               = "/opt/shop-venv"
           AUTO_FIX_MIN_CONFIDENCE = "0.8"
           AUTO_FIX_MAX_PR_AGE_H   = "24"
+          AUTO_FIX_REQUIRE_PR     = "false"
         }
         content {
           name  = env.key

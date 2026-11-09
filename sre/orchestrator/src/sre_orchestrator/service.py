@@ -19,9 +19,13 @@ from sre_common.markers import (
     LABEL_DRAFT,
     LABEL_DRILL,
     LABEL_INCIDENT,
+    LABEL_SWE,
     PR_BANNER,
+    SWE_PR_BANNER,
     branch_for,
     incident_from_branch,
+    swe_branch_for,
+    swe_task_id,
 )
 from sre_common.orchestrator_api import (
     CommentRef,
@@ -32,7 +36,13 @@ from sre_common.orchestrator_api import (
     PullRequestCreate,
     PullRequestRef,
 )
-from sre_common.patch_policy import check_patch
+from sre_common.patch_policy import (
+    MAX_BYTES,
+    MAX_FILES,
+    SWE_MAX_BYTES,
+    SWE_MAX_FILES,
+    check_patch,
+)
 
 from sre_orchestrator.config import Settings
 from sre_orchestrator.gitops import PolicyViolation, apply_and_push
@@ -42,6 +52,7 @@ logger = logging.getLogger(__name__)
 # (name, color, description). Descriptions are GitHub UI text, so they are Japanese.
 LABELS = (
     (LABEL_AGENT, "5319e7", "SREエージェントが作成"),
+    (LABEL_SWE, "0e8a16", "SWEエージェントが作成"),
     (LABEL_INCIDENT, "d73a4a", "インシデント"),
     (
         LABEL_DRAFT,
@@ -51,14 +62,15 @@ LABELS = (
     (LABEL_DRILL, "c5def5", "訓練・テスト用"),
 )
 PR_LABELS = [LABEL_DRAFT, LABEL_AGENT]
+SWE_PR_LABELS = [LABEL_DRAFT, LABEL_SWE]
 ISSUE_LOOKBACK = timedelta(days=7)
 SUBJECT_MAX = 72
 _SHA = re.compile(r"[0-9a-f]{40}")
 
 
-def ensure_banner(body: str) -> str:
-    """*body*, starting with PR_BANNER: the banner is prepended when it is missing."""
-    return body if body.startswith(PR_BANNER) else f"{PR_BANNER}\n\n{body}"
+def ensure_banner(body: str, banner: str = PR_BANNER) -> str:
+    """*body*, starting with *banner*: the banner is prepended when it is missing."""
+    return body if body.startswith(banner) else f"{banner}\n\n{body}"
 
 
 def subject_for(title: str) -> str:
@@ -73,11 +85,29 @@ def subject_for(title: str) -> str:
     return subject[:SUBJECT_MAX].rstrip()
 
 
+def swe_subject_for(title: str) -> str:
+    """SWE エージェントの PR タイトル・コミット件名を正規化する（既定接頭辞 ``feat: ``）。"""
+    title = " ".join(title.split())
+    has_prefix = title.startswith(("feat:", "fix:", "refactor:", "chore:", "docs:"))
+    subject = title if has_prefix else f"feat: {title}"
+    return subject[:SUBJECT_MAX].rstrip()
+
+
 def _incident_violations(incident_id: str) -> list[str]:
     """[] when *incident_id* is a well-formed incident id, the only kind a branch takes."""
     if incident_from_branch(branch_for(incident_id)) == incident_id:
         return []
     return [f"invalid incident id: {incident_id!r}"]
+
+
+def _swe_task_violations(task_id: str, issue_number: int) -> list[str]:
+    """SWE タスク ID と Issue 番号の整合性を検査する。"""
+    if issue_number < 1:
+        return [f"invalid issue number: {issue_number!r}"]
+    expected = swe_task_id(issue_number)
+    if task_id != expected:
+        return [f"invalid swe task id: {task_id!r} (expected {expected!r})"]
+    return []
 
 
 class Orchestrator:
@@ -137,21 +167,37 @@ class Orchestrator:
         return CommentRef(id=comment.id, url=comment.url)
 
     def create_pull_request(self, req: PullRequestCreate) -> PullRequestRef:
-        """Push the fix to ``sre-agent/<incident_id>`` and open its labelled PR.
+        """Push the fix/feature to its agent branch and open its labelled PR.
 
         A draft when the repository allows one. When GitHub refuses drafts, a normal PR
         with the agent-draft label and the banner. Any other GitHub error propagates.
         An open PR for the branch is reused (the branch is still force-pushed).
         """
-        violations = _incident_violations(req.incident_id)
+        is_swe = req.agent_kind == "swe"
+        violations = (
+            _swe_task_violations(req.incident_id, req.issue_number)
+            if is_swe
+            else _incident_violations(req.incident_id)
+        )
         if not _SHA.fullmatch(req.base_sha):
             violations.append(f"invalid base sha: {req.base_sha!r}")
         if violations:
             raise PolicyViolation(violations)
-        if violations := check_patch(req.patch):
+        max_files = SWE_MAX_FILES if is_swe else MAX_FILES
+        max_bytes = SWE_MAX_BYTES if is_swe else MAX_BYTES
+        if violations := check_patch(req.patch, max_files=max_files, max_bytes=max_bytes):
             raise PolicyViolation(violations)
-        branch = branch_for(req.incident_id)
-        subject = subject_for(req.title)
+        branch = (
+            swe_branch_for(req.issue_number) if is_swe else branch_for(req.incident_id)
+        )
+        subject = swe_subject_for(req.title) if is_swe else subject_for(req.title)
+        banner = SWE_PR_BANNER if is_swe else PR_BANNER
+        pr_labels = SWE_PR_LABELS if is_swe else PR_LABELS
+        commit_footer = (
+            f"Closes #{req.issue_number}\nTask: {req.incident_id}"
+            if is_swe
+            else f"Refs #{req.issue_number}\nIncident: {req.incident_id}"
+        )
         self._ensure_labels()
         write_token = (
             self._github.token
@@ -166,14 +212,14 @@ class Orchestrator:
             base_sha=req.base_sha,
             branch=branch,
             patch=req.patch,
-            message=f"{subject}\n\nRefs #{req.issue_number}\nIncident: {req.incident_id}",
+            message=f"{subject}\n\n{commit_footer}",
             token=write_token,
             author=author,
         )
         pull = self._github.find_open_pull(branch)
         created = pull is None
         if pull is None:
-            body = ensure_banner(req.body)
+            body = ensure_banner(req.body, banner=banner)
             base = self._settings.pr_base_branch
             try:
                 pull = self._github.create_pull(
@@ -187,7 +233,7 @@ class Orchestrator:
                     title=subject, body=body, head=branch, base=base, draft=False
                 )
         # Also on reuse: it heals a PR whose run died before labelling it.
-        self._github.add_labels(pull.number, PR_LABELS)
+        self._github.add_labels(pull.number, pr_labels)
         logger.info(
             "pull_request_ready",
             extra={
